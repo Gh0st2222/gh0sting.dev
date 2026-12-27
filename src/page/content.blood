@@ -4,9 +4,6 @@ namespace page
 /// `at` is where a phone looks at the picture, in percent from the left.
 pub struct Shot { file: str, tab: str, at: u64, alt: str, says: str }
 pub struct Lamp { name: str, asks: str }
-pub struct Pull { number: u64, what: str }
-pub struct Thing { name: str, says: str }
-pub struct Mail { from: str, says: str }
 pub struct Part { name: str, loud: u64 }
 
 pub fn ghost_shots() -> Vec<Shot> {
@@ -67,66 +64,30 @@ pub fn lamps() -> Vec<Lamp> {
     ]
 }
 
-/// A few of the merged pull requests in HuhDept/WinRust, in plain words.
-pub fn pulls() -> Vec<Pull> {
-    [
-        Pull { number: 3264, what: "Shrank the installer from 139 MB to 47 MB" },
-        Pull { number: 1147, what: "Added taskbar looks you can save, share and import" },
-        Pull { number: 1364, what: "Caught stray Explorer shells on Windows 11 26H2" },
-        Pull { number: 1087, what: "Let you drop files on a program to open them with it" },
-        Pull { number: 1316, what: "Stopped new files from overwriting the ones you have" },
-    ]
-}
-
-/// The long number behind your Discord name. With it the footer links to your profile, without it there's no link.
+/// The long number behind your Discord name. The Discord buttons open that profile.
 /// Discord, Settings, Advanced, Developer Mode. Then click your own name and choose Copy User ID.
-pub fn discord_id() -> str { "" }
+pub fn discord_id() -> str { "1179305014427140177" }
 
-/// What you can buy in Left on read. The prices are in src/read.
-pub fn things() -> Vec<Thing> {
-    [
-        Thing { name: "Do not disturb", says: "Says you're busy. You aren't." },
-        Thing { name: "Airplane mode", says: "You've never been on a plane." },
-        Thing { name: "Sorry, just saw this", says: "Sent four months later." },
-        Thing { name: "New phone, who dis", says: "Same phone." },
-        Thing { name: "Cabin in the woods", says: "No signal, no neighbors, one axe." },
-        Thing { name: "Become a ghost", says: "The only way to win." },
-    ]
-}
+/// What I can do, with something to try for each. PULLS becomes the number of merged pull requests. `link` may be a page or a place on this one.
+pub struct Skill { name: str, proof: str, link: str, go: str }
 
-/// The messages you leave on read.
-pub fn mails() -> Vec<Mail> {
+pub fn skills() -> Vec<Skill> {
     [
-        Mail { from: "Mum", says: "Did you eat?" },
-        Mail { from: "Unknown number", says: "Hi, is this still available?" },
-        Mail { from: "Windows", says: "Restart now, or in 5 minutes?" },
-        Mail { from: "Group chat", says: "87 new messages" },
-        Mail { from: "Dentist", says: "It has been three years." },
-        Mail { from: "Your ex", says: "hey stranger" },
-        Mail { from: "Mum", says: "So that's a no." },
-        Mail { from: "The gym", says: "We miss you." },
-        Mail { from: "Past you", says: "Did we ever finish that game?" },
-        Mail { from: "Recruiter", says: "An exciting unpaid opportunity" },
-        Mail { from: "The build", says: "1 error, 214 warnings" },
-        Mail { from: "Smart fridge", says: "We know about the cheese." },
-        Mail { from: "Final boss", says: "Ignore this. I have a second phase." },
-        Mail { from: "Your phone", says: "Screen time is up 340%." },
-        Mail { from: "Nietzsche", says: "The abyss has read your message." },
-        Mail { from: "Courier", says: "We were at your door. You were too." },
-        Mail { from: "A friend", says: "you up?" },
-        Mail { from: "Socrates", says: "I know that you saw this." },
-        Mail { from: "Squad leader", says: "Where are you? Why is the helicopter gone?" },
-        Mail { from: "Steam", says: "Your wishlist misses you." },
-        Mail { from: "Someone nearby", says: "Please rate this person from 1 to 5." },
-        Mail { from: "Ghost", says: "Done. Want me to ignore the rest too?" },
+        Skill { name: "Desktop apps", proof: "Two Windows apps in Rust, Tauri and Svelte, from the first line to the installer.", link: "/ghost", go: "Open Ghost" },
+        Skill { name: "AI agents", proof: "One uses your computer with its own cursor. Others fix issues and prove it with a test.", link: "/pullpatrol", go: "Open PullPatrol" },
+        Skill { name: "Windows internals", proof: "PULLS pull requests merged into WinRust, which replaces the taskbar and File Explorer.", link: "/winrust", go: "Open WinRust" },
+        Skill { name: "Graphics without libraries", proof: "The blood, the city and the speakers here are worked out pixel by pixel while you watch.", link: "#window", go: "Wipe the window" },
+        Skill { name: "Sound without samples", proof: "Two minutes of tekk with three hooks, and not one audio file.", link: "#play", go: "Play it" },
+        Skill { name: "Games", proof: "An incremental with combos, phone calls and an afterlife.", link: "#game", go: "Ignore someone" },
+        Skill { name: "Directing AI", proof: "I write the instructions, set the rules and check the results. This page was made that way.", link: "https://github.com/Gh0st2222/gh0sting.dev", go: "Read the source" },
     ]
 }
 
 /// The parts of the track, and how tall their blocks are. When they start is in src/tekk.
 pub fn parts() -> Vec<Part> {
     [
-        Part { name: "Intro", loud: 34 }, Part { name: "Groove", loud: 58 }, Part { name: "Acid", loud: 72 },
-        Part { name: "Break", loud: 40 }, Part { name: "Drop", loud: 94 }, Part { name: "Breather", loud: 30 },
-        Part { name: "Climb", loud: 52 }, Part { name: "Second drop", loud: 100 }, Part { name: "Outro", loud: 44 },
+        Part { name: "Kick", loud: 46 }, Part { name: "Build", loud: 58 }, Part { name: "Drop", loud: 94 },
+        Part { name: "Break", loud: 34 }, Part { name: "Climb", loud: 52 }, Part { name: "Second drop", loud: 100 },
+        Part { name: "Out", loud: 42 },
     ]
 }

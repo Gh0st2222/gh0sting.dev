@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-lights="dim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinRust, and my part in it</title>
+<meta name="description" content="WinRust rebuilds the Windows taskbar, File Explorer, search and Task Manager in Rust. I'm on its dev team, with 43 merged pull requests.">
+<link rel="canonical" href="https://gh0sting.dev/winrust">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gh0sting.dev">
+<meta property="og:title" content="WinRust, and my part in it">
+<meta property="og:description" content="WinRust rebuilds the Windows taskbar, File Explorer, search and Task Manager in Rust. I'm on its dev team, with 43 merged pull requests.">
+<meta property="og:url" content="https://gh0sting.dev/winrust">
+<meta property="og:image" content="https://gh0sting.dev/img/card-winrust.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e11">
+<link rel="icon" href="/img/drop.svg" type="image/svg+xml">
+<link rel="preload" href="/font/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>try{const l=localStorage.room;if(l)document.documentElement.dataset.lights=l}catch{}</script>
+</head>
+<body>
+<!-- Written by src/page, a Blood program. Edit that, not this file. -->
+<div id="wall" aria-hidden="true"><canvas></canvas></div>
+
+<svg class="bulb" viewBox="0 0 60 120" aria-hidden="true"><path class="cord" d="M30 0V66"/><path class="cap" d="M22 64h16v13H22z"/><path class="glass" d="M23 77h14c0 7 9 10 9 21a16 16 0 0 1-32 0c0-11 9-14 9-21z"/><path class="wire" d="M25 82l2 14 3-6 3 6 2-14"/></svg>
+<header id="top">
+<a class="brand" href="/">gh0sting</a>
+<div id="links">
+<nav aria-label="Main">
+<a href="/#me">About me</a>
+<a href="/#skills">Skills</a>
+<a href="/ghost" data-at="ghost">Ghost</a>
+<a href="/pullpatrol" data-at="pullpatrol">PullPatrol</a>
+<a href="/winrust" data-at="winrust" aria-current="page">WinRust</a>
+<a href="/#now">Numbers</a>
+<a href="/#play">Play</a>
+</nav>
+<div class="switches">
+<button type="button" id="clean">Clean up</button>
+<div role="group" aria-label="Light"><button type="button" data-lamp="on">Bright</button><button type="button" data-lamp="dim">Dim</button><button type="button" data-lamp="off">Off</button></div>
+</div>
+</div>
+<a class="discord" href="https://discord.com/users/1179305014427140177">Discord</a>
+<button type="button" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+</header>
+<main class="product of-winrust">
+<section class="front">
+<div class="name" data-soft>
+<h1>WinRust</h1>
+<p class="sub">The programs Windows is made of, rebuilt in Rust</p>
+</div>
+<div data-soft>
+<p>WinRust replaces the taskbar, File Explorer, file search and Task Manager. I liked it and started sending pull requests. Then <a href="https://github.com/HuhDept">HuhDept</a>, the people behind it, invited me to the team. 43 of my pull requests are in.</p>
+<p class="get"><a class="button" href="https://github.com/HuhDept/WinRust/releases/latest">Get WinRust</a>
+<span><span>Version 0.9.0, 49 MB</span> for Windows 10 and 11</span></p>
+<p class="more"><a href="https://github.com/HuhDept/WinRust">Source code</a> <a href="https://discord.gg/5H4r7kBsxP">WinRust's Discord</a> <a href="#install">Before you install it</a></p>
+</div>
+<div class="big">
+<img class="shot" src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/taskbar.webp" width="1600" height="900" alt="WinRust's File Explorer and settings over its taskbar." data-solid onerror="this.hidden=true">
+</div>
+</section>
+
+<section class="wide race">
+<h2 data-soft>Search a whole drive</h2>
+<p data-soft>Both lanes run for as long as the search really took on the test computer. Windows needs a moment.</p>
+<div class="track" data-solid>
+<button type="button" class="button" id="w-go">Start the race</button>
+<div class="lane ours"><i id="w-ours"></i><span>WinRust <b id="w-ours-t">45 ms</b></span></div>
+<div class="lane"><i id="w-theirs"></i><span>Windows, <code>dir /s</code> <b id="w-theirs-t">8,340 ms</b></span></div>
+</div>
+<ul class="tests" data-soft>
+<li><b>Open a folder window</b> <span class="lane"><i></i><span>Windows 420 ms</span></span> <span class="lane ours" style="--w:14.3%"><i></i><span>WinRust 60 ms, 7 times faster</span></span></li>
+<li><b>Memory of the taskbar and desktop</b> <span class="lane"><i></i><span>Windows 366 MB</span></span> <span class="lane ours" style="--w:12.6%"><i></i><span>WinRust 46 MB, 8 times less</span></span></li>
+<li><b>Pack 5,000 files into a ZIP</b> <span class="lane"><i></i><span>Windows 48.4 s</span></span> <span class="lane ours" style="--w:1.6%"><i></i><span>WinRust 0.75 s, 64 times faster</span></span></li>
+</ul>
+<p class="fine" data-soft>Measured once by the WinRust team, on one laptop. WinRust searches an index it made earlier, which takes 53 MB of memory. Copying one big file takes equally long in both.</p>
+</section>
+
+<section class="wide" id="pulls">
+<h2 data-soft>What I sent in</h2>
+<p data-soft>43 merged pull requests since 18 December 2026, with the names they have on GitHub. New ones show up here by themselves.</p>
+<div class="pulls" data-solid>
+<ul>
+<li><a href="https://github.com/HuhDept/WinRust/pull/3932"><span>ci: ADR-0001 check warns over 300 lines, fails a PR only for files it takes over 500 <b>open</b></span> <small><i>#3932</i> <i>27 Dec</i> <i>+186 −36</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/3264"><span>installer: embed each program once, not three times (139 MB to 47 MB)</span> <small><i>#3264</i> <i>26 Dec</i> <i>+3 −2</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/3056"><span>ci: comment moderation that sees through disguised commands, replaces the comment guard</span> <small><i>#3056</i> <i>26 Dec</i> <i>+4,611 −79</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/3028"><span>docs: refresh the READMEs with new screenshots and a style gallery</span> <small><i>#3028</i> <i>26 Dec</i> <i>+1,459 −426</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/2395"><span>ci: fail pull requests whose description says Generated with Claude Code</span> <small><i>#2395</i> <i>25 Dec</i> <i>+15 −2</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/2393"><span>ci: remove the button that checks all open pull requests</span> <small><i>#2393</i> <i>25 Dec</i> <i>+0 −50</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/2390"><span>ci: check all open pull requests for Claude credits by hand</span> <small><i>#2390</i> <i>25 Dec</i> <i>+50 −0</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/2371"><span>ci: tell contributors how to turn off Claude Code's credit</span> <small><i>#2371</i> <i>25 Dec</i> <i>+16 −0</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/2360"><span>docs: remove Claude from the contributors list</span> <small><i>#2360</i> <i>25 Dec</i> <i>+1 −2</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/2359"><span>ci: keep Claude out of commit credits</span> <small><i>#2359</i> <i>25 Dec</i> <i>+32 −1</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1402"><span>common: add WinRust Store foundation (manifest, index, deny list, submission helpers)</span> <small><i>#1402</i> <i>22 Dec</i> <i>+1,759 −1</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1384"><span>common: resolve bare Windows tools and read system folders from APIs</span> <small><i>#1384</i> <i>22 Dec</i> <i>+191 −37</i></small></a></li>
+</ul>
+<details><summary>Show the other 32</summary><ul>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1364"><span>fix(rs-shell): detect and promptly kill stray shell Explorer on Windows 11 26H2</span> <small><i>#1364</i> <i>22 Dec</i> <i>+27 −11</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1381"><span>installer: resolve system tools and payload paths safely</span> <small><i>#1381</i> <i>22 Dec</i> <i>+129 −33</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1348"><span>rust-settings: add a Default apps page for WinRust handlers</span> <small><i>#1348</i> <i>21 Dec</i> <i>+243 −39</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1347"><span>plugin-launcher: link to Default apps for WinRust Notepad after installing wintools</span> <small><i>#1347</i> <i>21 Dec</i> <i>+64 −0</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1343"><span>wintools: check Notepad external changes before saving, theme the prompt, default the save extension</span> <small><i>#1343</i> <i>21 Dec</i> <i>+295 −3</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1333"><span>rs-shell: wait out Explorer's autostart pass and launch missed entries (#1296)</span> <small><i>#1333</i> <i>21 Dec</i> <i>+95 −35</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1316"><span>rust-explorer: prevent ShellNew file creation from overwriting existing files</span> <small><i>#1316</i> <i>21 Dec</i> <i>+57 −19</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1323"><span>wiztree: show smaller entries in an expandable Other tile</span> <small><i>#1323</i> <i>21 Dec</i> <i>+132 −19</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1322"><span>rust-search: page through filename matches beyond the first 100 per drive</span> <small><i>#1322</i> <i>21 Dec</i> <i>+70 −12</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1319"><span>rust-explorer: restore desktop right-click over Wallpaper Engine web scenes when icons are hidden</span> <small><i>#1319</i> <i>21 Dec</i> <i>+66 −2</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1308"><span>docs: add AI training refusal notice for Anthropic</span> <small><i>#1308</i> <i>21 Dec</i> <i>+85 −0</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1312"><span>rust-explorer: unify the New menus and show the configured folder shortcut</span> <small><i>#1312</i> <i>21 Dec</i> <i>+74 −38</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1211"><span>Add .github/FUNDING.yml</span> <small><i>#1211</i> <i>21 Dec</i> <i>+38 −0</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1147"><span>topbar: rename, share and import saved looks; apply look colors over any base theme</span> <small><i>#1147</i> <i>20 Dec</i> <i>+471 −15</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1086"><span>rust-explorer: create shortcuts when files are dropped with Alt (#1017)</span> <small><i>#1086</i> <i>20 Dec</i> <i>+124 −2</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1088"><span>explorer: retry large copies without unbuffered I/O when unsupported (#1015)</span> <small><i>#1088</i> <i>20 Dec</i> <i>+33 −4</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1082"><span>rust-explorer: option to hide the Recycle Bin icon on the desktop (#1073)</span> <small><i>#1082</i> <i>20 Dec</i> <i>+10 −2</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1087"><span>rust-explorer: run a file when other files are dropped on it (#1055)</span> <small><i>#1087</i> <i>20 Dec</i> <i>+81 −13</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1089"><span>explorer: skip desktop reload when folder notifications change no visible item (#1064)</span> <small><i>#1089</i> <i>20 Dec</i> <i>+31 −1</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1090"><span>explorer: use Desktop-relative PIDLs for mixed desktop context menus (#1042)</span> <small><i>#1090</i> <i>20 Dec</i> <i>+12 −3</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1080"><span>topbar: use hybrid shutdown when Fast Startup is enabled (#1038)</span> <small><i>#1080</i> <i>20 Dec</i> <i>+31 −15</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1081"><span>topbar: soft washes for Oxid power buttons instead of a solid pill (#1074)</span> <small><i>#1081</i> <i>20 Dec</i> <i>+11 −0</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1083"><span>common: resolve bare program names to System32 before launch (#1000)</span> <small><i>#1083</i> <i>20 Dec</i> <i>+23 −4</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1084"><span>topbar: leave default Win+E to the system without a WinRust file manager (#1070)</span> <small><i>#1084</i> <i>20 Dec</i> <i>+24 −8</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1085"><span>topbar: show the Rust Explorer folder path in its taskbar label (#1037)</span> <small><i>#1085</i> <i>20 Dec</i> <i>+4 −1</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/997"><span>rust-explorer: fitted columns, folder sizes and list margins</span> <small><i>#997</i> <i>19 Dec</i> <i>+1,067 −178</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1027"><span>wintools: new hand-painted WinRust Player UI with painted top bar</span> <small><i>#1027</i> <i>19 Dec</i> <i>+1,076 −118</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/987"><span>rust-explorer: New button and reliable item creation</span> <small><i>#987</i> <i>19 Dec</i> <i>+242 −30</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1026"><span>wintools, topbar: show each wintools tool as its own app in the taskbar</span> <small><i>#1026</i> <i>19 Dec</i> <i>+89 −18</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1025"><span>rust-explorer, wintools: open files with the &quot;open&quot; verb off the UI thread; skip wmplayer COM embedding</span> <small><i>#1025</i> <i>19 Dec</i> <i>+40 −8</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/998"><span>rust-explorer: add Open in new tab to folder and drive menus</span> <small><i>#998</i> <i>19 Dec</i> <i>+6 −2</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/896"><span>rust-explorer: fix blank desktop and folder menu labels with Nilesoft Shell</span> <small><i>#896</i> <i>18 Dec</i> <i>+40 −0</i></small></a></li>
+</ul></details>
+</div>
+</section>
+
+<section class="wide">
+<h2 data-soft>Thirteen looks, one click</h2>
+<ul class="styles">
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/normal.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Normal" onerror="this.parentElement.hidden=true"><span>Normal</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/terminal.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Terminal" onerror="this.parentElement.hidden=true"><span>Terminal</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/dock.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Floating dock" onerror="this.parentElement.hidden=true"><span>Floating dock</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/tiling.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Tiling" onerror="this.parentElement.hidden=true"><span>Tiling</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/road.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style White road" onerror="this.parentElement.hidden=true"><span>White road</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/ruby.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Ruby" onerror="this.parentElement.hidden=true"><span>Ruby</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/win98.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Windows 98" onerror="this.parentElement.hidden=true"><span>Windows 98</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/win7.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Windows 7" onerror="this.parentElement.hidden=true"><span>Windows 7</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/win11-light.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Windows 11 light" onerror="this.parentElement.hidden=true"><span>Windows 11 light</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/win11-dark.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Windows 11 dark" onerror="this.parentElement.hidden=true"><span>Windows 11 dark</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/oxid.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Oxid" onerror="this.parentElement.hidden=true"><span>Oxid</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/sakura.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Sakura" onerror="this.parentElement.hidden=true"><span>Sakura</span></li>
+<li><img src="https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots/styles/lagoon.webp" width="800" height="450" loading="lazy" decoding="async" alt="File Explorer and taskbar in the style Lagoon" onerror="this.parentElement.hidden=true"><span>Lagoon</span></li>
+</ul>
+</section>
+
+<section class="wide huhs">
+<img src="/img/huhdept.svg" width="840" height="708" loading="lazy" alt="HuhDept's mascot: a puzzled old monitor wearing orange headphones.">
+<div data-soft>
+<h2>People noticed</h2>
+<p>The first version came out in November 2026. Since then:</p>
+<dl class="tally">
+<div><dt>Downloads</dt><dd>356,019</dd></div>
+<div><dt>Stars</dt><dd>17,564</dd></div>
+<div><dt>Releases</dt><dd>29</dd></div>
+</dl>
+<p class="fine">Downloads of WinRust.exe, all versions and updates together.</p>
+</div>
+</section>
+
+<section class="facts" id="install">
+<h2 data-soft>Before you install it</h2>
+<div data-soft>
+<ul>
+<li><b>It changes how Windows works.</b> It turns off Windows Search, hides the normal taskbar and can replace Explorer. Try it on a spare computer or a virtual machine first.</li>
+<li><b>You can try it without installing.</b> The installer has a button for 15 minutes with the new bar. After that, the old taskbar comes back.</li>
+<li><b>Windows will warn you.</b> The file isn't signed yet, and some antivirus programs don't like what a new taskbar has to do. Only download it from GitHub.</li>
+<li><b>It can be undone.</b> Remove WinRust puts everything back the way it was.</li>
+</ul>
+<p class="get"><a class="button" href="https://github.com/HuhDept/WinRust/releases/latest">Get WinRust</a> <a href="/#work">Get me instead</a></p>
+</div>
+</section>
+</main>
+
+<footer id="work">
+<div class="ask">
+<p class="lead">Need something built?</p>
+<p>Write me what you need, even if it's one sentence. I'll tell you if I can build it. Paid jobs, contracts, open source or a place on your team, I'm all ears.</p>
+<div class="reach"><a class="discord" href="https://discord.com/users/1179305014427140177">Message me on Discord</a> <button type="button" class="copy" data-copy="gh0st_0w0."><b>gh0st_0w0.</b> <small aria-live="polite">Copy the name</small></button></div>
+</div>
+<nav class="map" aria-label="Everything on this site">
+<div><b>My work</b> <a href="/ghost">Ghost, a desktop agent</a> <a href="/pullpatrol">PullPatrol, reviews</a> <a href="/winrust">WinRust, my part in it</a></div>
+<div><b>Me</b> <a href="/#me">What I can do for you</a> <a href="/#skills">Skills, with proof</a> <a href="/#now">Live numbers</a></div>
+<div><b>Bored?</b> <a href="/#play">Make tekk</a> <a href="/#game">Ignore people</a> <a href="/#window">Wipe a window</a></div>
+<div><b>Elsewhere</b> <a href="https://github.com/Gh0st2222">My GitHub</a> <a href="https://github.com/Gh0st2222/gh0sting.dev">Source of this site</a> <a href="#top">Back to the top</a></div>
+</nav>
+</footer>
+<script type="module" src="/wall.js"></script>
+<script type="module" src="/rooms.js"></script>
+<script type="module" src="/winrust.js"></script>
+    </body>
+</html>

@@ -34,20 +34,11 @@ fn lamp_list() -> str {
     out
 }
 
-fn pull_list() -> str {
+fn skill_list(now: Now) -> str {
     let out = ""
-    let all = pulls()
+    let all = skills()
     for i in 0..all.len() {
-        out.push("<li><a href=\"https://github.com/HuhDept/WinRust/pull/${all[i].number}\"><span>${safe(all[i].what)}</span> <small>#${all[i].number}</small></a></li>\n")
-    }
-    out
-}
-
-fn shop_list() -> str {
-    let out = ""
-    let all = things()
-    for i in 0..all.len() {
-        out.push("<li><button type=\"button\" data-thing=\"${i}\" disabled><span><b>${safe(all[i].name)}</b> <small>${safe(all[i].says)}</small></span> <span class=\"price\"><b></b> <small></small></span></button></li>\n")
+        out.push("<li><a href=\"${all[i].link}\"><b>${safe(all[i].name)}</b> <span>${safe(all[i].proof.replace("PULLS", "${merged(now)}"))}</span> <em>${safe(all[i].go)}</em></a></li>\n")
     }
     out
 }
@@ -57,15 +48,6 @@ fn part_list() -> str {
     let all = parts()
     for i in 0..all.len() {
         out.push("<button type=\"button\" title=\"${safe(all[i].name)}\" aria-label=\"${safe(all[i].name)}\" style=\"--h:${all[i].loud}%\"></button>\n")
-    }
-    out
-}
-
-fn mail_list() -> str {
-    let out = ""
-    let all = mails()
-    for i in 0..all.len() {
-        out.push("<li><button type=\"button\"><b>${safe(all[i].from)}</b> <span>${safe(all[i].says)}</span></button></li>\n")
     }
     out
 }
@@ -83,42 +65,61 @@ fn excerpt(source: str) -> str {
     out
 }
 
-/// 2734 becomes 2,734.
-fn thousands(n: u64) -> str {
-    let rest = n % 1000
-    let zeros = if rest < 10 { "00" } else if rest < 100 { "0" } else { "" }
-    if n < 1000 { "${n}" } else { "${n / 1000},${zeros}${rest}" }
-}
-
-pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
-    let start = top("gh0sting, developer from Spain", "I make Ghost, an AI agent for Windows, and PullPatrol, which reviews pull requests. I also help build WinRust. This website is written in Blood.", "", "card")
-    let end = bottom()
+pub fn whole(now: Now, flow: str, lines: u64, kilobytes: u64) -> str {
+    let start = top("gh0sting, developer from Spain", "Desktop apps, AI agents, graphics, music and a game about ignoring people. Written in Blood.", "", "card")
+    let end = bottom("game.js")
     """
     ${start}<main>
     <section class="hero">
     <h1 id="name"><span>gh0sting</span></h1>
     <div class="intro">
     <p class="lead" data-soft>This website is written in <a href="https://blood-lang.org">blood</a>.</p>
-    <div>
-    <p data-soft>I'm gh0sting, a developer from Spain. I make Ghost, an AI agent for Windows, and PullPatrol, which reviews pull requests. I also help build WinRust. The wall is yours: click it, or drag to write.</p>
-    <p class="more" data-soft><a href="#ghost">See my work</a> <a href="#work">Hire me</a></p>
+    <div data-soft>
+    <p>I'm gh0sting, a developer from Spain. I build Windows apps, AI agents and websites like this one, and I'm open for work.</p>
+    <p class="get"><a class="button" href="#me">What I can do for you</a> ${discord("Discord")}</p>
+    <p class="fine">Click the wall, or drag to write on it.</p>
     </div>
     </div>
+    <ul class="proof" data-solid>
+    <li><a href="#ghost"><b>2</b> <span>Windows apps released, Ghost and PullPatrol</span></a></li>
+    <li><a href="/winrust#pulls"><b>${merged(now)}</b> <span>pull requests merged into WinRust</span></a></li>
+    <li><a href="#now"><b>${thousands(now.lines)}</b> <span>lines of code on GitHub</span></a></li>
+    <li><a href="#how"><b>${kilobytes} KB</b> <span>of Blood draw the walls, the city and the speakers</span></a></li>
+    </ul>
     </section>
 
     <section class="me" id="me">
+    <div data-soft>
+    <h2>From an idea to an installer</h2>
+    <p>Ghost and PullPatrol both started with something that annoyed me. I wanted full control over my AI models, and I had no good way to review pull requests. So I built an app for each and released it.</p>
+    <p>WinRust went the other way round. It's somebody else's project, with ${thousands(now.winrust.stars)} stars. I liked it and kept sending pull requests until the team invited me in.</p>
+    <h3>How I work</h3>
+    <p>With AI, and I don't hide it. I write detailed instructions, build the workflow around them and check what comes out. I'd tried to learn programming more times than I can count, and this is how it finally clicked.</p>
+    </div>
+    <div class="card" data-solid>
+    <dl>
+    <div><dt>I build</dt><dd>Windows apps, AI agents, developer tools, interactive websites and small games</dd></div>
+    <div><dt>With</dt><dd>Rust, Tauri, Svelte, JavaScript, Python and Blood</dd></div>
+    <div><dt>Open to</dt><dd>Paid jobs, contracts, open source, or a place on your team</dd></div>
+    <div><dt>I speak</dt><dd>Spanish, Catalan and English</dd></div>
+    <div><dt>Off duty</dt><dd>Milsims, incrementals, Black Mirror, Korean thrillers, and thinking about life. I like philosophy, so that checks out.</dd></div>
+    </dl>
+    <div class="reach">${discord("Message me on Discord")} ${copy_name()}</div>
+    </div>
+    </section>
+
+    <section class="view" id="window">
     <div class="window" data-solid>
     <canvas id="city" role="img" aria-label="A rainy city at night, seen through a fogged window. Someone has written hola in the fog."></canvas>
     <button type="button" id="vision" aria-pressed="false">Night vision</button>
     </div>
-    <div class="story">
-    <h2 data-soft>Hola works in two of my three languages</h2>
-    <div data-soft>
-    <p>I speak Spanish, Catalan and English. I used to go by gh0st, for privacy. It turned into gh0sting, which sounds a little cute.</p>
-    <p>I've wanted to program since I was a kid. I tried to learn it more times than I can count, and it never clicked. Then AI came along and I started experimenting. Now I write detailed instructions and build whole workflows around them. Ghost, PullPatrol and this page came out of that.</p>
-    <p>When I'm not building, I'm in a milsim, a simulator or an incremental, or watching something dystopian: Black Mirror, Altered Carbon, any good Korean thriller. The rest of the time I think about life. I like philosophy, so that checks out.</p>
-    </div>
-    </div>
+    <p class="fine" data-soft>The glass is fogged up. Wipe it with your mouse or a finger.</p>
+    </section>
+
+    <section class="skills" id="skills">
+    <h2 data-soft>What I can do</h2>
+    <ul data-soft>
+    ${skill_list(now)}</ul>
     </section>
 
     <section class="ghost" id="ghost">
@@ -127,7 +128,7 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     <div data-soft>
     <p>Ghost is a desktop agent for code, design and everyday work on Windows. I wanted full control over my models, so I built it from scratch. You bring a key for the AI model you like, and Ghost does the clicking.</p>
     <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
-    <span><span class="release">Version 0.1.8, 12 MB</span> for 64-bit Windows</span></p>
+    <span><span class="release">Version ${now.ghost.version}, ${now.ghost.megabytes} MB</span> for 64-bit Windows</span></p>
     <p class="fine">Not signed yet, so Windows may warn you.</p>
     <p class="more"><a href="/ghost">More about Ghost</a> <a href="https://github.com/Gh0st2222/ghost-harness">Source code</a></p>
     </div>
@@ -148,7 +149,7 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     ${lamp_list()}</ul>
     <div data-soft>
     <p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a>
-    <span><span class="release">Version 0.2.0, 20 MB</span> for Windows 10 and 11</span></p>
+    <span><span class="release">Version ${now.patrol.version}, ${now.patrol.megabytes} MB</span> for Windows 10 and 11</span></p>
     <p class="fine">Not signed yet, so Windows may warn you.</p>
     <p class="more"><a href="/pullpatrol">More about PullPatrol</a> <a href="https://github.com/Gh0st2222/PullPatrol">Source code</a></p>
     </div>
@@ -164,54 +165,37 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     <div class="who">
     <h2 data-soft>I'm on the WinRust dev team</h2>
     <p data-soft>WinRust rebuilds the Windows taskbar, File Explorer, file search and Task Manager in Rust. I liked the project and started sending pull requests to make it better. Then <a href="https://github.com/HuhDept">HuhDept</a>, the people behind it, invited me in.</p>
-    <p class="get" data-soft><a class="button" href="https://github.com/HuhDept/WinRust/releases/latest">Get WinRust</a> <a href="https://github.com/HuhDept/WinRust">Source code</a> <a href="https://discord.gg/5H4r7kBsxP">Discord</a></p>
+    <p class="get" data-soft><a class="button" href="/winrust">My part in WinRust</a> <a href="https://github.com/HuhDept/WinRust">Source code</a></p>
     </div>
-    <img class="huh" src="img/huhdept.svg" width="840" height="708" loading="lazy" alt="HuhDept's mascot: a puzzled old monitor wearing orange headphones.">
+    <img class="huh" src="img/huhdept.svg" width="840" height="708" loading="lazy" alt="HuhDept's mascot: a puzzled old monitor wearing orange headphones." data-soft>
     <div class="pulls" data-solid>
-    <h3>Some of my merged pull requests</h3>
+    <h3>My latest pull requests</h3>
     <ul>
-    ${pull_list()}</ul>
-    <a class="all" href="https://github.com/HuhDept/WinRust/pulls?q=is%3Apr+is%3Amerged+author%3AGh0st2222">See all of them</a>
+    ${pull_rows(now, 0, 5)}</ul>
+    <a class="all" href="/winrust#pulls">See all ${now.pulls.len()}</a>
     </div>
     </div>
     </section>
 
+    ${now_part(now)}
     <section class="play" id="play">
     <div class="tekk">
     <div class="stack" data-solid>
     <canvas id="speakers" width="1000" height="420" role="img" aria-label="Two big speakers and two small ones."></canvas>
     <div id="map" role="group" aria-label="Parts of the track">
     ${part_list()}</div>
-    <p class="now"><b>huh?</b> <span id="part">172 BPM, F sharp minor</span> <span id="clock">2:14</span></p>
+    <p class="now"><b>do not disturb</b> <span id="part">156 BPM, F minor</span> <span id="clock">2:03</span></p>
     </div>
     <div data-soft>
     <h2>Tekk, made from numbers</h2>
-    <p>It's what I usually have on. This track is called "huh?" and it isn't a recording: Blood works out every kick, echo and acid note while it plays. Click a block to jump there. The pool at the bottom of the page feels the bass.</p>
+    <p>There's no recording of this. Blood works out every kick while it plays, two minutes of it. The kick stays, and you choose what goes on top. Switch in the middle of a drop.</p>
+    <div class="hooks" role="group" aria-label="What goes on top"><button type="button" data-hook="0" aria-pressed="false">Cowbell</button><button type="button" data-hook="1" aria-pressed="true">Acid</button><button type="button" data-hook="2" aria-pressed="false">Sad</button></div>
     <p class="get"><button type="button" class="button" id="tekk">Play tekk</button>
     <label>Volume <input type="range" id="volume" min="0" max="100" value="55"></label></p>
     </div>
     </div>
 
-    <div class="read">
-    <div data-soft>
-    <h2>Left on read</h2>
-    <p>I love incrementals, so here's one about ignoring people. Click a message to leave it on read. Then let others do the ignoring for you.</p>
-    <p class="score"><b id="g-now">0</b> ignored</p>
-    <p id="g-rate">One click at a time.</p>
-    </div>
-    <div class="phone" data-solid>
-    <ul id="g-in" aria-label="Messages"></ul>
-    <ul id="g-shop" aria-label="Ways to ignore more">
-    ${shop_list()}</ul>
-    <div id="g-end" hidden>
-    <p class="lead">Nobody's left.</p>
-    <p>You ignored <span id="g-all"></span> messages and became a ghost. If it gets too quiet, I do answer on Discord: <b>gh0st_0w0.</b></p>
-    <button type="button" class="button" id="g-again">Come back to life</button>
-    </div>
-    </div>
-    <template id="g-mail">
-    ${mail_list()}</template>
-    </div>
+    ${game()}
     </section>
 
     <section class="how" id="how">
@@ -238,24 +222,26 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
 
 fn count(text: str) -> u64 { text.lines().len() }
 
-pub fn main() fails { std.sys.IoError, std.Malformed } {
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
+        let now = std.json.decode<Now>(std.sys.Fs.read_text("now.json")?)?
         let flow = std.sys.Fs.read_text("wall/flow.blood")?
         let lines: u64 = count(flow)
         let others: Vec<str> = [
             "wall/world.blood", "wall/script.blood", "wall/light.blood",
             "city/tools.blood", "city/towers.blood", "city/glass.blood",
             "tekk/tekk.blood", "tekk/speaker.blood", "read/read.blood",
-            "page/page.blood", "page/content.blood", "page/frame.blood", "page/projects.blood",
+            "page/page.blood", "page/content.blood", "page/frame.blood", "page/projects.blood", "page/winrust.blood", "page/game.blood", "page/now.blood",
         ]
         for path in others { lines += count(std.sys.Fs.read_text(path)?) }
         let size: u64 = 0
         let modules: Vec<str> = ["wall", "city", "tekk", "read"]
         for name in modules { size += std.sys.Fs.read("../${name}.wasm")?.len() }
-        std.sys.write_text("../index.html", whole(flow, lines, (size + 512) / 1024))?
-        std.sys.write_text("../ghost.html", ghost_page())?
-        std.sys.write_text("../pullpatrol.html", patrol_page())?
+        std.sys.write_text("../index.html", whole(now, flow, lines, (size + 512) / 1024))?
+        std.sys.write_text("../ghost.html", ghost_page(now))?
+        std.sys.write_text("../pullpatrol.html", patrol_page(now))?
+        std.sys.write_text("../winrust.html", winrust_page(now))?
         std.sys.write_text("../404.html", lost_page())?
-        std.sys.Stdio.write_out("4 pages written, ${lines} lines of Blood\n")?
+        std.sys.Stdio.write_out("5 pages written, ${lines} lines of Blood\n")?
     }
 }

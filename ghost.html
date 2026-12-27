@@ -25,19 +25,26 @@
 <!-- Written by src/page, a Blood program. Edit that, not this file. -->
 <div id="wall" aria-hidden="true"><canvas></canvas></div>
 
-<header>
-<nav aria-label="Main">
-<a href="/">gh0sting</a>
-<a href="/ghost" aria-current="page">Ghost</a>
-<a href="/pullpatrol">PullPatrol</a>
-<a href="/#winrust">WinRust</a><a href="https://github.com/Gh0st2222">GitHub</a>
-<a class="hire" href="#work">Hire me</a>
-</nav>
 <svg class="bulb" viewBox="0 0 60 120" aria-hidden="true"><path class="cord" d="M30 0V66"/><path class="cap" d="M22 64h16v13H22z"/><path class="glass" d="M23 77h14c0 7 9 10 9 21a16 16 0 0 1-32 0c0-11 9-14 9-21z"/><path class="wire" d="M25 82l2 14 3-6 3 6 2-14"/></svg>
+<header id="top">
+<a class="brand" href="/">gh0sting</a>
+<div id="links">
+<nav aria-label="Main">
+<a href="/#me">About me</a>
+<a href="/#skills">Skills</a>
+<a href="/ghost" data-at="ghost" aria-current="page">Ghost</a>
+<a href="/pullpatrol" data-at="pullpatrol">PullPatrol</a>
+<a href="/winrust" data-at="winrust">WinRust</a>
+<a href="/#now">Numbers</a>
+<a href="/#play">Play</a>
+</nav>
 <div class="switches">
 <button type="button" id="clean">Clean up</button>
 <div role="group" aria-label="Light"><button type="button" data-lamp="on">Bright</button><button type="button" data-lamp="dim">Dim</button><button type="button" data-lamp="off">Off</button></div>
 </div>
+</div>
+<a class="discord" href="https://discord.com/users/1179305014427140177">Discord</a>
+<button type="button" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
 </header>
 <main class="product of-ghost">
 <section class="front">
@@ -49,7 +56,7 @@
 <div data-soft>
 <p>I wanted full control over my models and how they work, so I built the harness from scratch. Say what you want, and Ghost reads your files, writes code, runs commands, opens pages in its own browser and uses the desktop apps you allow.</p>
 <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
-<span><span class="release">Version 0.1.8, 12 MB</span> for 64-bit Windows</span></p>
+<span><span class="release">Version 0.1.9, 12 MB</span> for 64-bit Windows</span></p>
 <p class="more"><a href="https://github.com/Gh0st2222/ghost-harness">Source code</a> <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/GUIDE.md">Guide</a> <a href="#install">How to install it</a></p>
 </div>
 <div class="big"><a class="pic" href="/img/ghost-hero.webp"><img src="/img/ghost-hero.webp" width="1800" height="1096" style="--x:100%" loading="eager" decoding="async" alt="Ghost has built a tide clock and is clicking through it in its own browser. Three of four tasks are done." data-solid></a></div>
@@ -133,13 +140,19 @@
 </main>
 
 <footer id="work">
-<div>
+<div class="ask">
 <p class="lead">Need something built?</p>
-<p>Paid jobs, contracts, open source, or a place on your team: I'm all ears. I mostly make Windows apps, AI tools and things like this page. Tell me what you need, and I'll tell you if I can build it.</p>
-<p class="get"><button type="button" class="button" id="discord" data-name="gh0st_0w0."><span>gh0st_0w0.</span> <small aria-live="polite">Copy my Discord name</small></button> <a href="https://github.com/Gh0st2222">GitHub</a></p>
+<p>Write me what you need, even if it's one sentence. I'll tell you if I can build it. Paid jobs, contracts, open source or a place on your team, I'm all ears.</p>
+<div class="reach"><a class="discord" href="https://discord.com/users/1179305014427140177">Message me on Discord</a> <button type="button" class="copy" data-copy="gh0st_0w0."><b>gh0st_0w0.</b> <small aria-live="polite">Copy the name</small></button></div>
 </div>
+<nav class="map" aria-label="Everything on this site">
+<div><b>My work</b> <a href="/ghost">Ghost, a desktop agent</a> <a href="/pullpatrol">PullPatrol, reviews</a> <a href="/winrust">WinRust, my part in it</a></div>
+<div><b>Me</b> <a href="/#me">What I can do for you</a> <a href="/#skills">Skills, with proof</a> <a href="/#now">Live numbers</a></div>
+<div><b>Bored?</b> <a href="/#play">Make tekk</a> <a href="/#game">Ignore people</a> <a href="/#window">Wipe a window</a></div>
+<div><b>Elsewhere</b> <a href="https://github.com/Gh0st2222">My GitHub</a> <a href="https://github.com/Gh0st2222/gh0sting.dev">Source of this site</a> <a href="#top">Back to the top</a></div>
+</nav>
 </footer>
 <script type="module" src="/wall.js"></script>
 <script type="module" src="/rooms.js"></script>
-</body>
+    </body>
 </html>

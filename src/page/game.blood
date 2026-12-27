@@ -1,0 +1,184 @@
+/// Left on read: a phone full of messages, and a tablet to do something about it. The rules are in src/read.
+namespace page
+
+pub struct Thing { name: str, says: str, icon: str }
+pub struct Trick { name: str, says: str }
+/// `kind` is 0 for a message, 1 for a group chat, 2 for someone you like.
+pub struct Mail { from: str, says: str, kind: u64 }
+
+/// The helpers, cheapest first.
+pub fn things() -> Vec<Thing> {
+    [
+        Thing { name: "Do not disturb", says: "Says you're busy. You aren't.", icon: "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" },
+        Thing { name: "Airplane mode", says: "You've never been on a plane.", icon: "M12 2.5c1 0 1.6 1 1.6 2.4v4.4l7.4 4.6v2l-7.4-2.3v4.6l2.2 1.7v1.6L12 20.4l-3.8 1.1v-1.6l2.2-1.7v-4.6L3 15.9v-2l7.4-4.6V4.9c0-1.4.6-2.4 1.6-2.4z" },
+        Thing { name: "Sorry, just saw this", says: "Sent four months later.", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5.3l3.6 2.2" },
+        Thing { name: "New phone, who dis", says: "Same phone.", icon: "M7.5 2.5h9v19h-9zM10.5 18.5h3M10 7.5c.3-2.3 4-2.3 4 0 0 1.7-2 1.6-2 3.3M12 13.3v.1" },
+        Thing { name: "Smart fridge", says: "Answers for you. Mostly about cheese.", icon: "M6 2.5h12v19H6zM6 9.5h12M9 5v2M9 12v4" },
+        Thing { name: "Cabin in the woods", says: "No signal, no neighbors, one axe.", icon: "M2.5 11.5 12 4l9.5 7.5M5 10v10.5h14V10M10 20.5v-6h4v6" },
+        Thing { name: "New identity", says: "Passport, moustache, different laugh.", icon: "M5 2.5h14v19H5zM12 6.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8.5 17c1.2-1.5 2.4-1.5 3.5 0 1.1-1.5 2.3-1.5 3.5 0" },
+        Thing { name: "Move to the moon", says: "One way. Roaming not included.", icon: "M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM8.5 7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM15 12.5a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM14.5 6v.1M8.5 15.5v.1" },
+    ]
+}
+
+pub fn tricks() -> Vec<Trick> {
+    [
+        Trick { name: "Strong thumb", says: "Every tap counts double." },
+        Trick { name: "Attention span", says: "Combos last almost twice as long." },
+        Trick { name: "Steel thumb", says: "Every tap counts three times as much." },
+        Trick { name: "Hold music", says: "Calls you let ring pay four times as much." },
+        Trick { name: "Select all", says: "Taps get a bigger share of what your helpers make." },
+        Trick { name: "Silent ringtone", says: "The peace after a call lasts 40 seconds." },
+        Trick { name: "Heart of stone", says: "People you like are worth three times as much." },
+        Trick { name: "Total silence", says: "All helpers work twice as hard." },
+    ]
+}
+
+/// One line for each goal in src/read, in the same order.
+pub fn goals() -> Vec<str> {
+    [
+        "Tap 10 messages to leave them on read", "Get Do not disturb 5 times", "Ignore 250 messages",
+        "Tap fast: reach a combo of 15", "Get Airplane mode 5 times", "Ignore 3,000 messages",
+        "Let a call ring until it gives up", "Send Sorry, just saw this 5 times", "Ignore 30,000 messages",
+        "Get 5 new phones. Same phone.", "Reach a combo of 40", "Ignore 300,000 messages",
+        "Own 5 smart fridges", "Ignore a million messages",
+    ]
+}
+
+pub fn mails() -> Vec<Mail> {
+    [
+        Mail { from: "Mum", says: "Did you eat?", kind: 0 },
+        Mail { from: "Unknown number", says: "Hi, is this still available?", kind: 0 },
+        Mail { from: "Windows", says: "Restart now, or in 5 minutes?", kind: 0 },
+        Mail { from: "Dentist", says: "It has been three years.", kind: 0 },
+        Mail { from: "Your ex", says: "hey stranger", kind: 0 },
+        Mail { from: "Mum", says: "So that's a no.", kind: 0 },
+        Mail { from: "The gym", says: "We miss you.", kind: 0 },
+        Mail { from: "Past you", says: "Did we ever finish that game?", kind: 0 },
+        Mail { from: "Recruiter", says: "An exciting unpaid opportunity", kind: 0 },
+        Mail { from: "The build", says: "1 error, 214 warnings", kind: 0 },
+        Mail { from: "Smart fridge", says: "We know about the cheese.", kind: 0 },
+        Mail { from: "Final boss", says: "Ignore this. I have a second phase.", kind: 0 },
+        Mail { from: "Your phone", says: "Screen time is up 340%.", kind: 0 },
+        Mail { from: "Nietzsche", says: "The abyss has read your message.", kind: 0 },
+        Mail { from: "Courier", says: "We were at your door. You were too.", kind: 0 },
+        Mail { from: "A friend", says: "you up?", kind: 0 },
+        Mail { from: "Socrates", says: "I know that you saw this.", kind: 0 },
+        Mail { from: "Squad leader", says: "Why is the helicopter gone?", kind: 0 },
+        Mail { from: "Steam", says: "Your wishlist misses you.", kind: 0 },
+        Mail { from: "Someone nearby", says: "Please rate this person from 1 to 5.", kind: 0 },
+        Mail { from: "Ghost", says: "Done. Want me to ignore the rest too?", kind: 0 },
+        Mail { from: "Family", says: "Uncle Paco sent 14 videos", kind: 1 },
+        Mail { from: "The squad", says: "87 new messages", kind: 1 },
+        Mail { from: "Dinner on Friday?", says: "9 people are typing", kind: 1 },
+        Mail { from: "Neighbors", says: "WHO moved my plant", kind: 1 },
+        Mail { from: "Your crush", says: "so... what are you doing tonight?", kind: 2 },
+        Mail { from: "Your crush", says: "I had a dream about you", kind: 2 },
+    ]
+}
+
+fn icon(path: str) -> str { "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"${path}\"/></svg>" }
+
+fn thing_list() -> str {
+    let out = ""
+    let all = things()
+    for i in 0..all.len() {
+        out.push("<li><button type=\"button\" data-thing=\"${i}\" disabled>${icon(all[i].icon)}<span class=\"what\"><b>${safe(all[i].name)}</b> <small>${safe(all[i].says)}</small></span> <span class=\"own\"></span> <span class=\"price\"></span></button></li>\n")
+    }
+    out
+}
+
+fn trick_list() -> str {
+    let out = ""
+    let all = tricks()
+    for i in 0..all.len() {
+        out.push("<li><button type=\"button\" data-trick=\"${i}\" disabled><span class=\"what\"><b>${safe(all[i].name)}</b> <small>${safe(all[i].says)}</small></span> <span class=\"price\"></span></button></li>\n")
+    }
+    out
+}
+
+fn goal_list() -> str {
+    let out = ""
+    for g in goals() { out.push("<li>${safe(g)}</li>") }
+    out
+}
+
+fn mail_list() -> str {
+    let out = ""
+    let paint: Vec<str> = ["#8b2f3a", "#2f5d8b", "#3b7a57", "#7a5a2f", "#5d3f8b", "#4a4f57"]
+    let all = mails()
+    for i in 0..all.len() {
+        let face: str = all[i].from[0..1].clone()
+        out.push("<li data-kind=\"${all[i].kind}\"><button type=\"button\"><i style=\"--c:${paint[i % 6]}\" aria-hidden=\"true\">${safe(face)}</i><span><b>${safe(all[i].from)}</b> <span>${safe(all[i].says)}</span></span></button></li>\n")
+    }
+    out
+}
+
+pub fn game() -> str {
+    """
+    <div class="game" id="game">
+    <div class="rules" data-soft>
+    <h2>Left on read</h2>
+    <p>An incremental about ignoring people. Tap messages on the phone, then use the tablet to hire things that ignore them for you. It saves by itself.</p>
+    </div>
+    <div class="stage" data-show="phone">
+    <div class="swap" role="group" aria-label="Device" data-soft><button type="button" data-to="phone" aria-pressed="true">Phone</button><button type="button" data-to="tablet" aria-pressed="false">Tablet <span id="g-can"></span></button></div>
+
+    <div class="dev phone" data-solid>
+    <div class="screen">
+    <div class="status"><span id="g-clock">23:47</span><svg viewBox="0 0 46 14" aria-hidden="true"><path d="M1 10h3v3H1zM6 7h3v6H6zM11 4h3v9h-3zM16 1h3v12h-3z"/><path class="low" d="M26 2h16v10H26zM42 5h2v4h-2z"/></svg></div>
+    <div class="score">
+    <b id="g-now">0</b>
+    <p><span>left on read</span> <span id="g-rate"></span></p>
+    <div id="g-combo"><i></i><span>Combo</span></div>
+    </div>
+    <ul id="g-in" aria-label="Messages"></ul>
+    <div id="g-call" hidden>
+    <i aria-hidden="true"></i>
+    <b id="g-who"></b>
+    <p>is calling</p>
+    <div class="ring"><i></i></div>
+    <p>Let it ring out, and everything counts triple for a while.</p>
+    <button type="button" id="g-no">Decline</button>
+    </div>
+    <div id="g-end" hidden>
+    <img src="/img/ghost.svg" width="72" height="72" alt="">
+    <b>Nobody's left.</b>
+    <p>You ignored <span id="g-all"></span> messages and became <span id="g-more"></span>. If it gets too quiet, I do answer on Discord: gh0st_0w0.</p>
+    <button type="button" id="g-again">Haunt again</button>
+    </div>
+    </div>
+    </div>
+
+    <div class="dev tablet" data-solid>
+    <div class="screen">
+    <div class="apps">
+    <div role="tablist" aria-label="Tablet">
+    <button type="button" role="tab" id="a-0" aria-controls="b-0" aria-selected="true">Helpers</button>
+    <button type="button" role="tab" id="a-1" aria-controls="b-1" aria-selected="false">Tricks</button>
+    <button type="button" role="tab" id="a-2" aria-controls="b-2" aria-selected="false">Ghost</button>
+    </div>
+    <div class="many" role="group" aria-label="How many to buy"><button type="button" data-many="1" aria-pressed="true">1</button><button type="button" data-many="10" aria-pressed="false">10</button><button type="button" data-many="0" aria-pressed="false">Max</button></div>
+    <label class="loud">Sound <input type="range" id="g-loud" min="0" max="100" step="5" value="0"></label>
+    </div>
+    <div role="tabpanel" id="b-0" aria-labelledby="a-0"><ul>
+    ${thing_list()}</ul></div>
+    <div role="tabpanel" id="b-1" aria-labelledby="a-1" hidden><ul>
+    ${trick_list()}</ul></div>
+    <div role="tabpanel" id="b-2" aria-labelledby="a-2" hidden>
+    <img src="/img/ghost.svg" width="96" height="96" alt="">
+    <h3>Become a ghost</h3>
+    <p>You lose your messages, helpers and tricks. Each ghost you become makes everything count 10% more, forever.</p>
+    <p id="g-ghosts"></p>
+    <button type="button" id="g-vanish" disabled>Vanish</button>
+    </div>
+    <div class="goal"><p id="g-goal"></p><div><i></i></div></div>
+    <p id="g-news" role="status"></p>
+    </div>
+    </div>
+    </div>
+    <template id="g-mail">
+    ${mail_list()}</template>
+    <ol id="g-goals" hidden>${goal_list()}</ol>
+    </div>
+    """
+}

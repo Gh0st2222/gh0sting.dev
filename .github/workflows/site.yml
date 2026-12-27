@@ -1,10 +1,13 @@
-# Builds the site from its Blood source and puts it online.
+# Builds the site from its Blood source and puts it online. Every three hours it also asks GitHub for new numbers.
+# GitHub pauses the schedule after 60 days without a commit here. It sends an email, and one click turns it on again.
 name: site
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
 
 permissions:
   contents: read
@@ -44,6 +47,15 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP/blood"
           echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
 
+      # If GitHub doesn't answer, a push uses the numbers in the repository, and the schedule leaves the site as it is.
+      - name: Get the numbers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Optional. A token that may read private projects, so their lines count too.
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: |
+          node src/collect.mjs || { [ "$GITHUB_EVENT_NAME" != schedule ] && echo "::warning::Using the older numbers from the repository"; }
+
       - name: Build
         working-directory: src
         run: |
@@ -55,10 +67,10 @@ jobs:
 
       - name: Check the result
         run: |
-          for page in index ghost pullpatrol 404; do grep -q '</html>' $page.html; done
+          for page in index ghost pullpatrol winrust 404; do grep -q '</html>' $page.html; done
           node -e '
             const { readFileSync } = require("fs")
-            const code = readFileSync("wall.js", "utf8") + readFileSync("rooms.js", "utf8")
+            const code = readFileSync("wall.js", "utf8") + readFileSync("rooms.js", "utf8") + readFileSync("game.js", "utf8") + readFileSync("city.js", "utf8")
             for (const name of ["wall", "city", "tekk", "read"]) {
               const m = new WebAssembly.Module(readFileSync(name + ".wasm"))
               const has = WebAssembly.Module.exports(m).map((x) => x.name)
@@ -73,7 +85,7 @@ jobs:
       - name: Collect the files
         run: |
           mkdir _site
-          cp -r *.html style.css wall.js rooms.js *.wasm img font CNAME _site/
+          cp -r *.html style.css *.js *.wasm img font CNAME _site/
 
       - uses: actions/upload-pages-artifact@v5
         with:

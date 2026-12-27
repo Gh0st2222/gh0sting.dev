@@ -1,0 +1,120 @@
+/// The page for WinRust. The speed test comes from its README, the other numbers from GitHub.
+namespace page
+
+/// A row of the speed test. Times and sizes are in the unit of the row.
+pub struct Test { what: str, theirs: str, ours: str, share: f64, times: str }
+
+fn tests() -> Vec<Test> {
+    [
+        Test { what: "Open a folder window", theirs: "420 ms", ours: "60 ms", share: 14.3, times: "7 times faster" },
+        Test { what: "Memory of the taskbar and desktop", theirs: "366 MB", ours: "46 MB", share: 12.6, times: "8 times less" },
+        Test { what: "Pack 5,000 files into a ZIP", theirs: "48.4 s", ours: "0.75 s", share: 1.6, times: "64 times faster" },
+    ]
+}
+
+fn test_list() -> str {
+    let out = ""
+    for t in tests() {
+        out.push("<li><b>${t.what}</b> <span class=\"lane\"><i></i><span>Windows ${t.theirs}</span></span> <span class=\"lane ours\" style=\"--w:${t.share}%\"><i></i><span>WinRust ${t.ours}, ${t.times}</span></span></li>\n")
+    }
+    out
+}
+
+/// The real pictures, straight from the project, so they change when it does.
+const PICTURES: str = "https://raw.githubusercontent.com/HuhDept/WinRust/main/docs/screenshots"
+
+fn style_list() -> str {
+    let out = ""
+    let ids: Vec<str> = ["normal", "terminal", "dock", "tiling", "road", "ruby", "win98", "win7", "win11-light", "win11-dark", "oxid", "sakura", "lagoon"]
+    let names: Vec<str> = ["Normal", "Terminal", "Floating dock", "Tiling", "White road", "Ruby", "Windows 98", "Windows 7", "Windows 11 light", "Windows 11 dark", "Oxid", "Sakura", "Lagoon"]
+    for i in 0..ids.len() {
+        out.push("<li><img src=\"${PICTURES}/styles/${ids[i]}.webp\" width=\"800\" height=\"450\" loading=\"lazy\" decoding=\"async\" alt=\"File Explorer and taskbar in the style ${names[i]}\" onerror=\"this.parentElement.hidden=true\"><span>${names[i]}</span></li>\n")
+    }
+    out
+}
+
+pub fn winrust_page(now: Now) -> str {
+    let mine = merged(now)
+    let first: u64 = 12
+    let rest = if now.pulls.len() > first { now.pulls.len() - first } else { 0 }
+    let start = top("WinRust, and my part in it", "WinRust rebuilds the Windows taskbar, File Explorer, search and Task Manager in Rust. I'm on its dev team, with ${mine} merged pull requests.", "winrust", "card-winrust")
+    let end = bottom("winrust.js")
+    """
+    ${start}<main class="product of-winrust">
+    <section class="front">
+    <div class="name" data-soft>
+    <h1>WinRust</h1>
+    <p class="sub">The programs Windows is made of, rebuilt in Rust</p>
+    </div>
+    <div data-soft>
+    <p>WinRust replaces the taskbar, File Explorer, file search and Task Manager. I liked it and started sending pull requests. Then <a href="https://github.com/HuhDept">HuhDept</a>, the people behind it, invited me to the team. ${mine} of my pull requests are in.</p>
+    <p class="get"><a class="button" href="https://github.com/HuhDept/WinRust/releases/latest">Get WinRust</a>
+    <span><span>Version ${now.winrust.version}, ${now.winrust.megabytes} MB</span> for Windows 10 and 11</span></p>
+    <p class="more"><a href="https://github.com/HuhDept/WinRust">Source code</a> <a href="https://discord.gg/5H4r7kBsxP">WinRust's Discord</a> <a href="#install">Before you install it</a></p>
+    </div>
+    <div class="big">
+    <img class="shot" src="${PICTURES}/taskbar.webp" width="1600" height="900" alt="WinRust's File Explorer and settings over its taskbar." data-solid onerror="this.hidden=true">
+    </div>
+    </section>
+
+    <section class="wide race">
+    <h2 data-soft>Search a whole drive</h2>
+    <p data-soft>Both lanes run for as long as the search really took on the test computer. Windows needs a moment.</p>
+    <div class="track" data-solid>
+    <button type="button" class="button" id="w-go">Start the race</button>
+    <div class="lane ours"><i id="w-ours"></i><span>WinRust <b id="w-ours-t">45 ms</b></span></div>
+    <div class="lane"><i id="w-theirs"></i><span>Windows, <code>dir /s</code> <b id="w-theirs-t">8,340 ms</b></span></div>
+    </div>
+    <ul class="tests" data-soft>
+    ${test_list()}</ul>
+    <p class="fine" data-soft>Measured once by the WinRust team, on one laptop. WinRust searches an index it made earlier, which takes 53 MB of memory. Copying one big file takes equally long in both.</p>
+    </section>
+
+    <section class="wide" id="pulls">
+    <h2 data-soft>What I sent in</h2>
+    <p data-soft>${mine} merged pull requests since 18 December 2026, with the names they have on GitHub. New ones show up here by themselves.</p>
+    <div class="pulls" data-solid>
+    <ul>
+    ${pull_rows(now, 0, first)}</ul>
+    <details><summary>Show the other ${rest}</summary><ul>
+    ${pull_rows(now, first, now.pulls.len())}</ul></details>
+    </div>
+    </section>
+
+    <section class="wide">
+    <h2 data-soft>Thirteen looks, one click</h2>
+    <ul class="styles">
+    ${style_list()}</ul>
+    </section>
+
+    <section class="wide huhs">
+    <img src="/img/huhdept.svg" width="840" height="708" loading="lazy" alt="HuhDept's mascot: a puzzled old monitor wearing orange headphones.">
+    <div data-soft>
+    <h2>People noticed</h2>
+    <p>The first version came out in November 2026. Since then:</p>
+    <dl class="tally">
+    <div><dt>Downloads</dt><dd>${thousands(now.winrust.downloads)}</dd></div>
+    <div><dt>Stars</dt><dd>${thousands(now.winrust.stars)}</dd></div>
+    <div><dt>Releases</dt><dd>${now.winrust.count}</dd></div>
+    </dl>
+    <p class="fine">Downloads of WinRust.exe, all versions and updates together.</p>
+    </div>
+    </section>
+
+    <section class="facts" id="install">
+    <h2 data-soft>Before you install it</h2>
+    <div data-soft>
+    <ul>
+    <li><b>It changes how Windows works.</b> It turns off Windows Search, hides the normal taskbar and can replace Explorer. Try it on a spare computer or a virtual machine first.</li>
+    <li><b>You can try it without installing.</b> The installer has a button for 15 minutes with the new bar. After that, the old taskbar comes back.</li>
+    <li><b>Windows will warn you.</b> The file isn't signed yet, and some antivirus programs don't like what a new taskbar has to do. Only download it from GitHub.</li>
+    <li><b>It can be undone.</b> Remove WinRust puts everything back the way it was.</li>
+    </ul>
+    <p class="get"><a class="button" href="https://github.com/HuhDept/WinRust/releases/latest">Get WinRust</a> <a href="/#work">Get me instead</a></p>
+    </div>
+    </section>
+    </main>
+
+    ${end}
+    """
+}

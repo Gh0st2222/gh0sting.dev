@@ -5,7 +5,7 @@ const $$ = (q, el = document) => [...el.querySelectorAll(q)]
 const root = document.documentElement
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const DROPS = 420, DROP = 40, TMP = 5400
+const DROPS = 420, DROP = 40, TMP = 5400, MOST = 90
 const canvas = $('#wall canvas')
 const ctx = canvas.getContext('2d')
 let e, at, W, H, TW, TH, rows, q, world, worldF, image, solids = 0, cam = -1, columns
@@ -40,7 +40,7 @@ function build() {
   columns = W / 4
   sizes = {
     world: 64, film: W * H * 4, stain: W * H, tiles: TW * TH, drops: DROPS * DROP, pool: columns * 8,
-    solids: 60 * 20, tmp: TMP * 4, px: W * rows * 64 * 4, list: TW * rows * 4, word: 64,
+    solids: MOST * 20, tmp: TMP * 4, px: W * rows * 64 * 4, list: TW * rows * 4, word: 64,
   }
   at = {}
   for (const k in sizes) {
@@ -69,8 +69,8 @@ function measure() {
     const b = box(el), soft = el.hasAttribute('data-soft') ? 1 : 0, pad = soft ? 10 * q : 0
     return [b.x - pad, b.y - pad, b.x + b.w + pad, b.y + b.h + pad, soft]
   })
-  solids = Math.min(list.length, 60)
-  new Float32Array(e.memory.buffer, at.solids, solids * 5).set(list.slice(0, 60).flat())
+  solids = Math.min(list.length, MOST)
+  new Float32Array(e.memory.buffer, at.solids, solids * 5).set(list.slice(0, MOST).flat())
 }
 
 // The name, on one line or two, and a few words that only luminol can find.
@@ -186,7 +186,7 @@ function frame(now) {
 // Clicking splatters, dragging writes. Links, buttons, windows and text keep working as usual.
 const pointer = { down: false, moved: false, x: 0, y: 0, px: 0, py: 0 }
 const spot = (ev) => ({ x: ev.pageX * q, y: ev.pageY * q })
-const onWall = (el) => !el.closest('a, button, [data-solid], pre, header a')
+const onWall = (el) => !el.closest('a, button, [data-solid], pre, header')
 function drag() {
   const { x, y, px, py } = pointer
   if (Math.hypot(x - px, y - py) < 1.5) return
@@ -359,7 +359,7 @@ const bleed = new IntersectionObserver((list) => {
   for (const x of list) if (x.isIntersecting && ready) {
     bleed.unobserve(x.target)
     const b = box(x.target)
-    if (x.target.matches('.show img, .code, .pulls, .phone, .big img')) {
+    if (x.target.matches('.show img, .code, .pulls, .tablet, .desk, .track, .big img')) {
       const free = x.target.matches('.show[data-set=ghost] img') ? 0.2 : 0.55
       for (let k = 0; k < 24; k++) {
         const sx = b.x + b.w * (free + Math.random() * 0.3), sy = b.y - (62 - k) * q
@@ -373,14 +373,6 @@ const bleed = new IntersectionObserver((list) => {
     }
   }
 }, { threshold: 0.25 })
-
-// The switches leave while you read on, and come back when you scroll up.
-let was = scrollY
-addEventListener('scroll', () => {
-  if (Math.abs(scrollY - was) < 8) return
-  root.classList.toggle('down', scrollY > was && scrollY > 120)
-  was = scrollY
-}, { passive: true })
 
 // The newest version of each app, straight from GitHub.
 for (const a of $$('[data-repo]')) {

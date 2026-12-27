@@ -1,0 +1,139 @@
+/// What changes by itself: numbers, versions and pull requests. src/collect.mjs gets them from GitHub.
+namespace page
+
+@derive(std.Json)
+pub struct Now {
+    at: str, lines: u64, languages: Vec<Language>, contributions: u64, days: Vec<Day>,
+    ghost: App, patrol: App, winrust: App, pulls: Vec<Pull>, news: Vec<News>,
+}
+@derive(std.Json)
+pub struct Language { name: str, lines: u64 }
+@derive(std.Json)
+pub struct Day { date: str, week: u64, day: u64, count: u64 }
+@derive(std.Json)
+pub struct App { version: str, megabytes: u64, stars: u64, downloads: u64, count: u64 }
+@derive(std.Json)
+pub struct Pull { number: u64, title: str, state: str, date: str, plus: u64, minus: u64 }
+@derive(std.Json)
+pub struct News { at: str, app: str, what: str, link: str }
+
+/// 1248997 becomes 1,248,997.
+pub fn thousands(n: u64) -> str {
+    if n < 1000 { return "${n}" }
+    let rest = n % 1000
+    let zeros = if rest < 10 { "00" } else if rest < 100 { "0" } else { "" }
+    "${thousands(n / 1000)},${zeros}${rest}"
+}
+
+/// 2026-12-26 becomes 26 Dec.
+fn day_name(date: str) -> str {
+    let names: [str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    let month = (date.byte(5) - 48).to_u64() * 10 + (date.byte(6) - 48).to_u64()
+    let day = (date.byte(8) - 48).to_u64() * 10 + (date.byte(9) - 48).to_u64()
+    if month < 1 || month > 12 { return date.clone() }
+    "${day} ${names[month - 1]}"
+}
+
+pub fn merged(now: Now) -> u64 {
+    let n: u64 = 0
+    for p in now.pulls { if p.state == "merged" { n += 1 } }
+    n
+}
+
+/// Pull requests `from` up to `to`, newest first, with the titles they have on GitHub.
+pub fn pull_rows(now: Now, from: u64, to: u64) -> str {
+    let out = ""
+    for i in from..to {
+        if i >= now.pulls.len() { break }
+        let n = now.pulls[i].number
+        let open = if now.pulls[i].state == "open" { " <b>open</b>" } else { "" }
+        out.push("<li><a href=\"https://github.com/HuhDept/WinRust/pull/${n}\"><span>${safe(now.pulls[i].title)}${open}</span> <small><i>#${n}</i> <i>${day_name(now.pulls[i].date)}</i> <i>+${thousands(now.pulls[i].plus)} −${thousands(now.pulls[i].minus)}</i></small></a></li>\n")
+    }
+    out
+}
+
+/// The biggest languages by name, the small ones together.
+fn languages(now: Now) -> str {
+    let bar = ""
+    let names = ""
+    let rest = now.lines
+    for i in 0..now.languages.len() {
+        if i >= 5 { break }
+        let n = now.languages[i].lines
+        rest -= n
+        bar.push("<i style=\"flex-grow:${n}\"></i>")
+        names.push("<li><b>${safe(now.languages[i].name)}</b> ${thousands(n)}</li>")
+    }
+    if rest > 0 {
+        bar.push("<i style=\"flex-grow:${rest}\"></i>")
+        names.push("<li><b>Everything else</b> ${thousands(rest)}</li>")
+    }
+    "<div class=\"bar\" aria-hidden=\"true\">${bar}</div>\n<ul class=\"langs\">${names}</ul>"
+}
+
+/// One drop of blood for each day, bigger when I did more. Big ones run.
+fn drops(now: Now) -> str {
+    let out = ""
+    let weeks: u64 = 1
+    let last = ""
+    for d in now.days {
+        weeks = d.week + 1
+        let x = d.week * 40 + 20
+        let y = d.day * 34 + 18
+        let what = if d.count == 1 { "1 contribution" } else if d.count == 0 { "nothing" } else { "${d.count} contributions" }
+        if d.count == 0 {
+            out.push("<circle class=\"no\" cx=\"${x}\" cy=\"${y}\" r=\"2.5\"/>")
+        } else {
+            let share = std.f64.min(1.0, d.count.to_f64() / 90.0)
+            let r = std.f64.floor((4.5 + 10.5 * std.f64.sqrt(share)) * 10.0) / 10.0
+            let run = if d.count >= 25 {
+                let long = 12 + std.num.min(d.count, 150) / 5
+                "<path d=\"M${x} ${y}v${long}\" stroke-width=\"${std.f64.floor(r * 4.0) / 10.0}\"/>"
+            } else { "" }
+            out.push("<g><title>${day_name(d.date)}: ${what}</title>${run}<circle cx=\"${x}\" cy=\"${y}\" r=\"${r}\"/></g>")
+        }
+        let month = day_name(d.date)
+        let name: str = month[month.len() - 3..month.len()].clone()
+        if d.day == 0 && name != last {
+            out.push("<text x=\"${d.week * 40 + 8}\" y=\"286\">${name}</text>")
+            last = name
+        }
+    }
+    "<svg class=\"drops\" viewBox=\"0 0 ${weeks * 40} 296\" role=\"img\" aria-label=\"One drop for each day of the last ${weeks} weeks. The more I did on GitHub, the bigger it is.\">${out}</svg>"
+}
+
+fn news_list(now: Now) -> str {
+    let out = ""
+    for x in now.news {
+        out.push("<li><a href=\"${safe(x.link)}\"><small>${day_name(x.at)}</small> <b>${safe(x.app)}</b> <span>${safe(x.what)}</span></a></li>\n")
+    }
+    out
+}
+
+/// The part of the front page that writes itself.
+pub fn now_part(now: Now) -> str {
+    """
+    <section class="log" id="now">
+    <div class="count" data-soft>
+    <div>
+    <h2><span>${thousands(now.lines)}</span> lines of code</h2>
+    <p>In my public projects, plus what I added to WinRust. This part updates itself every three hours. Last count: <time id="ago" datetime="${now.at}">${day_name(now.at)}</time>.</p>
+    </div>
+    <div>
+    ${languages(now)}
+    </div>
+    </div>
+    <div class="year">
+    <div data-solid>
+    <h3>${thousands(now.contributions)} contributions in a year</h3>
+    ${drops(now)}
+    </div>
+    <div data-soft>
+    <h3>Fresh releases</h3>
+    <ul class="news">
+    ${news_list(now)}</ul>
+    </div>
+    </div>
+    </section>
+    """
+}

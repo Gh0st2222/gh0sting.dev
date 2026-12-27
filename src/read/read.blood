@@ -1,73 +1,261 @@
-/// The save is a row of numbers: ignored now, ignored ever, clicks, then how many of each thing.
+/// The rules of Left on read. The save is a row of numbers, and the page only shows them.
 namespace read
 
+/// What each number in the save means.
 const NOW: u64 = 0
 const EVER: u64 = 1
-const CLICKS: u64 = 2
-const OWN: u64 = 3
-const THINGS: u64 = 6
-/// Becoming a ghost ends the game, so there is only one of it.
-const LAST: u64 = 5
+const TAPS: u64 = 2
+const COMBO: u64 = 3
+const HEAT: u64 = 4
+const BOOST: u64 = 5
+const GOAL: u64 = 6
+const GHOSTS: u64 = 7
+const LIVES: u64 = 8
+const RANG: u64 = 9
+const TOTAL: u64 = 10
+const BEST: u64 = 11
+/// Eight helpers and how many you have, then eight tricks and whether you know them.
+const OWN: u64 = 16
+const KNOW: u64 = 24
+const SIZE: u64 = 32
 
-const PRICE: [f64; 6] = [12.0, 90.0, 700.0, 5200.0, 38000.0, 250000.0]
-const SPEED: [f64; 6] = [0.4, 3.0, 17.0, 95.0, 560.0, 0.0]
+const PRICE: [f64; 8] = [15.0, 110.0, 1100.0, 12000.0, 130000.0, 1500000.0, 20000000.0, 300000000.0]
+const SPEED: [f64; 8] = [0.3, 2.0, 11.0, 68.0, 410.0, 2700.0, 21000.0, 180000.0]
+const GROWS: f64 = 1.15
+/// Tricks: stronger thumb, longer combo, steel thumb, hold music, bulk, ring rust, crush proof, silence.
+const TRICK: [f64; 8] = [100.0, 600.0, 5000.0, 25000.0, 120000.0, 900000.0, 8000000.0, 60000000.0]
 
-/// What the next one costs. Every one you own makes it dearer.
-@export("read_price")
-pub fn price(save: [f64], thing: u32) -> f64 {
-    let i = thing.to_u64()
-    if i >= THINGS { return 0.0 }
-    std.f64.floor(PRICE[i] * std.f64.pow(1.16, save[OWN + i]))
+/// How many goals there are, what they count, and how far they go.
+const GOALS: u64 = 14
+const COUNTS: [u64; 14] = [2, 16, 1, 3, 17, 1, 9, 18, 1, 19, 11, 1, 20, 1]
+const REACH: [f64; 14] = [10.0, 5.0, 250.0, 15.0, 5.0, 3000.0, 1.0, 5.0, 30000.0, 5.0, 40.0, 300000.0, 5.0, 1000000.0]
+
+/// How much a helper's friends help: twice as much at 10, 25, 50, 100 and 200.
+fn crowd(n: f64) -> f64 {
+    let much: f64 = 1.0
+    let marks: [f64; 5] = [10.0, 25.0, 50.0, 100.0, 200.0]
+    for k in 0..5 { if n >= marks[k] { much *= 2.0 } }
+    much
 }
 
-/// Messages ignored per second, without lifting a finger.
+/// Every ghost you have been adds a tenth.
+fn haunt(save: [f64]) -> f64 { 1.0 + save[GHOSTS] * 0.1 }
+
+/// What all helpers of one kind leave on read each second.
+@export("read_makes")
+pub fn makes(save: [f64], thing: u32) -> f64 {
+    let i = thing.to_u64()
+    if i >= 8 { return 0.0 }
+    let all: f64 = if save[KNOW + 7] > 0.0 { 2.0 } else { 1.0 }
+    SPEED[i] * save[OWN + i] * crowd(save[OWN + i]) * haunt(save) * all
+}
+
 @export("read_rate")
 pub fn rate(save: [f64]) -> f64 {
     let sum: f64 = 0.0
-    for i in 0..THINGS { sum += SPEED[i] * save[OWN + i] }
-    sum
+    for i in 0..8 { sum += makes(save, i.to_u32()) }
+    if save[BOOST] > 0.0 { sum * 3.0 } else { sum }
 }
 
-/// What one click is worth. It grows along, so clicking never gets pointless.
+/// The combo makes every tap worth more, up to five times.
+@export("read_combo")
+pub fn combo(save: [f64]) -> f64 { 1.0 + std.f64.min(4.0, std.f64.floor(save[COMBO] / 5.0) * 0.5) }
+
+/// How long the combo lasts without a tap, in seconds.
+@export("read_hold")
+pub fn hold(save: [f64]) -> f64 { if save[KNOW + 1] > 0.0 { 3.0 } else { 1.6 } }
+
+/// What one tap is worth. `kind` is 0 for a message, 1 for a group chat, 2 for someone you like.
 @export("read_worth")
-pub fn worth(save: [f64]) -> f64 { 1.0 + std.f64.floor(rate(save) * 0.08) }
-
-@export("read_click")
-pub fn click(mut save: [f64]) -> f64 {
-    let got = worth(save)
-    save[NOW] += got
-    save[EVER] += got
-    save[CLICKS] += 1.0
-    got
+pub fn worth(save: [f64], kind: u32) -> f64 {
+    let base: f64 = 1.0
+    if save[KNOW] > 0.0 { base *= 2.0 }
+    if save[KNOW + 2] > 0.0 { base *= 3.0 }
+    // Taps grow along with the helpers, so they never get pointless.
+    base = base * haunt(save) + rate(save) * (if save[KNOW + 4] > 0.0 { 0.08 } else { 0.03 })
+    let many: f64 = 1.0
+    if kind == 1 { many = 6.0 }
+    if kind == 2 { many = if save[KNOW + 6] > 0.0 { 75.0 } else { 25.0 } }
+    std.f64.floor(base * many * combo(save))
 }
 
+fn gain(mut save: [f64], much: f64) {
+    save[NOW] += much
+    save[EVER] += much
+    save[TOTAL] += much
+}
+
+@export("read_tap")
+pub fn tap(mut save: [f64], kind: u32) -> f64 {
+    save[COMBO] += 1.0
+    save[HEAT] = hold(save)
+    save[BEST] = std.f64.max(save[BEST], save[COMBO])
+    save[TAPS] += 1.0
+    let much = worth(save, kind)
+    gain(mut save, much)
+    much
+}
+
+/// Lets time pass. `seconds` may be hours, when you come back after a while.
 @export("read_tick")
-pub fn tick(mut save: [f64], seconds: f64) {
-    let got = rate(save) * std.f64.max(0.0, seconds)
-    save[NOW] += got
-    save[EVER] += got
+pub fn tick(mut save: [f64], seconds: f64) -> f64 {
+    let dt = std.f64.max(0.0, seconds)
+    save[HEAT] = std.f64.max(0.0, save[HEAT] - dt)
+    if save[HEAT] <= 0.0 { save[COMBO] = 0.0 }
+    let fast = std.f64.min(save[BOOST], dt)
+    let quick: f64 = if fast > 0.0 { rate(save) * fast } else { 0.0 }
+    save[BOOST] -= fast
+    if dt > fast && save[BOOST] <= 0.0 {
+        save[BOOST] = 0.0
+        quick += rate(save) * (dt - fast)
+    }
+    gain(mut save, quick)
+    quick
+}
+
+/// What `many` more of a helper cost together.
+@export("read_price")
+pub fn price(save: [f64], thing: u32, many: u32) -> f64 {
+    let i = thing.to_u64()
+    if i >= 8 { return 0.0 }
+    let first = PRICE[i] * std.f64.pow(GROWS, save[OWN + i])
+    std.f64.floor(first * (std.f64.pow(GROWS, many.to_f64()) - 1.0) / (GROWS - 1.0))
+}
+
+/// How many you could pay for right now.
+@export("read_most")
+pub fn most(save: [f64], thing: u32) -> u32 {
+    let n: u32 = 0
+    while n < 500 && price(save, thing, n + 1) <= save[NOW] { n += 1 }
+    n
 }
 
 /// 1 if you could pay for it.
 @export("read_buy")
-pub fn buy(mut save: [f64], thing: u32) -> u32 {
+pub fn buy(mut save: [f64], thing: u32, many: u32) -> u32 {
     let i = thing.to_u64()
-    if i >= THINGS || (i == LAST && save[OWN + LAST] > 0.0) { return 0 }
-    let cost = price(save, thing)
+    if i >= 8 || many == 0 { return 0 }
+    let cost = price(save, thing, many)
     if save[NOW] < cost { return 0 }
     save[NOW] -= cost
-    save[OWN + i] += 1.0
+    save[OWN + i] += many.to_f64()
     1
+}
+
+@export("read_fee")
+pub fn fee(trick: u32) -> f64 { if trick < 8 { TRICK[trick.to_u64()] } else { 0.0 } }
+
+@export("read_learn")
+pub fn learn(mut save: [f64], trick: u32) -> u32 {
+    let i = trick.to_u64()
+    if i >= 8 || save[KNOW + i] > 0.0 || save[NOW] < TRICK[i] { return 0 }
+    save[NOW] -= TRICK[i]
+    save[KNOW + i] = 1.0
+    1
+}
+
+/// Someone calls. Decline and you get a little. Let it ring to the end, and nobody bothers you for a while.
+@export("read_call")
+pub fn call(mut save: [f64], rang: u32) -> f64 {
+    if rang == 0 {
+        let much = std.f64.floor(rate(save) * 10.0 + worth(save, 0) * 5.0)
+        gain(mut save, much)
+        return much
+    }
+    save[RANG] += 1.0
+    save[BOOST] = if save[KNOW + 5] > 0.0 { 40.0 } else { 20.0 }
+    let much = std.f64.floor(rate(save) + worth(save, 0) * 15.0)
+    if save[KNOW + 3] > 0.0 { much *= 4.0 }
+    gain(mut save, much)
+    much
+}
+
+/// How far the current goal is, from 0 to 1. Below zero when there are none left.
+@export("read_goal")
+pub fn goal(save: [f64]) -> f64 {
+    let g = save[GOAL].to_u64()
+    if g >= GOALS { return -1.0 }
+    std.f64.min(1.0, save[COUNTS[g]] / REACH[g])
+}
+
+/// Hands out the prize for a goal and moves on to the next.
+@export("read_claim")
+pub fn claim(mut save: [f64]) -> f64 {
+    if goal(save) < 1.0 { return 0.0 }
+    let much = std.f64.floor(10.0 + REACH[0] * save[GOAL] + rate(save) * 20.0)
+    save[GOAL] += 1.0
+    gain(mut save, much)
+    much
+}
+
+/// How many ghosts you would be if you vanished now.
+@export("read_ghosts")
+pub fn ghosts(save: [f64]) -> f64 { std.f64.floor(std.f64.pow(save[EVER] / 1000000.0, 0.45) * 5.0) }
+
+/// Become a ghost: everything goes, except what you have been.
+@export("read_vanish")
+pub fn vanish(mut save: [f64]) -> f64 {
+    let more = ghosts(save)
+    if save[EVER] < 1000000.0 { return 0.0 }
+    let keep = save[GHOSTS] + more
+    let lives = save[LIVES] + 1.0
+    let total = save[TOTAL]
+    let best = save[BEST]
+    let step = save[GOAL]
+    let rang = save[RANG]
+    for i in 0..SIZE { save[i] = 0.0 }
+    save[GHOSTS] = keep
+    save[LIVES] = lives
+    save[TOTAL] = total
+    save[BEST] = best
+    save[GOAL] = step
+    save[RANG] = rang
+    more
+}
+
+@inline
+fn hiss(n: u32) -> f32 { std.f32.sin(n.to_f32() * 12.9898) * 43758.547 % 1.0 }
+
+/// The sounds: 0 a message leaves, 1 bought, 2 the phone rings, 3 a goal, 4 you vanish.
+@export("read_sound")
+pub fn sound(mut out: [f32], kind: u32, rate: f32, lift: f32) {
+    for i in 0..out.len() {
+        let t = i.to_f32() / rate
+        let two = std.f32.min(1.0, t * 600.0)
+        let v: f32 = 0.0
+        if kind == 0 {
+            let hz = (430.0 + 520.0 * std.f32.min(1.0, t * 16.0)) * std.f32.exp2(lift / 12.0)
+            v = std.f32.sin(6.2831853 * hz * t) * std.f32.exp(-t * 42.0) * 0.5
+        } else if kind == 1 {
+            let hz: f32 = if t < 0.07 { 587.33 } else { 880.0 }
+            v = std.f32.sin(6.2831853 * hz * t + 1.2 * std.f32.exp(-t * 20.0) * std.f32.sin(6.2831853 * hz * 2.0 * t)) * std.f32.exp(-t * 14.0) * 0.4
+        } else if kind == 2 {
+            let on: f32 = if t % 0.09 < 0.055 && t < 0.5 { 1.0 } else { 0.0 }
+            v = (std.f32.sin(6.2831853 * 150.0 * t) + hiss(i.to_u32()) * 0.12) * on * 0.34
+        } else if kind == 3 {
+            let steps: [f32; 4] = [587.33, 739.99, 880.0, 1174.66]
+            for k in 0..4 {
+                let s = t - k.to_f32() * 0.075
+                if s > 0.0 { v += std.f32.sin(6.2831853 * steps[k] * s) * std.f32.exp(-s * 9.0) * std.f32.min(1.0, s * 400.0) * 0.2 }
+            }
+        } else {
+            let hz = 660.0 * std.f32.exp2(-t * 1.6)
+            v = std.f32.sin(6.2831853 * 660.0 * (1.0 - std.f32.exp2(-t * 1.6)) / 1.109 + 4.0 * std.f32.sin(hz * 0.02)) * std.f32.exp(-t * 1.7) * 0.4
+        }
+        out[i] = v * two
+    }
 }
 
 /// The module is built from here, so everything the page calls has to be reachable.
 @export("read_root")
 pub fn root(flag: u32) -> u32 {
     if flag == 0x424c_4f4f {
-        let save: [f64; 9] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-        let got = click(mut save)
-        tick(mut save, got)
-        return buy(mut save, 0)
+        let save: [f64; 32] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        let ear: [f32; 1] = [0.0]
+        let much = tap(mut save, 0) + tick(mut save, 1.0) + call(mut save, 1) + claim(mut save) + vanish(mut save) + fee(0)
+        sound(mut ear, 0, 1.0, much.to_f32())
+        let many = most(save, 0)
+        return buy(mut save, 0, many) + learn(mut save, 0)
     }
     flag
 }

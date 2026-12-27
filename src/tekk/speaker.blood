@@ -157,7 +157,8 @@ pub fn root(flag: u32) -> u32 {
         let px: [u32; 1] = [0u32]
         let _ = frames(1.0)
         let _ = part_at(0)
-        render(mut r, mut a, mut b, 0, 1.0)
+        let air: [f32; 1] = [tempo() + strip().to_f32()]
+        render(mut r, mut air, mut a, mut b, 0, 1.0, 0)
         draw(mut px, 0, 0, push(0.0), a)
     }
     flag

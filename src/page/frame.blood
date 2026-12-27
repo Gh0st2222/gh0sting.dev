@@ -1,27 +1,19 @@
 /// What every page shares: the top, the lamp, and the pool at the bottom.
 namespace page
 
+/// Opens my Discord profile.
+pub fn discord(says: str) -> str { "<a class=\"discord\" href=\"https://discord.com/users/${discord_id()}\">${says}</a>" }
+
+/// The name to copy, for everyone who isn't signed in to Discord right now.
+pub fn copy_name() -> str { "<button type=\"button\" class=\"copy\" data-copy=\"gh0st_0w0.\"><b>gh0st_0w0.</b> <small aria-live=\"polite\">Copy the name</small></button>" }
+
 /// `path` is empty for the front page, otherwise the page's own address.
 pub fn top(title: str, says: str, path: str, card: str) -> str {
-    let front = path == ""
-    let links = if front {
-        """
-        <a href="#me">Me</a>
-        <a href="#ghost">Ghost</a>
-        <a href="#pullpatrol">PullPatrol</a>
-        <a href="#winrust">WinRust</a>
-        <a href="#play">Play</a>
-        """
-    } else {
-        let on_ghost = if path == "ghost" { " aria-current=\"page\"" } else { "" }
-        let on_patrol = if path == "pullpatrol" { " aria-current=\"page\"" } else { "" }
-        """
-        <a href="/">gh0sting</a>
-        <a href="/ghost"${on_ghost}>Ghost</a>
-        <a href="/pullpatrol"${on_patrol}>PullPatrol</a>
-        <a href="/#winrust">WinRust</a>
-        """
-    }
+    let home = if path == "" { "" } else { "/" }
+    let on: str = " aria-current=\"page\""
+    let on_ghost = if path == "ghost" { on.clone() } else { "" }
+    let on_patrol = if path == "pullpatrol" { on.clone() } else { "" }
+    let on_winrust = if path == "winrust" { on.clone() } else { "" }
     """
     <!DOCTYPE html>
     <html lang="en" data-lights="dim">
@@ -50,35 +42,51 @@ pub fn top(title: str, says: str, path: str, card: str) -> str {
     <!-- Written by src/page, a Blood program. Edit that, not this file. -->
     <div id="wall" aria-hidden="true"><canvas></canvas></div>
 
-    <header>
-    <nav aria-label="Main">
-    ${links}<a href="https://github.com/Gh0st2222">GitHub</a>
-    <a class="hire" href="#work">Hire me</a>
-    </nav>
     <svg class="bulb" viewBox="0 0 60 120" aria-hidden="true"><path class="cord" d="M30 0V66"/><path class="cap" d="M22 64h16v13H22z"/><path class="glass" d="M23 77h14c0 7 9 10 9 21a16 16 0 0 1-32 0c0-11 9-14 9-21z"/><path class="wire" d="M25 82l2 14 3-6 3 6 2-14"/></svg>
+    <header id="top">
+    <a class="brand" href="/">gh0sting</a>
+    <div id="links">
+    <nav aria-label="Main">
+    <a href="${home}#me">About me</a>
+    <a href="${home}#skills">Skills</a>
+    <a href="/ghost" data-at="ghost"${on_ghost}>Ghost</a>
+    <a href="/pullpatrol" data-at="pullpatrol"${on_patrol}>PullPatrol</a>
+    <a href="/winrust" data-at="winrust"${on_winrust}>WinRust</a>
+    <a href="${home}#now">Numbers</a>
+    <a href="${home}#play">Play</a>
+    </nav>
     <div class="switches">
     <button type="button" id="clean">Clean up</button>
     <div role="group" aria-label="Light"><button type="button" data-lamp="on">Bright</button><button type="button" data-lamp="dim">Dim</button><button type="button" data-lamp="off">Off</button></div>
     </div>
+    </div>
+    ${discord("Discord")}
+    <button type="button" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
     </header>
 
     """
 }
 
-pub fn bottom() -> str {
-    let id = discord_id()
-    let profile = if id == "" { "" } else { "<a href=\"https://discord.com/users/${id}\">Open my Discord profile</a> " }
+/// `script` is the page's own script, or empty.
+pub fn bottom(script: str) -> str {
+    let own = if script == "" { "" } else { "<script type=\"module\" src=\"/${script}\"></script>\n" }
     """
     <footer id="work">
-    <div>
+    <div class="ask">
     <p class="lead">Need something built?</p>
-    <p>Paid jobs, contracts, open source, or a place on your team: I'm all ears. I mostly make Windows apps, AI tools and things like this page. Tell me what you need, and I'll tell you if I can build it.</p>
-    <p class="get"><button type="button" class="button" id="discord" data-name="gh0st_0w0."><span>gh0st_0w0.</span> <small aria-live="polite">Copy my Discord name</small></button> ${profile}<a href="https://github.com/Gh0st2222">GitHub</a></p>
+    <p>Write me what you need, even if it's one sentence. I'll tell you if I can build it. Paid jobs, contracts, open source or a place on your team, I'm all ears.</p>
+    <div class="reach">${discord("Message me on Discord")} ${copy_name()}</div>
     </div>
+    <nav class="map" aria-label="Everything on this site">
+    <div><b>My work</b> <a href="/ghost">Ghost, a desktop agent</a> <a href="/pullpatrol">PullPatrol, reviews</a> <a href="/winrust">WinRust, my part in it</a></div>
+    <div><b>Me</b> <a href="/#me">What I can do for you</a> <a href="/#skills">Skills, with proof</a> <a href="/#now">Live numbers</a></div>
+    <div><b>Bored?</b> <a href="/#play">Make tekk</a> <a href="/#game">Ignore people</a> <a href="/#window">Wipe a window</a></div>
+    <div><b>Elsewhere</b> <a href="https://github.com/Gh0st2222">My GitHub</a> <a href="https://github.com/Gh0st2222/gh0sting.dev">Source of this site</a> <a href="#top">Back to the top</a></div>
+    </nav>
     </footer>
     <script type="module" src="/wall.js"></script>
     <script type="module" src="/rooms.js"></script>
-    </body>
+    ${own}    </body>
     </html>
     """
 }
@@ -91,7 +99,7 @@ pub fn picture(file: str, high: u64, at: u64, alt: str, first: bool) -> str {
 
 pub fn lost_page() -> str {
     let start = top("Nothing here", "This page doesn't exist.", "404", "card")
-    let end = bottom()
+    let end = bottom("")
     """
     ${start}<main>
     <section class="lost">

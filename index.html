@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gh0sting, developer from Spain</title>
-<meta name="description" content="I make Ghost, an AI agent for Windows, and PullPatrol, which reviews pull requests. I also help build WinRust. This website is written in Blood.">
+<meta name="description" content="Desktop apps, AI agents, graphics, music and a game about ignoring people. Written in Blood.">
 <link rel="canonical" href="https://gh0sting.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="gh0sting.dev">
 <meta property="og:title" content="gh0sting, developer from Spain">
-<meta property="og:description" content="I make Ghost, an AI agent for Windows, and PullPatrol, which reviews pull requests. I also help build WinRust. This website is written in Blood.">
+<meta property="og:description" content="Desktop apps, AI agents, graphics, music and a game about ignoring people. Written in Blood.">
 <meta property="og:url" content="https://gh0sting.dev/">
 <meta property="og:image" content="https://gh0sting.dev/img/card.jpg">
 <meta property="og:image:width" content="1200">
@@ -25,46 +25,85 @@
 <!-- Written by src/page, a Blood program. Edit that, not this file. -->
 <div id="wall" aria-hidden="true"><canvas></canvas></div>
 
-<header>
-<nav aria-label="Main">
-<a href="#me">Me</a>
-<a href="#ghost">Ghost</a>
-<a href="#pullpatrol">PullPatrol</a>
-<a href="#winrust">WinRust</a>
-<a href="#play">Play</a><a href="https://github.com/Gh0st2222">GitHub</a>
-<a class="hire" href="#work">Hire me</a>
-</nav>
 <svg class="bulb" viewBox="0 0 60 120" aria-hidden="true"><path class="cord" d="M30 0V66"/><path class="cap" d="M22 64h16v13H22z"/><path class="glass" d="M23 77h14c0 7 9 10 9 21a16 16 0 0 1-32 0c0-11 9-14 9-21z"/><path class="wire" d="M25 82l2 14 3-6 3 6 2-14"/></svg>
+<header id="top">
+<a class="brand" href="/">gh0sting</a>
+<div id="links">
+<nav aria-label="Main">
+<a href="#me">About me</a>
+<a href="#skills">Skills</a>
+<a href="/ghost" data-at="ghost">Ghost</a>
+<a href="/pullpatrol" data-at="pullpatrol">PullPatrol</a>
+<a href="/winrust" data-at="winrust">WinRust</a>
+<a href="#now">Numbers</a>
+<a href="#play">Play</a>
+</nav>
 <div class="switches">
 <button type="button" id="clean">Clean up</button>
 <div role="group" aria-label="Light"><button type="button" data-lamp="on">Bright</button><button type="button" data-lamp="dim">Dim</button><button type="button" data-lamp="off">Off</button></div>
 </div>
+</div>
+<a class="discord" href="https://discord.com/users/1179305014427140177">Discord</a>
+<button type="button" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
 </header>
 <main>
 <section class="hero">
 <h1 id="name"><span>gh0sting</span></h1>
 <div class="intro">
 <p class="lead" data-soft>This website is written in <a href="https://blood-lang.org">blood</a>.</p>
-<div>
-<p data-soft>I'm gh0sting, a developer from Spain. I make Ghost, an AI agent for Windows, and PullPatrol, which reviews pull requests. I also help build WinRust. The wall is yours: click it, or drag to write.</p>
-<p class="more" data-soft><a href="#ghost">See my work</a> <a href="#work">Hire me</a></p>
+<div data-soft>
+<p>I'm gh0sting, a developer from Spain. I build Windows apps, AI agents and websites like this one, and I'm open for work.</p>
+<p class="get"><a class="button" href="#me">What I can do for you</a> <a class="discord" href="https://discord.com/users/1179305014427140177">Discord</a></p>
+<p class="fine">Click the wall, or drag to write on it.</p>
 </div>
 </div>
+<ul class="proof" data-solid>
+<li><a href="#ghost"><b>2</b> <span>Windows apps released, Ghost and PullPatrol</span></a></li>
+<li><a href="/winrust#pulls"><b>43</b> <span>pull requests merged into WinRust</span></a></li>
+<li><a href="#now"><b>79,412</b> <span>lines of code on GitHub</span></a></li>
+<li><a href="#how"><b>186 KB</b> <span>of Blood draw the walls, the city and the speakers</span></a></li>
+</ul>
 </section>
 
 <section class="me" id="me">
+<div data-soft>
+<h2>From an idea to an installer</h2>
+<p>Ghost and PullPatrol both started with something that annoyed me. I wanted full control over my AI models, and I had no good way to review pull requests. So I built an app for each and released it.</p>
+<p>WinRust went the other way round. It's somebody else's project, with 17,564 stars. I liked it and kept sending pull requests until the team invited me in.</p>
+<h3>How I work</h3>
+<p>With AI, and I don't hide it. I write detailed instructions, build the workflow around them and check what comes out. I'd tried to learn programming more times than I can count, and this is how it finally clicked.</p>
+</div>
+<div class="card" data-solid>
+<dl>
+<div><dt>I build</dt><dd>Windows apps, AI agents, developer tools, interactive websites and small games</dd></div>
+<div><dt>With</dt><dd>Rust, Tauri, Svelte, JavaScript, Python and Blood</dd></div>
+<div><dt>Open to</dt><dd>Paid jobs, contracts, open source, or a place on your team</dd></div>
+<div><dt>I speak</dt><dd>Spanish, Catalan and English</dd></div>
+<div><dt>Off duty</dt><dd>Milsims, incrementals, Black Mirror, Korean thrillers, and thinking about life. I like philosophy, so that checks out.</dd></div>
+</dl>
+<div class="reach"><a class="discord" href="https://discord.com/users/1179305014427140177">Message me on Discord</a> <button type="button" class="copy" data-copy="gh0st_0w0."><b>gh0st_0w0.</b> <small aria-live="polite">Copy the name</small></button></div>
+</div>
+</section>
+
+<section class="view" id="window">
 <div class="window" data-solid>
 <canvas id="city" role="img" aria-label="A rainy city at night, seen through a fogged window. Someone has written hola in the fog."></canvas>
 <button type="button" id="vision" aria-pressed="false">Night vision</button>
 </div>
-<div class="story">
-<h2 data-soft>Hola works in two of my three languages</h2>
-<div data-soft>
-<p>I speak Spanish, Catalan and English. I used to go by gh0st, for privacy. It turned into gh0sting, which sounds a little cute.</p>
-<p>I've wanted to program since I was a kid. I tried to learn it more times than I can count, and it never clicked. Then AI came along and I started experimenting. Now I write detailed instructions and build whole workflows around them. Ghost, PullPatrol and this page came out of that.</p>
-<p>When I'm not building, I'm in a milsim, a simulator or an incremental, or watching something dystopian: Black Mirror, Altered Carbon, any good Korean thriller. The rest of the time I think about life. I like philosophy, so that checks out.</p>
-</div>
-</div>
+<p class="fine" data-soft>The glass is fogged up. Wipe it with your mouse or a finger.</p>
+</section>
+
+<section class="skills" id="skills">
+<h2 data-soft>What I can do</h2>
+<ul data-soft>
+<li><a href="/ghost"><b>Desktop apps</b> <span>Two Windows apps in Rust, Tauri and Svelte, from the first line to the installer.</span> <em>Open Ghost</em></a></li>
+<li><a href="/pullpatrol"><b>AI agents</b> <span>One uses your computer with its own cursor. Others fix issues and prove it with a test.</span> <em>Open PullPatrol</em></a></li>
+<li><a href="/winrust"><b>Windows internals</b> <span>43 pull requests merged into WinRust, which replaces the taskbar and File Explorer.</span> <em>Open WinRust</em></a></li>
+<li><a href="#window"><b>Graphics without libraries</b> <span>The blood, the city and the speakers here are worked out pixel by pixel while you watch.</span> <em>Wipe the window</em></a></li>
+<li><a href="#play"><b>Sound without samples</b> <span>Two minutes of tekk with three hooks, and not one audio file.</span> <em>Play it</em></a></li>
+<li><a href="#game"><b>Games</b> <span>An incremental with combos, phone calls and an afterlife.</span> <em>Ignore someone</em></a></li>
+<li><a href="https://github.com/Gh0st2222/gh0sting.dev"><b>Directing AI</b> <span>I write the instructions, set the rules and check the results. This page was made that way.</span> <em>Read the source</em></a></li>
+</ul>
 </section>
 
 <section class="ghost" id="ghost">
@@ -73,7 +112,7 @@
 <div data-soft>
 <p>Ghost is a desktop agent for code, design and everyday work on Windows. I wanted full control over my models, so I built it from scratch. You bring a key for the AI model you like, and Ghost does the clicking.</p>
 <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
-<span><span class="release">Version 0.1.8, 12 MB</span> for 64-bit Windows</span></p>
+<span><span class="release">Version 0.1.9, 12 MB</span> for 64-bit Windows</span></p>
 <p class="fine">Not signed yet, so Windows may warn you.</p>
 <p class="more"><a href="/ghost">More about Ghost</a> <a href="https://github.com/Gh0st2222/ghost-harness">Source code</a></p>
 </div>
@@ -101,7 +140,7 @@
 </ul>
 <div data-soft>
 <p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a>
-<span><span class="release">Version 0.2.0, 20 MB</span> for Windows 10 and 11</span></p>
+<span><span class="release">Version 0.3.0, 20 MB</span> for Windows 10 and 11</span></p>
 <p class="fine">Not signed yet, so Windows may warn you.</p>
 <p class="more"><a href="/pullpatrol">More about PullPatrol</a> <a href="https://github.com/Gh0st2222/PullPatrol">Source code</a></p>
 </div>
@@ -121,95 +160,182 @@
 <div class="who">
 <h2 data-soft>I'm on the WinRust dev team</h2>
 <p data-soft>WinRust rebuilds the Windows taskbar, File Explorer, file search and Task Manager in Rust. I liked the project and started sending pull requests to make it better. Then <a href="https://github.com/HuhDept">HuhDept</a>, the people behind it, invited me in.</p>
-<p class="get" data-soft><a class="button" href="https://github.com/HuhDept/WinRust/releases/latest">Get WinRust</a> <a href="https://github.com/HuhDept/WinRust">Source code</a> <a href="https://discord.gg/5H4r7kBsxP">Discord</a></p>
+<p class="get" data-soft><a class="button" href="/winrust">My part in WinRust</a> <a href="https://github.com/HuhDept/WinRust">Source code</a></p>
 </div>
-<img class="huh" src="img/huhdept.svg" width="840" height="708" loading="lazy" alt="HuhDept's mascot: a puzzled old monitor wearing orange headphones.">
+<img class="huh" src="img/huhdept.svg" width="840" height="708" loading="lazy" alt="HuhDept's mascot: a puzzled old monitor wearing orange headphones." data-soft>
 <div class="pulls" data-solid>
-<h3>Some of my merged pull requests</h3>
+<h3>My latest pull requests</h3>
 <ul>
-<li><a href="https://github.com/HuhDept/WinRust/pull/3264"><span>Shrank the installer from 139 MB to 47 MB</span> <small>#3264</small></a></li>
-<li><a href="https://github.com/HuhDept/WinRust/pull/1147"><span>Added taskbar looks you can save, share and import</span> <small>#1147</small></a></li>
-<li><a href="https://github.com/HuhDept/WinRust/pull/1364"><span>Caught stray Explorer shells on Windows 11 26H2</span> <small>#1364</small></a></li>
-<li><a href="https://github.com/HuhDept/WinRust/pull/1087"><span>Let you drop files on a program to open them with it</span> <small>#1087</small></a></li>
-<li><a href="https://github.com/HuhDept/WinRust/pull/1316"><span>Stopped new files from overwriting the ones you have</span> <small>#1316</small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/3932"><span>ci: ADR-0001 check warns over 300 lines, fails a PR only for files it takes over 500 <b>open</b></span> <small><i>#3932</i> <i>27 Dec</i> <i>+186 −36</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/3264"><span>installer: embed each program once, not three times (139 MB to 47 MB)</span> <small><i>#3264</i> <i>26 Dec</i> <i>+3 −2</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/3056"><span>ci: comment moderation that sees through disguised commands, replaces the comment guard</span> <small><i>#3056</i> <i>26 Dec</i> <i>+4,611 −79</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/3028"><span>docs: refresh the READMEs with new screenshots and a style gallery</span> <small><i>#3028</i> <i>26 Dec</i> <i>+1,459 −426</i></small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/2395"><span>ci: fail pull requests whose description says Generated with Claude Code</span> <small><i>#2395</i> <i>25 Dec</i> <i>+15 −2</i></small></a></li>
 </ul>
-<a class="all" href="https://github.com/HuhDept/WinRust/pulls?q=is%3Apr+is%3Amerged+author%3AGh0st2222">See all of them</a>
+<a class="all" href="/winrust#pulls">See all 44</a>
 </div>
 </div>
 </section>
 
+<section class="log" id="now">
+<div class="count" data-soft>
+<div>
+<h2><span>79,412</span> lines of code</h2>
+<p>In my public projects, plus what I added to WinRust. This part updates itself every three hours. Last count: <time id="ago" datetime="2026-12-27T19:14:06.211Z">27 Dec</time>.</p>
+</div>
+<div>
+<div class="bar" aria-hidden="true"><i style="flex-grow:51157"></i><i style="flex-grow:8365"></i><i style="flex-grow:8356"></i><i style="flex-grow:5795"></i><i style="flex-grow:2912"></i><i style="flex-grow:2827"></i></div>
+<ul class="langs"><li><b>Rust</b> 51,157</li><li><b>Python</b> 8,365</li><li><b>JavaScript</b> 8,356</li><li><b>Svelte</b> 5,795</li><li><b>Blood</b> 2,912</li><li><b>Everything else</b> 2,827</li></ul>
+</div>
+</div>
+<div class="year">
+<div data-solid>
+<h3>1,428 contributions in a year</h3>
+<svg class="drops" viewBox="0 0 800 296" role="img" aria-label="One drop for each day of the last 20 weeks. The more I did on GitHub, the bigger it is."><g><title>16 Aug: 1 contribution</title><circle cx="20" cy="18" r="5.6"/></g><text x="8" y="286">Aug</text><circle class="no" cx="20" cy="52" r="2.5"/><circle class="no" cx="20" cy="86" r="2.5"/><circle class="no" cx="20" cy="120" r="2.5"/><circle class="no" cx="20" cy="154" r="2.5"/><circle class="no" cx="20" cy="188" r="2.5"/><circle class="no" cx="20" cy="222" r="2.5"/><circle class="no" cx="60" cy="18" r="2.5"/><circle class="no" cx="60" cy="52" r="2.5"/><circle class="no" cx="60" cy="86" r="2.5"/><circle class="no" cx="60" cy="120" r="2.5"/><circle class="no" cx="60" cy="154" r="2.5"/><circle class="no" cx="60" cy="188" r="2.5"/><circle class="no" cx="60" cy="222" r="2.5"/><circle class="no" cx="100" cy="18" r="2.5"/><circle class="no" cx="100" cy="52" r="2.5"/><circle class="no" cx="100" cy="86" r="2.5"/><circle class="no" cx="100" cy="120" r="2.5"/><circle class="no" cx="100" cy="154" r="2.5"/><circle class="no" cx="100" cy="188" r="2.5"/><circle class="no" cx="100" cy="222" r="2.5"/><circle class="no" cx="140" cy="18" r="2.5"/><text x="128" y="286">Sep</text><circle class="no" cx="140" cy="52" r="2.5"/><circle class="no" cx="140" cy="86" r="2.5"/><circle class="no" cx="140" cy="120" r="2.5"/><circle class="no" cx="140" cy="154" r="2.5"/><circle class="no" cx="140" cy="188" r="2.5"/><circle class="no" cx="140" cy="222" r="2.5"/><circle class="no" cx="180" cy="18" r="2.5"/><circle class="no" cx="180" cy="52" r="2.5"/><circle class="no" cx="180" cy="86" r="2.5"/><circle class="no" cx="180" cy="120" r="2.5"/><circle class="no" cx="180" cy="154" r="2.5"/><circle class="no" cx="180" cy="188" r="2.5"/><circle class="no" cx="180" cy="222" r="2.5"/><circle class="no" cx="220" cy="18" r="2.5"/><circle class="no" cx="220" cy="52" r="2.5"/><circle class="no" cx="220" cy="86" r="2.5"/><circle class="no" cx="220" cy="120" r="2.5"/><circle class="no" cx="220" cy="154" r="2.5"/><g><title>25 Sep: 2 contributions</title><circle cx="220" cy="188" r="6.0"/></g><circle class="no" cx="220" cy="222" r="2.5"/><circle class="no" cx="260" cy="18" r="2.5"/><g><title>28 Sep: 3 contributions</title><circle cx="260" cy="52" r="6.4"/></g><circle class="no" cx="260" cy="86" r="2.5"/><g><title>30 Sep: 40 contributions</title><path d="M260 120v20" stroke-width="4.6"/><circle cx="260" cy="120" r="11.5"/></g><g><title>1 Oct: 20 contributions</title><circle cx="260" cy="154" r="9.4"/></g><g><title>2 Oct: 38 contributions</title><path d="M260 188v19" stroke-width="4.5"/><circle cx="260" cy="188" r="11.3"/></g><g><title>3 Oct: 22 contributions</title><circle cx="260" cy="222" r="9.6"/></g><g><title>4 Oct: 63 contributions</title><path d="M300 18v24" stroke-width="5.2"/><circle cx="300" cy="18" r="13.2"/></g><text x="288" y="286">Oct</text><g><title>5 Oct: 54 contributions</title><path d="M300 52v22" stroke-width="5.0"/><circle cx="300" cy="52" r="12.6"/></g><circle class="no" cx="300" cy="86" r="2.5"/><g><title>7 Oct: 29 contributions</title><path d="M300 120v17" stroke-width="4.1"/><circle cx="300" cy="120" r="10.4"/></g><g><title>8 Oct: 52 contributions</title><path d="M300 154v22" stroke-width="4.9"/><circle cx="300" cy="154" r="12.4"/></g><g><title>9 Oct: 151 contributions</title><path d="M300 188v42" stroke-width="6.0"/><circle cx="300" cy="188" r="15.0"/></g><g><title>10 Oct: 138 contributions</title><path d="M300 222v39" stroke-width="6.0"/><circle cx="300" cy="222" r="15.0"/></g><g><title>11 Oct: 91 contributions</title><path d="M340 18v30" stroke-width="6.0"/><circle cx="340" cy="18" r="15.0"/></g><g><title>12 Oct: 23 contributions</title><circle cx="340" cy="52" r="9.8"/></g><g><title>13 Oct: 28 contributions</title><path d="M340 86v17" stroke-width="4.1"/><circle cx="340" cy="86" r="10.3"/></g><circle class="no" cx="340" cy="120" r="2.5"/><circle class="no" cx="340" cy="154" r="2.5"/><circle class="no" cx="340" cy="188" r="2.5"/><circle class="no" cx="340" cy="222" r="2.5"/><g><title>18 Oct: 10 contributions</title><circle cx="380" cy="18" r="8.0"/></g><circle class="no" cx="380" cy="52" r="2.5"/><g><title>20 Oct: 10 contributions</title><circle cx="380" cy="86" r="8.0"/></g><g><title>21 Oct: 4 contributions</title><circle cx="380" cy="120" r="6.7"/></g><g><title>22 Oct: 2 contributions</title><circle cx="380" cy="154" r="6.0"/></g><circle class="no" cx="380" cy="188" r="2.5"/><circle class="no" cx="380" cy="222" r="2.5"/><g><title>25 Oct: 16 contributions</title><circle cx="420" cy="18" r="8.9"/></g><g><title>26 Oct: 4 contributions</title><circle cx="420" cy="52" r="6.7"/></g><g><title>27 Oct: 2 contributions</title><circle cx="420" cy="86" r="6.0"/></g><g><title>28 Oct: 6 contributions</title><circle cx="420" cy="120" r="7.2"/></g><g><title>29 Oct: 16 contributions</title><circle cx="420" cy="154" r="8.9"/></g><g><title>30 Oct: 8 contributions</title><circle cx="420" cy="188" r="7.6"/></g><circle class="no" cx="420" cy="222" r="2.5"/><g><title>1 Nov: 16 contributions</title><circle cx="460" cy="18" r="8.9"/></g><text x="448" y="286">Nov</text><g><title>2 Nov: 4 contributions</title><circle cx="460" cy="52" r="6.7"/></g><g><title>3 Nov: 4 contributions</title><circle cx="460" cy="86" r="6.7"/></g><g><title>4 Nov: 10 contributions</title><circle cx="460" cy="120" r="8.0"/></g><circle class="no" cx="460" cy="154" r="2.5"/><circle class="no" cx="460" cy="188" r="2.5"/><circle class="no" cx="460" cy="222" r="2.5"/><circle class="no" cx="500" cy="18" r="2.5"/><circle class="no" cx="500" cy="52" r="2.5"/><circle class="no" cx="500" cy="86" r="2.5"/><circle class="no" cx="500" cy="120" r="2.5"/><circle class="no" cx="500" cy="154" r="2.5"/><circle class="no" cx="500" cy="188" r="2.5"/><circle class="no" cx="500" cy="222" r="2.5"/><circle class="no" cx="540" cy="18" r="2.5"/><g><title>16 Nov: 2 contributions</title><circle cx="540" cy="52" r="6.0"/></g><g><title>17 Nov: 14 contributions</title><circle cx="540" cy="86" r="8.6"/></g><circle class="no" cx="540" cy="120" r="2.5"/><circle class="no" cx="540" cy="154" r="2.5"/><circle class="no" cx="540" cy="188" r="2.5"/><circle class="no" cx="540" cy="222" r="2.5"/><circle class="no" cx="580" cy="18" r="2.5"/><circle class="no" cx="580" cy="52" r="2.5"/><circle class="no" cx="580" cy="86" r="2.5"/><circle class="no" cx="580" cy="120" r="2.5"/><circle class="no" cx="580" cy="154" r="2.5"/><circle class="no" cx="580" cy="188" r="2.5"/><circle class="no" cx="580" cy="222" r="2.5"/><circle class="no" cx="620" cy="18" r="2.5"/><g><title>30 Nov: 2 contributions</title><circle cx="620" cy="52" r="6.0"/></g><g><title>1 Dec: 2 contributions</title><circle cx="620" cy="86" r="6.0"/></g><circle class="no" cx="620" cy="120" r="2.5"/><circle class="no" cx="620" cy="154" r="2.5"/><circle class="no" cx="620" cy="188" r="2.5"/><circle class="no" cx="620" cy="222" r="2.5"/><circle class="no" cx="660" cy="18" r="2.5"/><text x="648" y="286">Dec</text><circle class="no" cx="660" cy="52" r="2.5"/><circle class="no" cx="660" cy="86" r="2.5"/><circle class="no" cx="660" cy="120" r="2.5"/><circle class="no" cx="660" cy="154" r="2.5"/><circle class="no" cx="660" cy="188" r="2.5"/><circle class="no" cx="660" cy="222" r="2.5"/><circle class="no" cx="700" cy="18" r="2.5"/><circle class="no" cx="700" cy="52" r="2.5"/><circle class="no" cx="700" cy="86" r="2.5"/><circle class="no" cx="700" cy="120" r="2.5"/><circle class="no" cx="700" cy="154" r="2.5"/><g><title>18 Dec: 4 contributions</title><circle cx="700" cy="188" r="6.7"/></g><g><title>19 Dec: 40 contributions</title><path d="M700 222v20" stroke-width="4.6"/><circle cx="700" cy="222" r="11.5"/></g><g><title>20 Dec: 75 contributions</title><path d="M740 18v27" stroke-width="5.6"/><circle cx="740" cy="18" r="14.0"/></g><g><title>21 Dec: 48 contributions</title><path d="M740 52v21" stroke-width="4.8"/><circle cx="740" cy="52" r="12.1"/></g><g><title>22 Dec: 22 contributions</title><circle cx="740" cy="86" r="9.6"/></g><g><title>23 Dec: 3 contributions</title><circle cx="740" cy="120" r="6.4"/></g><g><title>24 Dec: 35 contributions</title><path d="M740 154v19" stroke-width="4.4"/><circle cx="740" cy="154" r="11.0"/></g><g><title>25 Dec: 69 contributions</title><path d="M740 188v25" stroke-width="5.4"/><circle cx="740" cy="188" r="13.6"/></g><g><title>26 Dec: 128 contributions</title><path d="M740 222v37" stroke-width="6.0"/><circle cx="740" cy="222" r="15.0"/></g><g><title>27 Dec: 117 contributions</title><path d="M780 18v35" stroke-width="6.0"/><circle cx="780" cy="18" r="15.0"/></g></svg>
+</div>
+<div data-soft>
+<h3>Fresh releases</h3>
+<ul class="news">
+<li><a href="https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.9"><small>27 Dec</small> <b>Ghost</b> <span>v0.1.9</span></a></li>
+<li><a href="https://github.com/Gh0st2222/PullPatrol/releases/tag/v0.3.0"><small>27 Dec</small> <b>PullPatrol</b> <span>v0.3.0</span></a></li>
+<li><a href="https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.7"><small>26 Dec</small> <b>Ghost</b> <span>v0.1.7</span></a></li>
+<li><a href="https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.3"><small>25 Dec</small> <b>Ghost</b> <span>v0.1.3</span></a></li>
+<li><a href="https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.1"><small>24 Dec</small> <b>Ghost</b> <span>v0.1.1</span></a></li>
+</ul>
+</div>
+</div>
+</section>
 <section class="play" id="play">
 <div class="tekk">
 <div class="stack" data-solid>
 <canvas id="speakers" width="1000" height="420" role="img" aria-label="Two big speakers and two small ones."></canvas>
 <div id="map" role="group" aria-label="Parts of the track">
-<button type="button" title="Intro" aria-label="Intro" style="--h:34%"></button>
-<button type="button" title="Groove" aria-label="Groove" style="--h:58%"></button>
-<button type="button" title="Acid" aria-label="Acid" style="--h:72%"></button>
-<button type="button" title="Break" aria-label="Break" style="--h:40%"></button>
+<button type="button" title="Kick" aria-label="Kick" style="--h:46%"></button>
+<button type="button" title="Build" aria-label="Build" style="--h:58%"></button>
 <button type="button" title="Drop" aria-label="Drop" style="--h:94%"></button>
-<button type="button" title="Breather" aria-label="Breather" style="--h:30%"></button>
+<button type="button" title="Break" aria-label="Break" style="--h:34%"></button>
 <button type="button" title="Climb" aria-label="Climb" style="--h:52%"></button>
 <button type="button" title="Second drop" aria-label="Second drop" style="--h:100%"></button>
-<button type="button" title="Outro" aria-label="Outro" style="--h:44%"></button>
+<button type="button" title="Out" aria-label="Out" style="--h:42%"></button>
 </div>
-<p class="now"><b>huh?</b> <span id="part">172 BPM, F sharp minor</span> <span id="clock">2:14</span></p>
+<p class="now"><b>do not disturb</b> <span id="part">156 BPM, F minor</span> <span id="clock">2:03</span></p>
 </div>
 <div data-soft>
 <h2>Tekk, made from numbers</h2>
-<p>It's what I usually have on. This track is called "huh?" and it isn't a recording: Blood works out every kick, echo and acid note while it plays. Click a block to jump there. The pool at the bottom of the page feels the bass.</p>
+<p>There's no recording of this. Blood works out every kick while it plays, two minutes of it. The kick stays, and you choose what goes on top. Switch in the middle of a drop.</p>
+<div class="hooks" role="group" aria-label="What goes on top"><button type="button" data-hook="0" aria-pressed="false">Cowbell</button><button type="button" data-hook="1" aria-pressed="true">Acid</button><button type="button" data-hook="2" aria-pressed="false">Sad</button></div>
 <p class="get"><button type="button" class="button" id="tekk">Play tekk</button>
 <label>Volume <input type="range" id="volume" min="0" max="100" value="55"></label></p>
 </div>
 </div>
 
-<div class="read">
-<div data-soft>
+<div class="game" id="game">
+<div class="rules" data-soft>
 <h2>Left on read</h2>
-<p>I love incrementals, so here's one about ignoring people. Click a message to leave it on read. Then let others do the ignoring for you.</p>
-<p class="score"><b id="g-now">0</b> ignored</p>
-<p id="g-rate">One click at a time.</p>
+<p>An incremental about ignoring people. Tap messages on the phone, then use the tablet to hire things that ignore them for you. It saves by itself.</p>
 </div>
-<div class="phone" data-solid>
+<div class="stage" data-show="phone">
+<div class="swap" role="group" aria-label="Device" data-soft><button type="button" data-to="phone" aria-pressed="true">Phone</button><button type="button" data-to="tablet" aria-pressed="false">Tablet <span id="g-can"></span></button></div>
+
+<div class="dev phone" data-solid>
+<div class="screen">
+<div class="status"><span id="g-clock">23:47</span><svg viewBox="0 0 46 14" aria-hidden="true"><path d="M1 10h3v3H1zM6 7h3v6H6zM11 4h3v9h-3zM16 1h3v12h-3z"/><path class="low" d="M26 2h16v10H26zM42 5h2v4h-2z"/></svg></div>
+<div class="score">
+<b id="g-now">0</b>
+<p><span>left on read</span> <span id="g-rate"></span></p>
+<div id="g-combo"><i></i><span>Combo</span></div>
+</div>
 <ul id="g-in" aria-label="Messages"></ul>
-<ul id="g-shop" aria-label="Ways to ignore more">
-<li><button type="button" data-thing="0" disabled><span><b>Do not disturb</b> <small>Says you're busy. You aren't.</small></span> <span class="price"><b></b> <small></small></span></button></li>
-<li><button type="button" data-thing="1" disabled><span><b>Airplane mode</b> <small>You've never been on a plane.</small></span> <span class="price"><b></b> <small></small></span></button></li>
-<li><button type="button" data-thing="2" disabled><span><b>Sorry, just saw this</b> <small>Sent four months later.</small></span> <span class="price"><b></b> <small></small></span></button></li>
-<li><button type="button" data-thing="3" disabled><span><b>New phone, who dis</b> <small>Same phone.</small></span> <span class="price"><b></b> <small></small></span></button></li>
-<li><button type="button" data-thing="4" disabled><span><b>Cabin in the woods</b> <small>No signal, no neighbors, one axe.</small></span> <span class="price"><b></b> <small></small></span></button></li>
-<li><button type="button" data-thing="5" disabled><span><b>Become a ghost</b> <small>The only way to win.</small></span> <span class="price"><b></b> <small></small></span></button></li>
-</ul>
+<div id="g-call" hidden>
+<i aria-hidden="true"></i>
+<b id="g-who"></b>
+<p>is calling</p>
+<div class="ring"><i></i></div>
+<p>Let it ring out, and everything counts triple for a while.</p>
+<button type="button" id="g-no">Decline</button>
+</div>
 <div id="g-end" hidden>
-<p class="lead">Nobody's left.</p>
-<p>You ignored <span id="g-all"></span> messages and became a ghost. If it gets too quiet, I do answer on Discord: <b>gh0st_0w0.</b></p>
-<button type="button" class="button" id="g-again">Come back to life</button>
+<img src="/img/ghost.svg" width="72" height="72" alt="">
+<b>Nobody's left.</b>
+<p>You ignored <span id="g-all"></span> messages and became <span id="g-more"></span>. If it gets too quiet, I do answer on Discord: gh0st_0w0.</p>
+<button type="button" id="g-again">Haunt again</button>
+</div>
+</div>
+</div>
+
+<div class="dev tablet" data-solid>
+<div class="screen">
+<div class="apps">
+<div role="tablist" aria-label="Tablet">
+<button type="button" role="tab" id="a-0" aria-controls="b-0" aria-selected="true">Helpers</button>
+<button type="button" role="tab" id="a-1" aria-controls="b-1" aria-selected="false">Tricks</button>
+<button type="button" role="tab" id="a-2" aria-controls="b-2" aria-selected="false">Ghost</button>
+</div>
+<div class="many" role="group" aria-label="How many to buy"><button type="button" data-many="1" aria-pressed="true">1</button><button type="button" data-many="10" aria-pressed="false">10</button><button type="button" data-many="0" aria-pressed="false">Max</button></div>
+<label class="loud">Sound <input type="range" id="g-loud" min="0" max="100" step="5" value="0"></label>
+</div>
+<div role="tabpanel" id="b-0" aria-labelledby="a-0"><ul>
+<li><button type="button" data-thing="0" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span class="what"><b>Do not disturb</b> <small>Says you're busy. You aren't.</small></span> <span class="own"></span> <span class="price"></span></button></li>
+<li><button type="button" data-thing="1" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1 0 1.6 1 1.6 2.4v4.4l7.4 4.6v2l-7.4-2.3v4.6l2.2 1.7v1.6L12 20.4l-3.8 1.1v-1.6l2.2-1.7v-4.6L3 15.9v-2l7.4-4.6V4.9c0-1.4.6-2.4 1.6-2.4z"/></svg><span class="what"><b>Airplane mode</b> <small>You've never been on a plane.</small></span> <span class="own"></span> <span class="price"></span></button></li>
+<li><button type="button" data-thing="2" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5.3l3.6 2.2"/></svg><span class="what"><b>Sorry, just saw this</b> <small>Sent four months later.</small></span> <span class="own"></span> <span class="price"></span></button></li>
+<li><button type="button" data-thing="3" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2.5h9v19h-9zM10.5 18.5h3M10 7.5c.3-2.3 4-2.3 4 0 0 1.7-2 1.6-2 3.3M12 13.3v.1"/></svg><span class="what"><b>New phone, who dis</b> <small>Same phone.</small></span> <span class="own"></span> <span class="price"></span></button></li>
+<li><button type="button" data-thing="4" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h12v19H6zM6 9.5h12M9 5v2M9 12v4"/></svg><span class="what"><b>Smart fridge</b> <small>Answers for you. Mostly about cheese.</small></span> <span class="own"></span> <span class="price"></span></button></li>
+<li><button type="button" data-thing="5" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.5 12 4l9.5 7.5M5 10v10.5h14V10M10 20.5v-6h4v6"/></svg><span class="what"><b>Cabin in the woods</b> <small>No signal, no neighbors, one axe.</small></span> <span class="own"></span> <span class="price"></span></button></li>
+<li><button type="button" data-thing="6" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h14v19H5zM12 6.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8.5 17c1.2-1.5 2.4-1.5 3.5 0 1.1-1.5 2.3-1.5 3.5 0"/></svg><span class="what"><b>New identity</b> <small>Passport, moustache, different laugh.</small></span> <span class="own"></span> <span class="price"></span></button></li>
+<li><button type="button" data-thing="7" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM8.5 7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM15 12.5a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM14.5 6v.1M8.5 15.5v.1"/></svg><span class="what"><b>Move to the moon</b> <small>One way. Roaming not included.</small></span> <span class="own"></span> <span class="price"></span></button></li>
+</ul></div>
+<div role="tabpanel" id="b-1" aria-labelledby="a-1" hidden><ul>
+<li><button type="button" data-trick="0" disabled><span class="what"><b>Strong thumb</b> <small>Every tap counts double.</small></span> <span class="price"></span></button></li>
+<li><button type="button" data-trick="1" disabled><span class="what"><b>Attention span</b> <small>Combos last almost twice as long.</small></span> <span class="price"></span></button></li>
+<li><button type="button" data-trick="2" disabled><span class="what"><b>Steel thumb</b> <small>Every tap counts three times as much.</small></span> <span class="price"></span></button></li>
+<li><button type="button" data-trick="3" disabled><span class="what"><b>Hold music</b> <small>Calls you let ring pay four times as much.</small></span> <span class="price"></span></button></li>
+<li><button type="button" data-trick="4" disabled><span class="what"><b>Select all</b> <small>Taps get a bigger share of what your helpers make.</small></span> <span class="price"></span></button></li>
+<li><button type="button" data-trick="5" disabled><span class="what"><b>Silent ringtone</b> <small>The peace after a call lasts 40 seconds.</small></span> <span class="price"></span></button></li>
+<li><button type="button" data-trick="6" disabled><span class="what"><b>Heart of stone</b> <small>People you like are worth three times as much.</small></span> <span class="price"></span></button></li>
+<li><button type="button" data-trick="7" disabled><span class="what"><b>Total silence</b> <small>All helpers work twice as hard.</small></span> <span class="price"></span></button></li>
+</ul></div>
+<div role="tabpanel" id="b-2" aria-labelledby="a-2" hidden>
+<img src="/img/ghost.svg" width="96" height="96" alt="">
+<h3>Become a ghost</h3>
+<p>You lose your messages, helpers and tricks. Each ghost you become makes everything count 10% more, forever.</p>
+<p id="g-ghosts"></p>
+<button type="button" id="g-vanish" disabled>Vanish</button>
+</div>
+<div class="goal"><p id="g-goal"></p><div><i></i></div></div>
+<p id="g-news" role="status"></p>
+</div>
 </div>
 </div>
 <template id="g-mail">
-<li><button type="button"><b>Mum</b> <span>Did you eat?</span></button></li>
-<li><button type="button"><b>Unknown number</b> <span>Hi, is this still available?</span></button></li>
-<li><button type="button"><b>Windows</b> <span>Restart now, or in 5 minutes?</span></button></li>
-<li><button type="button"><b>Group chat</b> <span>87 new messages</span></button></li>
-<li><button type="button"><b>Dentist</b> <span>It has been three years.</span></button></li>
-<li><button type="button"><b>Your ex</b> <span>hey stranger</span></button></li>
-<li><button type="button"><b>Mum</b> <span>So that's a no.</span></button></li>
-<li><button type="button"><b>The gym</b> <span>We miss you.</span></button></li>
-<li><button type="button"><b>Past you</b> <span>Did we ever finish that game?</span></button></li>
-<li><button type="button"><b>Recruiter</b> <span>An exciting unpaid opportunity</span></button></li>
-<li><button type="button"><b>The build</b> <span>1 error, 214 warnings</span></button></li>
-<li><button type="button"><b>Smart fridge</b> <span>We know about the cheese.</span></button></li>
-<li><button type="button"><b>Final boss</b> <span>Ignore this. I have a second phase.</span></button></li>
-<li><button type="button"><b>Your phone</b> <span>Screen time is up 340%.</span></button></li>
-<li><button type="button"><b>Nietzsche</b> <span>The abyss has read your message.</span></button></li>
-<li><button type="button"><b>Courier</b> <span>We were at your door. You were too.</span></button></li>
-<li><button type="button"><b>A friend</b> <span>you up?</span></button></li>
-<li><button type="button"><b>Socrates</b> <span>I know that you saw this.</span></button></li>
-<li><button type="button"><b>Squad leader</b> <span>Where are you? Why is the helicopter gone?</span></button></li>
-<li><button type="button"><b>Steam</b> <span>Your wishlist misses you.</span></button></li>
-<li><button type="button"><b>Someone nearby</b> <span>Please rate this person from 1 to 5.</span></button></li>
-<li><button type="button"><b>Ghost</b> <span>Done. Want me to ignore the rest too?</span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#8b2f3a" aria-hidden="true">M</i><span><b>Mum</b> <span>Did you eat?</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#2f5d8b" aria-hidden="true">U</i><span><b>Unknown number</b> <span>Hi, is this still available?</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#3b7a57" aria-hidden="true">W</i><span><b>Windows</b> <span>Restart now, or in 5 minutes?</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#7a5a2f" aria-hidden="true">D</i><span><b>Dentist</b> <span>It has been three years.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#5d3f8b" aria-hidden="true">Y</i><span><b>Your ex</b> <span>hey stranger</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#4a4f57" aria-hidden="true">M</i><span><b>Mum</b> <span>So that's a no.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#8b2f3a" aria-hidden="true">T</i><span><b>The gym</b> <span>We miss you.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#2f5d8b" aria-hidden="true">P</i><span><b>Past you</b> <span>Did we ever finish that game?</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#3b7a57" aria-hidden="true">R</i><span><b>Recruiter</b> <span>An exciting unpaid opportunity</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#7a5a2f" aria-hidden="true">T</i><span><b>The build</b> <span>1 error, 214 warnings</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#5d3f8b" aria-hidden="true">S</i><span><b>Smart fridge</b> <span>We know about the cheese.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#4a4f57" aria-hidden="true">F</i><span><b>Final boss</b> <span>Ignore this. I have a second phase.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#8b2f3a" aria-hidden="true">Y</i><span><b>Your phone</b> <span>Screen time is up 340%.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#2f5d8b" aria-hidden="true">N</i><span><b>Nietzsche</b> <span>The abyss has read your message.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#3b7a57" aria-hidden="true">C</i><span><b>Courier</b> <span>We were at your door. You were too.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#7a5a2f" aria-hidden="true">A</i><span><b>A friend</b> <span>you up?</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#5d3f8b" aria-hidden="true">S</i><span><b>Socrates</b> <span>I know that you saw this.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#4a4f57" aria-hidden="true">S</i><span><b>Squad leader</b> <span>Why is the helicopter gone?</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#8b2f3a" aria-hidden="true">S</i><span><b>Steam</b> <span>Your wishlist misses you.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#2f5d8b" aria-hidden="true">S</i><span><b>Someone nearby</b> <span>Please rate this person from 1 to 5.</span></span></button></li>
+<li data-kind="0"><button type="button"><i style="--c:#3b7a57" aria-hidden="true">G</i><span><b>Ghost</b> <span>Done. Want me to ignore the rest too?</span></span></button></li>
+<li data-kind="1"><button type="button"><i style="--c:#7a5a2f" aria-hidden="true">F</i><span><b>Family</b> <span>Uncle Paco sent 14 videos</span></span></button></li>
+<li data-kind="1"><button type="button"><i style="--c:#5d3f8b" aria-hidden="true">T</i><span><b>The squad</b> <span>87 new messages</span></span></button></li>
+<li data-kind="1"><button type="button"><i style="--c:#4a4f57" aria-hidden="true">D</i><span><b>Dinner on Friday?</b> <span>9 people are typing</span></span></button></li>
+<li data-kind="1"><button type="button"><i style="--c:#8b2f3a" aria-hidden="true">N</i><span><b>Neighbors</b> <span>WHO moved my plant</span></span></button></li>
+<li data-kind="2"><button type="button"><i style="--c:#2f5d8b" aria-hidden="true">Y</i><span><b>Your crush</b> <span>so... what are you doing tonight?</span></span></button></li>
+<li data-kind="2"><button type="button"><i style="--c:#3b7a57" aria-hidden="true">Y</i><span><b>Your crush</b> <span>I had a dream about you</span></span></button></li>
 </template>
+<ol id="g-goals" hidden><li>Tap 10 messages to leave them on read</li><li>Get Do not disturb 5 times</li><li>Ignore 250 messages</li><li>Tap fast: reach a combo of 15</li><li>Get Airplane mode 5 times</li><li>Ignore 3,000 messages</li><li>Let a call ring until it gives up</li><li>Send Sorry, just saw this 5 times</li><li>Ignore 30,000 messages</li><li>Get 5 new phones. Same phone.</li><li>Reach a combo of 40</li><li>Ignore 300,000 messages</li><li>Own 5 smart fridges</li><li>Ignore a million messages</li></ol>
 </div>
 </section>
 
@@ -220,8 +346,8 @@
 <dl>
 <div><dt>Drops moving</dt><dd id="s-drops">0</dd></div>
 <div><dt>Time per frame</dt><dd id="s-time">0 ms</dd></div>
-<div><dt>WebAssembly</dt><dd>158 KB</dd></div>
-<div><dt>Lines of Blood</dt><dd>3,063</dd></div>
+<div><dt>WebAssembly</dt><dd>186 KB</dd></div>
+<div><dt>Lines of Blood</dt><dd>3,769</dd></div>
 </dl>
 </div>
 <div class="code" data-solid>
@@ -242,13 +368,20 @@ d.y += go
 </main>
 
 <footer id="work">
-<div>
+<div class="ask">
 <p class="lead">Need something built?</p>
-<p>Paid jobs, contracts, open source, or a place on your team: I'm all ears. I mostly make Windows apps, AI tools and things like this page. Tell me what you need, and I'll tell you if I can build it.</p>
-<p class="get"><button type="button" class="button" id="discord" data-name="gh0st_0w0."><span>gh0st_0w0.</span> <small aria-live="polite">Copy my Discord name</small></button> <a href="https://github.com/Gh0st2222">GitHub</a></p>
+<p>Write me what you need, even if it's one sentence. I'll tell you if I can build it. Paid jobs, contracts, open source or a place on your team, I'm all ears.</p>
+<div class="reach"><a class="discord" href="https://discord.com/users/1179305014427140177">Message me on Discord</a> <button type="button" class="copy" data-copy="gh0st_0w0."><b>gh0st_0w0.</b> <small aria-live="polite">Copy the name</small></button></div>
 </div>
+<nav class="map" aria-label="Everything on this site">
+<div><b>My work</b> <a href="/ghost">Ghost, a desktop agent</a> <a href="/pullpatrol">PullPatrol, reviews</a> <a href="/winrust">WinRust, my part in it</a></div>
+<div><b>Me</b> <a href="/#me">What I can do for you</a> <a href="/#skills">Skills, with proof</a> <a href="/#now">Live numbers</a></div>
+<div><b>Bored?</b> <a href="/#play">Make tekk</a> <a href="/#game">Ignore people</a> <a href="/#window">Wipe a window</a></div>
+<div><b>Elsewhere</b> <a href="https://github.com/Gh0st2222">My GitHub</a> <a href="https://github.com/Gh0st2222/gh0sting.dev">Source of this site</a> <a href="#top">Back to the top</a></div>
+</nav>
 </footer>
 <script type="module" src="/wall.js"></script>
 <script type="module" src="/rooms.js"></script>
-</body>
+<script type="module" src="/game.js"></script>
+    </body>
 </html>

@@ -1,0 +1,1264 @@
+{
+ "at": "2026-12-27T19:14:06.211Z",
+ "lines": 79412,
+ "languages": [
+  {
+   "name": "Rust",
+   "lines": 51157
+  },
+  {
+   "name": "Python",
+   "lines": 8365
+  },
+  {
+   "name": "JavaScript",
+   "lines": 8356
+  },
+  {
+   "name": "Svelte",
+   "lines": 5795
+  },
+  {
+   "name": "Blood",
+   "lines": 2912
+  },
+  {
+   "name": "TypeScript",
+   "lines": 1647
+  },
+  {
+   "name": "CSS",
+   "lines": 653
+  },
+  {
+   "name": "PowerShell",
+   "lines": 341
+  },
+  {
+   "name": "HTML",
+   "lines": 91
+  },
+  {
+   "name": "C#",
+   "lines": 52
+  },
+  {
+   "name": "Shell",
+   "lines": 43
+  }
+ ],
+ "contributions": 1428,
+ "days": [
+  {
+   "date": "2026-08-16",
+   "week": 0,
+   "day": 0,
+   "count": 1
+  },
+  {
+   "date": "2026-08-17",
+   "week": 0,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-08-18",
+   "week": 0,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-08-19",
+   "week": 0,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-08-20",
+   "week": 0,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-08-21",
+   "week": 0,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-08-22",
+   "week": 0,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-08-23",
+   "week": 1,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-08-24",
+   "week": 1,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-08-25",
+   "week": 1,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-08-26",
+   "week": 1,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-08-27",
+   "week": 1,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-08-28",
+   "week": 1,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-08-29",
+   "week": 1,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-08-30",
+   "week": 2,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-08-31",
+   "week": 2,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-09-01",
+   "week": 2,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-09-02",
+   "week": 2,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-09-03",
+   "week": 2,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-09-04",
+   "week": 2,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-09-05",
+   "week": 2,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-09-06",
+   "week": 3,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-09-07",
+   "week": 3,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-09-08",
+   "week": 3,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-09-09",
+   "week": 3,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-09-10",
+   "week": 3,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-09-11",
+   "week": 3,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-09-12",
+   "week": 3,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-09-13",
+   "week": 4,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-09-14",
+   "week": 4,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-09-15",
+   "week": 4,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-09-16",
+   "week": 4,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-09-17",
+   "week": 4,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-09-18",
+   "week": 4,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-09-19",
+   "week": 4,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-09-20",
+   "week": 5,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-09-21",
+   "week": 5,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-09-22",
+   "week": 5,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-09-23",
+   "week": 5,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-09-24",
+   "week": 5,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-09-25",
+   "week": 5,
+   "day": 5,
+   "count": 2
+  },
+  {
+   "date": "2026-09-26",
+   "week": 5,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-09-27",
+   "week": 6,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-09-28",
+   "week": 6,
+   "day": 1,
+   "count": 3
+  },
+  {
+   "date": "2026-09-29",
+   "week": 6,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-09-30",
+   "week": 6,
+   "day": 3,
+   "count": 40
+  },
+  {
+   "date": "2026-10-01",
+   "week": 6,
+   "day": 4,
+   "count": 20
+  },
+  {
+   "date": "2026-10-02",
+   "week": 6,
+   "day": 5,
+   "count": 38
+  },
+  {
+   "date": "2026-10-03",
+   "week": 6,
+   "day": 6,
+   "count": 22
+  },
+  {
+   "date": "2026-10-04",
+   "week": 7,
+   "day": 0,
+   "count": 63
+  },
+  {
+   "date": "2026-10-05",
+   "week": 7,
+   "day": 1,
+   "count": 54
+  },
+  {
+   "date": "2026-10-06",
+   "week": 7,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-10-07",
+   "week": 7,
+   "day": 3,
+   "count": 29
+  },
+  {
+   "date": "2026-10-08",
+   "week": 7,
+   "day": 4,
+   "count": 52
+  },
+  {
+   "date": "2026-10-09",
+   "week": 7,
+   "day": 5,
+   "count": 151
+  },
+  {
+   "date": "2026-10-10",
+   "week": 7,
+   "day": 6,
+   "count": 138
+  },
+  {
+   "date": "2026-10-11",
+   "week": 8,
+   "day": 0,
+   "count": 91
+  },
+  {
+   "date": "2026-10-12",
+   "week": 8,
+   "day": 1,
+   "count": 23
+  },
+  {
+   "date": "2026-10-13",
+   "week": 8,
+   "day": 2,
+   "count": 28
+  },
+  {
+   "date": "2026-10-14",
+   "week": 8,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-10-15",
+   "week": 8,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-10-16",
+   "week": 8,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-10-17",
+   "week": 8,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-10-18",
+   "week": 9,
+   "day": 0,
+   "count": 10
+  },
+  {
+   "date": "2026-10-19",
+   "week": 9,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-10-20",
+   "week": 9,
+   "day": 2,
+   "count": 10
+  },
+  {
+   "date": "2026-10-21",
+   "week": 9,
+   "day": 3,
+   "count": 4
+  },
+  {
+   "date": "2026-10-22",
+   "week": 9,
+   "day": 4,
+   "count": 2
+  },
+  {
+   "date": "2026-10-23",
+   "week": 9,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-10-24",
+   "week": 9,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-10-25",
+   "week": 10,
+   "day": 0,
+   "count": 16
+  },
+  {
+   "date": "2026-10-26",
+   "week": 10,
+   "day": 1,
+   "count": 4
+  },
+  {
+   "date": "2026-10-27",
+   "week": 10,
+   "day": 2,
+   "count": 2
+  },
+  {
+   "date": "2026-10-28",
+   "week": 10,
+   "day": 3,
+   "count": 6
+  },
+  {
+   "date": "2026-10-29",
+   "week": 10,
+   "day": 4,
+   "count": 16
+  },
+  {
+   "date": "2026-10-30",
+   "week": 10,
+   "day": 5,
+   "count": 8
+  },
+  {
+   "date": "2026-10-31",
+   "week": 10,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-11-01",
+   "week": 11,
+   "day": 0,
+   "count": 16
+  },
+  {
+   "date": "2026-11-02",
+   "week": 11,
+   "day": 1,
+   "count": 4
+  },
+  {
+   "date": "2026-11-03",
+   "week": 11,
+   "day": 2,
+   "count": 4
+  },
+  {
+   "date": "2026-11-04",
+   "week": 11,
+   "day": 3,
+   "count": 10
+  },
+  {
+   "date": "2026-11-05",
+   "week": 11,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-11-06",
+   "week": 11,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-11-07",
+   "week": 11,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-11-08",
+   "week": 12,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-11-09",
+   "week": 12,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-11-10",
+   "week": 12,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-11-11",
+   "week": 12,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-11-12",
+   "week": 12,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-11-13",
+   "week": 12,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-11-14",
+   "week": 12,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-11-15",
+   "week": 13,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-11-16",
+   "week": 13,
+   "day": 1,
+   "count": 2
+  },
+  {
+   "date": "2026-11-17",
+   "week": 13,
+   "day": 2,
+   "count": 14
+  },
+  {
+   "date": "2026-11-18",
+   "week": 13,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-11-19",
+   "week": 13,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-11-20",
+   "week": 13,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-11-21",
+   "week": 13,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-11-22",
+   "week": 14,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-11-23",
+   "week": 14,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-11-24",
+   "week": 14,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-11-25",
+   "week": 14,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-11-26",
+   "week": 14,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-11-27",
+   "week": 14,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-11-28",
+   "week": 14,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-11-29",
+   "week": 15,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-11-30",
+   "week": 15,
+   "day": 1,
+   "count": 2
+  },
+  {
+   "date": "2026-12-01",
+   "week": 15,
+   "day": 2,
+   "count": 2
+  },
+  {
+   "date": "2026-12-02",
+   "week": 15,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-12-03",
+   "week": 15,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-12-04",
+   "week": 15,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-12-05",
+   "week": 15,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-12-06",
+   "week": 16,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-12-07",
+   "week": 16,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-12-08",
+   "week": 16,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-12-09",
+   "week": 16,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-12-10",
+   "week": 16,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-12-11",
+   "week": 16,
+   "day": 5,
+   "count": 0
+  },
+  {
+   "date": "2026-12-12",
+   "week": 16,
+   "day": 6,
+   "count": 0
+  },
+  {
+   "date": "2026-12-13",
+   "week": 17,
+   "day": 0,
+   "count": 0
+  },
+  {
+   "date": "2026-12-14",
+   "week": 17,
+   "day": 1,
+   "count": 0
+  },
+  {
+   "date": "2026-12-15",
+   "week": 17,
+   "day": 2,
+   "count": 0
+  },
+  {
+   "date": "2026-12-16",
+   "week": 17,
+   "day": 3,
+   "count": 0
+  },
+  {
+   "date": "2026-12-17",
+   "week": 17,
+   "day": 4,
+   "count": 0
+  },
+  {
+   "date": "2026-12-18",
+   "week": 17,
+   "day": 5,
+   "count": 4
+  },
+  {
+   "date": "2026-12-19",
+   "week": 17,
+   "day": 6,
+   "count": 40
+  },
+  {
+   "date": "2026-12-20",
+   "week": 18,
+   "day": 0,
+   "count": 75
+  },
+  {
+   "date": "2026-12-21",
+   "week": 18,
+   "day": 1,
+   "count": 48
+  },
+  {
+   "date": "2026-12-22",
+   "week": 18,
+   "day": 2,
+   "count": 22
+  },
+  {
+   "date": "2026-12-23",
+   "week": 18,
+   "day": 3,
+   "count": 3
+  },
+  {
+   "date": "2026-12-24",
+   "week": 18,
+   "day": 4,
+   "count": 35
+  },
+  {
+   "date": "2026-12-25",
+   "week": 18,
+   "day": 5,
+   "count": 69
+  },
+  {
+   "date": "2026-12-26",
+   "week": 18,
+   "day": 6,
+   "count": 128
+  },
+  {
+   "date": "2026-12-27",
+   "week": 19,
+   "day": 0,
+   "count": 117
+  }
+ ],
+ "ghost": {
+  "version": "0.1.9",
+  "megabytes": 12,
+  "stars": 2,
+  "downloads": 31,
+  "count": 10
+ },
+ "patrol": {
+  "version": "0.3.0",
+  "megabytes": 20,
+  "stars": 2,
+  "downloads": 10,
+  "count": 3
+ },
+ "winrust": {
+  "version": "0.9.0",
+  "megabytes": 49,
+  "stars": 17564,
+  "downloads": 356019,
+  "count": 29
+ },
+ "pulls": [
+  {
+   "number": 3932,
+   "title": "ci: ADR-0001 check warns over 300 lines, fails a PR only for files it takes over 500",
+   "state": "open",
+   "date": "2026-12-27",
+   "plus": 186,
+   "minus": 36
+  },
+  {
+   "number": 3264,
+   "title": "installer: embed each program once, not three times (139 MB to 47 MB)",
+   "state": "merged",
+   "date": "2026-12-26",
+   "plus": 3,
+   "minus": 2
+  },
+  {
+   "number": 3056,
+   "title": "ci: comment moderation that sees through disguised commands, replaces the comment guard",
+   "state": "merged",
+   "date": "2026-12-26",
+   "plus": 4611,
+   "minus": 79
+  },
+  {
+   "number": 3028,
+   "title": "docs: refresh the READMEs with new screenshots and a style gallery",
+   "state": "merged",
+   "date": "2026-12-26",
+   "plus": 1459,
+   "minus": 426
+  },
+  {
+   "number": 2395,
+   "title": "ci: fail pull requests whose description says Generated with Claude Code",
+   "state": "merged",
+   "date": "2026-12-25",
+   "plus": 15,
+   "minus": 2
+  },
+  {
+   "number": 2393,
+   "title": "ci: remove the button that checks all open pull requests",
+   "state": "merged",
+   "date": "2026-12-25",
+   "plus": 0,
+   "minus": 50
+  },
+  {
+   "number": 2390,
+   "title": "ci: check all open pull requests for Claude credits by hand",
+   "state": "merged",
+   "date": "2026-12-25",
+   "plus": 50,
+   "minus": 0
+  },
+  {
+   "number": 2371,
+   "title": "ci: tell contributors how to turn off Claude Code's credit",
+   "state": "merged",
+   "date": "2026-12-25",
+   "plus": 16,
+   "minus": 0
+  },
+  {
+   "number": 2360,
+   "title": "docs: remove Claude from the contributors list",
+   "state": "merged",
+   "date": "2026-12-25",
+   "plus": 1,
+   "minus": 2
+  },
+  {
+   "number": 2359,
+   "title": "ci: keep Claude out of commit credits",
+   "state": "merged",
+   "date": "2026-12-25",
+   "plus": 32,
+   "minus": 1
+  },
+  {
+   "number": 1402,
+   "title": "common: add WinRust Store foundation (manifest, index, deny list, submission helpers)",
+   "state": "merged",
+   "date": "2026-12-22",
+   "plus": 1759,
+   "minus": 1
+  },
+  {
+   "number": 1384,
+   "title": "common: resolve bare Windows tools and read system folders from APIs",
+   "state": "merged",
+   "date": "2026-12-22",
+   "plus": 191,
+   "minus": 37
+  },
+  {
+   "number": 1364,
+   "title": "fix(rs-shell): detect and promptly kill stray shell Explorer on Windows 11 26H2",
+   "state": "merged",
+   "date": "2026-12-22",
+   "plus": 27,
+   "minus": 11
+  },
+  {
+   "number": 1381,
+   "title": "installer: resolve system tools and payload paths safely",
+   "state": "merged",
+   "date": "2026-12-22",
+   "plus": 129,
+   "minus": 33
+  },
+  {
+   "number": 1348,
+   "title": "rust-settings: add a Default apps page for WinRust handlers",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 243,
+   "minus": 39
+  },
+  {
+   "number": 1347,
+   "title": "plugin-launcher: link to Default apps for WinRust Notepad after installing wintools",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 64,
+   "minus": 0
+  },
+  {
+   "number": 1343,
+   "title": "wintools: check Notepad external changes before saving, theme the prompt, default the save extension",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 295,
+   "minus": 3
+  },
+  {
+   "number": 1333,
+   "title": "rs-shell: wait out Explorer's autostart pass and launch missed entries (#1296)",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 95,
+   "minus": 35
+  },
+  {
+   "number": 1316,
+   "title": "rust-explorer: prevent ShellNew file creation from overwriting existing files",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 57,
+   "minus": 19
+  },
+  {
+   "number": 1323,
+   "title": "wiztree: show smaller entries in an expandable Other tile",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 132,
+   "minus": 19
+  },
+  {
+   "number": 1322,
+   "title": "rust-search: page through filename matches beyond the first 100 per drive",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 70,
+   "minus": 12
+  },
+  {
+   "number": 1319,
+   "title": "rust-explorer: restore desktop right-click over Wallpaper Engine web scenes when icons are hidden",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 66,
+   "minus": 2
+  },
+  {
+   "number": 1308,
+   "title": "docs: add AI training refusal notice for Anthropic",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 85,
+   "minus": 0
+  },
+  {
+   "number": 1312,
+   "title": "rust-explorer: unify the New menus and show the configured folder shortcut",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 74,
+   "minus": 38
+  },
+  {
+   "number": 1211,
+   "title": "Add .github/FUNDING.yml",
+   "state": "merged",
+   "date": "2026-12-21",
+   "plus": 38,
+   "minus": 0
+  },
+  {
+   "number": 1147,
+   "title": "topbar: rename, share and import saved looks; apply look colors over any base theme",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 471,
+   "minus": 15
+  },
+  {
+   "number": 1086,
+   "title": "rust-explorer: create shortcuts when files are dropped with Alt (#1017)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 124,
+   "minus": 2
+  },
+  {
+   "number": 1088,
+   "title": "explorer: retry large copies without unbuffered I/O when unsupported (#1015)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 33,
+   "minus": 4
+  },
+  {
+   "number": 1082,
+   "title": "rust-explorer: option to hide the Recycle Bin icon on the desktop (#1073)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 10,
+   "minus": 2
+  },
+  {
+   "number": 1087,
+   "title": "rust-explorer: run a file when other files are dropped on it (#1055)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 81,
+   "minus": 13
+  },
+  {
+   "number": 1089,
+   "title": "explorer: skip desktop reload when folder notifications change no visible item (#1064)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 31,
+   "minus": 1
+  },
+  {
+   "number": 1090,
+   "title": "explorer: use Desktop-relative PIDLs for mixed desktop context menus (#1042)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 12,
+   "minus": 3
+  },
+  {
+   "number": 1080,
+   "title": "topbar: use hybrid shutdown when Fast Startup is enabled (#1038)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 31,
+   "minus": 15
+  },
+  {
+   "number": 1081,
+   "title": "topbar: soft washes for Oxid power buttons instead of a solid pill (#1074)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 11,
+   "minus": 0
+  },
+  {
+   "number": 1083,
+   "title": "common: resolve bare program names to System32 before launch (#1000)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 23,
+   "minus": 4
+  },
+  {
+   "number": 1084,
+   "title": "topbar: leave default Win+E to the system without a WinRust file manager (#1070)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 24,
+   "minus": 8
+  },
+  {
+   "number": 1085,
+   "title": "topbar: show the Rust Explorer folder path in its taskbar label (#1037)",
+   "state": "merged",
+   "date": "2026-12-20",
+   "plus": 4,
+   "minus": 1
+  },
+  {
+   "number": 997,
+   "title": "rust-explorer: fitted columns, folder sizes and list margins",
+   "state": "merged",
+   "date": "2026-12-19",
+   "plus": 1067,
+   "minus": 178
+  },
+  {
+   "number": 1027,
+   "title": "wintools: new hand-painted WinRust Player UI with painted top bar",
+   "state": "merged",
+   "date": "2026-12-19",
+   "plus": 1076,
+   "minus": 118
+  },
+  {
+   "number": 987,
+   "title": "rust-explorer: New button and reliable item creation",
+   "state": "merged",
+   "date": "2026-12-19",
+   "plus": 242,
+   "minus": 30
+  },
+  {
+   "number": 1026,
+   "title": "wintools, topbar: show each wintools tool as its own app in the taskbar",
+   "state": "merged",
+   "date": "2026-12-19",
+   "plus": 89,
+   "minus": 18
+  },
+  {
+   "number": 1025,
+   "title": "rust-explorer, wintools: open files with the \"open\" verb off the UI thread; skip wmplayer COM embedding",
+   "state": "merged",
+   "date": "2026-12-19",
+   "plus": 40,
+   "minus": 8
+  },
+  {
+   "number": 998,
+   "title": "rust-explorer: add Open in new tab to folder and drive menus",
+   "state": "merged",
+   "date": "2026-12-19",
+   "plus": 6,
+   "minus": 2
+  },
+  {
+   "number": 896,
+   "title": "rust-explorer: fix blank desktop and folder menu labels with Nilesoft Shell",
+   "state": "merged",
+   "date": "2026-12-18",
+   "plus": 40,
+   "minus": 0
+  }
+ ],
+ "news": [
+  {
+   "at": "2026-12-27",
+   "app": "Ghost",
+   "what": "v0.1.9",
+   "link": "https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.9"
+  },
+  {
+   "at": "2026-12-27",
+   "app": "PullPatrol",
+   "what": "v0.3.0",
+   "link": "https://github.com/Gh0st2222/PullPatrol/releases/tag/v0.3.0"
+  },
+  {
+   "at": "2026-12-26",
+   "app": "Ghost",
+   "what": "v0.1.7",
+   "link": "https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.7"
+  },
+  {
+   "at": "2026-12-25",
+   "app": "Ghost",
+   "what": "v0.1.3",
+   "link": "https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.3"
+  },
+  {
+   "at": "2026-12-24",
+   "app": "Ghost",
+   "what": "v0.1.1",
+   "link": "https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.1"
+  }
+ ]
+}
