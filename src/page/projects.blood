@@ -1,0 +1,221 @@
+/// The pages for Ghost and PullPatrol.
+namespace page
+
+pub fn ghost_page() -> str {
+    let start = top("Ghost, a desktop agent for Windows", "A desktop agent for code, design and everyday work on Windows, with a cursor of its own. Written in Rust. You bring the AI model.", "ghost", "card-ghost")
+    let end = bottom()
+    let hero = picture("ghost-hero", 1096, 100, "Ghost has built a tide clock and is clicking through it in its own browser. Three of four tasks are done.", true)
+    let window = picture("ghost-window", 1096, 100, "On its own screen, Ghost has typed a boat, a berth and a time into a program called Harbour log.", false)
+    let changes = picture("ghost-changes", 1096, 100, "The Changes tab with two edited files. A comment under one line asks: Name this number. What is 0.84?", false)
+    let road = picture("ghost-road", 1096, 40, "A road map with two of four stages done, the tasks of the third, and 23 of 30 checks passing.", false)
+    """
+    ${start}<main class="product of-ghost">
+    <section class="front">
+    <div class="name" data-soft>
+    <img src="/img/ghost.svg" width="96" height="96" alt="">
+    <h1>Ghost</h1>
+    <p class="sub">A desktop agent for Windows, with a cursor of its own</p>
+    </div>
+    <div data-soft>
+    <p>I wanted full control over my models and how they work, so I built the harness from scratch. Say what you want, and Ghost reads your files, writes code, runs commands, opens pages in its own browser and uses the desktop apps you allow.</p>
+    <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
+    <span><span class="release">Version 0.1.8, 12 MB</span> for 64-bit Windows</span></p>
+    <p class="more"><a href="https://github.com/Gh0st2222/ghost-harness">Source code</a> <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/GUIDE.md">Guide</a> <a href="#install">How to install it</a></p>
+    </div>
+    <div class="big">${hero}</div>
+    </section>
+
+    <section class="step">
+    <div data-soft>
+    <h2>Your mouse stays yours</h2>
+    <p>Ask for something in an app, and Ghost asks which window it may use. It sees and controls only that one, in the background, even when other windows cover it.</p>
+    <p>Programs it starts itself open on a second desktop that you don't see. You can watch them in the side pane, and take over when you want.</p>
+    </div>
+    ${window}
+    </section>
+
+    <section class="step">
+    <div data-soft>
+    <h2>You see every change</h2>
+    <p>Each edit is a diff. Point at a line, leave a comment and send it back, like in a code review. Undo one file or the whole turn, or commit and push from the same place.</p>
+    <p>Ghost checks a file right after editing it, and fixes the errors it caused.</p>
+    </div>
+    ${changes}
+    </section>
+
+    <section class="step">
+    <div data-soft>
+    <h2>Big goals get a road map</h2>
+    <p>It shows every stage and the time it took. Click <b>I'm sleeping</b>, and Ghost works on alone, within the spending limit you set.</p>
+    <p>When you wake up, it says what's done, what it decided for you, and what's left.</p>
+    </div>
+    ${road}
+    </section>
+
+    <section class="wide">
+    <h2 data-soft>You decide how much it does alone</h2>
+    <ul class="cells" data-solid>
+    <li><b>Plan</b> Looks and thinks. Changes nothing.</li>
+    <li><b>Ask</b> Asks before each edit and each command.</li>
+    <li><b>Auto</b> Works freely in the project. Asks before it publishes, deletes or installs something.</li>
+    <li><b>Full access</b> Doesn't ask, except before something that could wipe a drive.</li>
+    </ul>
+    <p data-soft>Switch at any time with <kbd>Shift</kbd> <kbd>Tab</kbd>. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Esc</kbd> stops every agent, from any app.</p>
+    </section>
+
+    <section class="wide">
+    <h2 data-soft>What else it does</h2>
+    <ul class="list" data-soft>
+    <li><b>Your choice of model</b> OpenCode, Anthropic, OpenAI, Google, OpenRouter and more, or models on your own computer with Ollama or LM Studio. Change it in the middle of a session.</li>
+    <li><b>Listens while it works</b> Send a message, and it reads you before its next step.</li>
+    <li><b>Works with GitHub</b> It opens pull requests, repairs failed checks and takes on issues.</li>
+    <li><b>Searches the web</b> Free, without another key. It quotes the parts that matter, with address and date.</li>
+    <li><b>Remembers how you work</b> It keeps short notes, for example after you correct it. You see each one and can take it back.</li>
+    <li><b>Several sessions at once</b> Each in its own copy of the project, if you like.</li>
+    <li><b>Reads pictures and documents</b> Screenshots, PDF, Word, Excel and PowerPoint.</li>
+    <li><b>Knows 145 skills</b> For code, testing, data, security, design and writing. It loads only the one a task needs.</li>
+    </ul>
+    </section>
+
+    <section class="facts">
+    <h2 data-soft>What you should know</h2>
+    <ul data-soft>
+    <li><b>It's an early version.</b> Day to day it has been used with DeepSeek on OpenCode Go. Other services are tested with a scripted model, which is also what you see in the pictures here.</li>
+    <li><b>It isn't a sandbox.</b> Ghost asks before it reads files that usually hold secrets, but a script in your project can still get at them.</li>
+    <li><b>Chats and notes stay on your computer.</b> They're in <code>.ghost</code> in your user folder. What Ghost reads for a task goes to the model provider you chose, and to the sites the task uses.</li>
+    <li><b>Some apps won't play along.</b> Most of them are games, which ignore input from the background. Password managers and programs that run as administrator are off limits.</li>
+    <li><b>It's free, also at work.</b> You can change and share it for noncommercial purposes. Selling it needs <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/COMMERCIAL.md">an agreement</a>. The details are in the <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/LICENSE.md">licence</a>.</li>
+    </ul>
+    </section>
+
+    <section class="facts" id="install">
+    <h2 data-soft>Install it</h2>
+    <div data-soft>
+    <ol>
+    <li>Download Ghost and run it. It isn't signed yet, so Windows may warn you about an unknown publisher.</li>
+    <li>Choose where your models come from and paste your key. Ghost keeps it in Windows Credential Manager.</li>
+    <li>Choose a project folder and say what you want.</li>
+    </ol>
+    <p>You need 64-bit Windows, and it's tested on Windows 11. With <a href="https://git-scm.com">Git</a> you also get undo, and with <a href="https://cli.github.com">GitHub CLI</a> the GitHub tab. You can also <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/BUILDING.md">build it yourself</a>.</p>
+    <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a> <a href="/pullpatrol">See PullPatrol, my other app</a></p>
+    </div>
+    </section>
+    </main>
+
+    ${end}
+    """
+}
+
+pub fn patrol_page() -> str {
+    let start = top("PullPatrol, reviews for your pull requests", "A Windows app that reads the pull requests and issues of your GitHub repositories and explains them in plain words. You decide with one click.", "pullpatrol", "card-pullpatrol")
+    let end = bottom()
+    let hero = picture("patrol-review", 1126, 100, "A reviewed pull request. It doesn't work yet, is safe, and fits with one concern. At the bottom are the buttons Approve, Request changes, Comment, Decline and Merge.", true)
+    let danger = picture("patrol-danger", 1126, 100, "A pull request called Speed up the build. A red box lists that its description talks to an AI, that it downloads something and runs it at once, and that it takes all environment variables.", false)
+    let inbox = picture("patrol-inbox", 1126, 32, "The inbox lists reviews to decide and new issues of all repositories, each with the reason why it is there.", false)
+    let agent = picture("patrol-agent", 1126, 100, "An agent has fixed the issue Clock shows 24:00 instead of 00:00. The report says what was wrong, what changed, and which commands really ran.", false)
+    """
+    ${start}<main class="product of-patrol">
+    <section class="front">
+    <div class="name" data-soft>
+    <img class="puller" src="/img/patrol.webp" width="760" height="536" alt="PullPatrol's mascot, a stick figure with sunglasses, drags a purple pull request sign along on a rope.">
+    <h1>PullPatrol</h1>
+    <p class="sub">Reads every pull request and tells you what's wrong with it</p>
+    </div>
+    <div data-soft>
+    <p>I never had a good way to review pull requests, so I built one. PullPatrol looks after the pull requests and issues of your GitHub repositories. AI reviewers read every change and explain it in plain words, agents fix issues and test the fix, and you decide.</p>
+    <p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a>
+    <span><span class="release">Version 0.2.0, 20 MB</span> for Windows 10 and 11</span></p>
+    <p class="more"><a href="https://github.com/Gh0st2222/PullPatrol">Source code</a> <a href="#install">How to install it</a></p>
+    </div>
+    <div class="big">${hero}</div>
+    </section>
+
+    <section class="wide">
+    <h2 data-soft>Three lights, four readers</h2>
+    <ul class="cells lit" data-solid>
+    <li><b>Works</b> Does it do what it says, even in odd cases? Is it tested?</li>
+    <li><b>Safe</b> Can it harm your users, your data or your build?</li>
+    <li><b>Fits</b> Does it follow the rules and the style of this repository?</li>
+    <li><b>The lead</b> Checks each finding against the code and drops the wrong ones. You can see which, and why.</li>
+    </ul>
+    <p data-soft>The three reviewers don't see each other's answers. They follow your <code>AGENTS.md</code> or <code>CONTRIBUTING.md</code>, read from the branch a change goes into, so a pull request can't rewrite the rules it's judged by.</p>
+    </section>
+
+    <section class="step">
+    <div data-soft>
+    <h2>Warnings nobody can talk away</h2>
+    <p>Some signs are found by plain code, before any AI looks: downloads that run at once, secrets being collected, hidden characters, removed tests, or a description that gives orders to an AI reviewer.</p>
+    <p>While a serious one stands, PullPatrol never recommends an approval.</p>
+    </div>
+    ${danger}
+    </section>
+
+    <section class="step">
+    <div data-soft>
+    <h2>One list of what needs you</h2>
+    <p>Reviews to decide, your own pull requests with a problem, people who wait for an answer, and agents with a question. From all your repositories, each with the reason why it's there.</p>
+    <p>The text for the author is already written, with remarks on the right lines. You change what you like. Nothing is posted without your click.</p>
+    </div>
+    ${inbox}
+    </section>
+
+    <section class="step">
+    <div data-soft>
+    <h2>Hand your issues to agents</h2>
+    <p>Each agent works in its own copy of the repository. It shows the problem with a test, fixes it and runs the project's checks. Then the three reviewers look at the result.</p>
+    <p>You get the report, the changes and the commands that really ran. Open the pull request, send it back with a note, or throw it away.</p>
+    </div>
+    ${agent}
+    </section>
+
+    <section class="facts">
+    <h2 data-soft>Works without a mouse</h2>
+    <div>
+    <ul class="keys" data-soft>
+    <li><kbd>I</kbd> Inbox</li>
+    <li><kbd>J</kbd> <kbd>K</kbd> Next and previous</li>
+    <li><kbd>R</kbd> Review it</li>
+    <li><kbd>A</kbd> Approve</li>
+    <li><kbd>X</kbd> Request changes</li>
+    <li><kbd>C</kbd> Comment</li>
+    <li><kbd>F</kbd> Give an issue to an agent</li>
+    <li><kbd>/</kbd> Find</li>
+    </ul>
+    <div class="code" data-solid>
+    <pre tabindex="0"><code>patrol review owner/repo#12
+    <i>// Prints the review and posts nothing.</i>
+    <i>// Exit code 0: it would approve. 3: it wouldn't.</i></code></pre>
+    </div>
+    </div>
+    </section>
+
+    <section class="facts">
+    <h2 data-soft>What you should know</h2>
+    <ul data-soft>
+    <li><b>Reviewers only read.</b> They have no terminal, no network and no way to post.</li>
+    <li><b>Agents do run code.</b> To test a fix, an agent runs commands from the repository on your computer, with your rights. That isn't a sandbox. Risky commands ask first, and you can have every command ask.</li>
+    <li><b>I collect nothing.</b> PullPatrol has no server of its own. Changes, the files the reviewers open, comments and pictures go to the AI service you chose.</li>
+    <li><b>It never sees your GitHub token.</b> It works through GitHub CLI.</li>
+    <li><b>You see what it costs.</b> By day, month and repository, and you can set a limit per month.</li>
+    <li><b>An AI can be wrong.</b> Three green lights are advice, not a guarantee.</li>
+    <li><b>It's free, also at work.</b> That includes paid work for clients. Selling PullPatrol itself needs <a href="https://github.com/Gh0st2222/PullPatrol/blob/main/COMMERCIAL.md">an agreement</a>. The details are in the <a href="https://github.com/Gh0st2222/PullPatrol/blob/main/LICENSE.md">licence</a>.</li>
+    </ul>
+    </section>
+
+    <section class="facts" id="install">
+    <h2 data-soft>Install it</h2>
+    <div data-soft>
+    <ol>
+    <li>Get <a href="https://git-scm.com/downloads/win">Git</a>, <a href="https://cli.github.com">GitHub CLI</a> and a key for an AI service. Models on your own computer work too, with Ollama or LM Studio.</li>
+    <li>Download PullPatrol and run it. It isn't signed yet, so Windows may warn you. Choose <b>More info</b> and <b>Run anyway</b>.</li>
+    <li>The first screen helps you with the rest.</li>
+    </ol>
+    <p>You need Windows 10 or 11. You can also <a href="https://github.com/Gh0st2222/PullPatrol/blob/main/docs/BUILDING.md">build it yourself</a>.</p>
+    <p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a> <a href="/ghost">See Ghost, the agent it's built on</a></p>
+    </div>
+    </section>
+    </main>
+
+    ${end}
+    """
+}

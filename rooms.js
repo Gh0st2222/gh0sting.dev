@@ -4,7 +4,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const nap = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function load(name) {
-  const r = await fetch(name + '.wasm')
+  const r = await fetch(`/${name}.wasm`)
   const { instance } = await WebAssembly.instantiate(await r.arrayBuffer(), {})
   instance.exports.__wasm_call_ctors?.()
   return instance.exports
@@ -16,7 +16,7 @@ const room = (e, bytes) => {
   return at
 }
 // Runs `start` once, shortly before someone gets there. What can't start, leaves.
-const soon = (el, start) => new IntersectionObserver((list, me) => {
+const soon = (el, start) => el && new IntersectionObserver((list, me) => {
   if (list.some((x) => x.isIntersecting)) { me.disconnect(); start().catch((x) => { console.error(x); el.closest('.window, .tekk, .read').hidden = true }) }
 }, { rootMargin: '700px' }).observe(el)
 const watch = (el, tell, threshold = 0) => new IntersectionObserver((l) => tell(l.at(-1).isIntersecting), { threshold }).observe(el)
@@ -89,66 +89,86 @@ soon($('#city'), async () => {
 soon($('#speakers'), async () => {
   const e = await load('tekk'), canvas = $('#speakers'), ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, WAVE = 512
   const px = room(e, W * H * 4), wave = room(e, WAVE * 4), button = $('#tekk'), volume = $('#volume')
-  let audio, gain, ear, loop, source, drawn = 0, from = 0, live = false, beat = -1, rest = 1
-  const heard = new Float32Array(WAVE)
+  const blocks = [...document.querySelectorAll('#map button')], starts = [...blocks, 0].map((_, i) => e.tekk_part(i))
+  const heard = new Float32Array(WAVE), nodes = new Set(), CUT = 0.25
+  let audio, gain, ear, rate, all, part, rig, l, r, feeder, on = false, frame0 = 0, sent = 0, zero = 0, live = false, beat = -1, drawn = 0, told = 0
+  blocks.forEach((b, i) => { b.style.flexGrow = starts[i + 1] - starts[i] })
   const draw = (push) => {
     new Float32Array(e.memory.buffer, wave, WAVE).set(heard)
     e.tekk_draw(px, W * H, W, H, push, wave, WAVE)
     ctx.putImageData(new ImageData(new Uint8ClampedArray(e.memory.buffer, px, W * H * 4), W, H), 0, 0)
   }
   draw(0)
-  watch(canvas, (on) => { live = on })
-  const loud = () => { gain?.gain.setTargetAtTime((volume.value / 100) ** 2 * 0.9, audio.currentTime, 0.02) }
+  watch(canvas, (seen) => { live = seen })
+  const loud = () => { gain?.gain.setTargetAtTime((volume.value / 100) ** 2 * 0.8, audio.currentTime, 0.02) }
   volume.addEventListener('input', loud)
 
-  // Works out the whole loop, a second at a time so the page keeps moving.
-  async function mix() {
-    const rate = audio.sampleRate, all = e.tekk_frames(rate), part = Math.floor(rate)
-    const out = audio.createBuffer(2, all, rate), rig = room(e, 32), l = room(e, part * 4), r = room(e, part * 4)
-    new Uint32Array(e.memory.buffer, rig, 8)[5] = 77
-    for (let i = 0; i < all; i += part) {
-      const n = Math.min(part, all - i)
-      e.tekk_render(rig, l, n, r, n, i, rate)
-      out.copyToChannel(new Float32Array(e.memory.buffer, l, n), 0, i)
-      out.copyToChannel(new Float32Array(e.memory.buffer, r, n), 1, i)
-      await nap(0)
+  // Works out the next quarter second and lines it up behind the last one, always a few seconds ahead.
+  function feed() {
+    for (let n = document.hidden ? 99 : 4; n && zero + sent / rate < audio.currentTime + 3; n--) {
+      const at = (frame0 + sent) % all, size = Math.min(part, all - at)
+      e.tekk_render(rig, l, size, r, size, at, rate)
+      const cut = audio.createBuffer(2, size, rate), node = audio.createBufferSource()
+      cut.copyToChannel(new Float32Array(e.memory.buffer, l, size), 0)
+      cut.copyToChannel(new Float32Array(e.memory.buffer, r, size), 1)
+      node.buffer = cut
+      node.connect(gain)
+      node.start(zero + sent / rate)
+      node.onended = () => nodes.delete(node)
+      nodes.add(node)
+      sent += size
     }
-    e.blood_free(rig, 32); e.blood_free(l, part * 4); e.blood_free(r, part * 4)
-    return out
   }
-  button.addEventListener('click', async () => {
-    if (source) { source.stop(); source = null; button.textContent = 'Play tekk'; return }
-    if (button.disabled) return
+  function halt() {
+    clearInterval(feeder)
+    for (const n of nodes) n.stop()
+    nodes.clear()
+    on = false
+  }
+  async function play(from) {
     if (!audio) {
-      button.disabled = true
-      audio = new AudioContext()
+      audio = new AudioContext(); rate = audio.sampleRate
       gain = audio.createGain(); gain.gain.value = 0
       ear = audio.createAnalyser(); ear.fftSize = 1024
       gain.connect(ear).connect(audio.destination)
-      loop = await mix()
-      button.disabled = false
+      all = e.tekk_frames(rate); part = Math.floor(rate * CUT)
+      rig = room(e, 128); l = room(e, part * 4); r = room(e, part * 4)
     }
     await audio.resume()
-    source = audio.createBufferSource()
-    source.buffer = loop; source.loop = true
-    source.connect(gain); loud()
-    source.start(); from = audio.currentTime
-    button.textContent = 'Stop'
-    rest = 0
-    requestAnimationFrame(frame)
-  })
+    const again = on
+    if (on) halt()
+    new Uint8Array(e.memory.buffer, rig, 128).fill(0)
+    frame0 = Math.round(from * all); sent = 0
+    zero = Math.ceil((audio.currentTime + 0.08) * rate) / rate
+    on = true; button.textContent = 'Stop'
+    loud(); feed(); feeder = setInterval(feed, 100)
+    if (!again) requestAnimationFrame(frame)
+  }
+  button.addEventListener('click', () => { if (on) { halt(); button.textContent = 'Play tekk' } else play(0) })
+  blocks.forEach((b, i) => b.addEventListener('click', () => play(starts[i])))
+  const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+  function tell(on, t, far) {
+    blocks.forEach((b, i) => {
+      const p = Math.max(0, Math.min(1, (far - starts[i]) / (starts[i + 1] - starts[i])))
+      b.style.setProperty('--p', p * 100 + '%')
+      if (on && p > 0 && p < 1) $('#part').textContent = b.title
+    })
+    if (!on) $('#part').textContent = '172 BPM, F sharp minor'
+    $('#clock').textContent = on ? `${time(t)} of 2:14` : '2:14'
+  }
   function frame(now) {
-    if (now - drawn < 15) return requestAnimationFrame(frame)
+    if (on && now - drawn < 15) return requestAnimationFrame(frame)
     drawn = now
-    const t = source ? (audio.currentTime - from) % loop.duration : 0
-    const push = source ? e.tekk_push(t) : 0
-    if (source) {
+    const t = on ? Math.max(0, frame0 / rate + audio.currentTime - zero) % (all / rate) : 0, far = on ? t * rate / all : 0
+    const push = on ? e.tekk_push(t) : 0
+    if (on) {
       ear.getFloatTimeDomainData(heard)
       const b = Math.floor(t * 172 / 60)
-      if (b !== beat) { beat = b; if (b % 32 < 30) globalThis.wall?.thump(0.35 + volume.value / 100) }
-    } else { heard.fill(0); rest++ }
+      if (b !== beat) { beat = b; const p = e.tekk_push((b + 0.06) * 60 / 172); if (p > 0.1) globalThis.wall?.thump(p * (0.4 + volume.value / 100)) }
+    } else heard.fill(0)
+    if (!on || now - told > 120) { told = now; tell(on, t, far) }
     if (live && !calm) draw(push)
-    if (source || rest < 3) requestAnimationFrame(frame)
+    if (on) requestAnimationFrame(frame)
   }
 })
 
@@ -221,7 +241,7 @@ addEventListener('keydown', (ev) => {
   if (typed.endsWith('boo')) globalThis.wall?.flicker()
   if (typed.endsWith('0w0') && !calm) for (let i = 0; i < 26; i++) {
     const g = new Image()
-    g.src = 'img/cursor.svg'; g.alt = ''; g.className = 'falling'
+    g.src = '/img/cursor.svg'; g.alt = ''; g.className = 'falling'
     g.style.cssText = `left:${Math.random() * 96}vw;animation-delay:${Math.random() * 1.6}s;--turn:${Math.random() * 720 - 360}deg`
     g.addEventListener('animationend', () => g.remove())
     document.body.append(g)

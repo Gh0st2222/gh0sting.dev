@@ -7,7 +7,9 @@ The source of [gh0sting.dev](https://gh0sting.dev), written in [Blood](https://b
 | File | What it is |
 | --- | --- |
 | `src/page/content.blood` | The texts under the pictures, the pull requests, and the jokes in the game |
-| `src/page/page.blood` | The rest of the page. Writes `index.html` |
+| `src/page/page.blood` | The front page |
+| `src/page/projects.blood` | The pages for Ghost and PullPatrol |
+| `src/page/frame.blood` | What all pages share: menu, lamp and footer |
 | `src/wall/` | The blood: the handwriting, the drops and the light. Becomes `wall.wasm` |
 | `src/city/` | The rainy city behind the fogged window |
 | `src/tekk/` | The music and the speakers |
@@ -18,7 +20,7 @@ The source of [gh0sting.dev](https://gh0sting.dev), written in [Blood](https://b
 | `img/`, `font/` | Pictures and the typeface |
 | `CNAME` | Connects the site to the domain, so keep it |
 
-`index.html` and the `.wasm` files are built. Change the Blood source instead, or the next build overwrites your edit.
+The `.html` and `.wasm` files are built. Change the Blood source instead, or the next build overwrites your edit.
 
 The download buttons look up the newest release by themselves. If GitHub doesn't answer, they show the version written in `page.blood` and link to the release page.
 
@@ -35,7 +37,7 @@ done
 blood run page.main
 ```
 
-Then open the folder with any local web server.
+Then open the folder with a local web server. The links to `/ghost` and `/pullpatrol` need one that adds `.html` by itself, like GitHub Pages does.
 
 ## Credits
 

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-lights="dim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PullPatrol, reviews for your pull requests</title>
+<meta name="description" content="A Windows app that reads the pull requests and issues of your GitHub repositories and explains them in plain words. You decide with one click.">
+<link rel="canonical" href="https://gh0sting.dev/pullpatrol">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gh0sting.dev">
+<meta property="og:title" content="PullPatrol, reviews for your pull requests">
+<meta property="og:description" content="A Windows app that reads the pull requests and issues of your GitHub repositories and explains them in plain words. You decide with one click.">
+<meta property="og:url" content="https://gh0sting.dev/pullpatrol">
+<meta property="og:image" content="https://gh0sting.dev/img/card-pullpatrol.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e11">
+<link rel="icon" href="/img/drop.svg" type="image/svg+xml">
+<link rel="preload" href="/font/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>try{const l=localStorage.room;if(l)document.documentElement.dataset.lights=l}catch{}</script>
+</head>
+<body>
+<!-- Written by src/page, a Blood program. Edit that, not this file. -->
+<div id="wall" aria-hidden="true"><canvas></canvas></div>
+
+<header>
+<nav aria-label="Main">
+<a href="/">gh0sting</a>
+<a href="/ghost">Ghost</a>
+<a href="/pullpatrol" aria-current="page">PullPatrol</a>
+<a href="/#winrust">WinRust</a><a href="https://github.com/Gh0st2222">GitHub</a>
+<a class="hire" href="#work">Hire me</a>
+</nav>
+<svg class="bulb" viewBox="0 0 60 120" aria-hidden="true"><path class="cord" d="M30 0V66"/><path class="cap" d="M22 64h16v13H22z"/><path class="glass" d="M23 77h14c0 7 9 10 9 21a16 16 0 0 1-32 0c0-11 9-14 9-21z"/><path class="wire" d="M25 82l2 14 3-6 3 6 2-14"/></svg>
+<div class="switches">
+<button type="button" id="clean">Clean up</button>
+<div role="group" aria-label="Light"><button type="button" data-lamp="on">Bright</button><button type="button" data-lamp="dim">Dim</button><button type="button" data-lamp="off">Off</button></div>
+</div>
+</header>
+<main class="product of-patrol">
+<section class="front">
+<div class="name" data-soft>
+<img class="puller" src="/img/patrol.webp" width="760" height="536" alt="PullPatrol's mascot, a stick figure with sunglasses, drags a purple pull request sign along on a rope.">
+<h1>PullPatrol</h1>
+<p class="sub">Reads every pull request and tells you what's wrong with it</p>
+</div>
+<div data-soft>
+<p>I never had a good way to review pull requests, so I built one. PullPatrol looks after the pull requests and issues of your GitHub repositories. AI reviewers read every change and explain it in plain words, agents fix issues and test the fix, and you decide.</p>
+<p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a>
+<span><span class="release">Version 0.2.0, 20 MB</span> for Windows 10 and 11</span></p>
+<p class="more"><a href="https://github.com/Gh0st2222/PullPatrol">Source code</a> <a href="#install">How to install it</a></p>
+</div>
+<div class="big"><a class="pic" href="/img/patrol-review.webp"><img src="/img/patrol-review.webp" width="1800" height="1126" style="--x:100%" loading="eager" decoding="async" alt="A reviewed pull request. It doesn't work yet, is safe, and fits with one concern. At the bottom are the buttons Approve, Request changes, Comment, Decline and Merge." data-solid></a></div>
+</section>
+
+<section class="wide">
+<h2 data-soft>Three lights, four readers</h2>
+<ul class="cells lit" data-solid>
+<li><b>Works</b> Does it do what it says, even in odd cases? Is it tested?</li>
+<li><b>Safe</b> Can it harm your users, your data or your build?</li>
+<li><b>Fits</b> Does it follow the rules and the style of this repository?</li>
+<li><b>The lead</b> Checks each finding against the code and drops the wrong ones. You can see which, and why.</li>
+</ul>
+<p data-soft>The three reviewers don't see each other's answers. They follow your <code>AGENTS.md</code> or <code>CONTRIBUTING.md</code>, read from the branch a change goes into, so a pull request can't rewrite the rules it's judged by.</p>
+</section>
+
+<section class="step">
+<div data-soft>
+<h2>Warnings nobody can talk away</h2>
+<p>Some signs are found by plain code, before any AI looks: downloads that run at once, secrets being collected, hidden characters, removed tests, or a description that gives orders to an AI reviewer.</p>
+<p>While a serious one stands, PullPatrol never recommends an approval.</p>
+</div>
+<a class="pic" href="/img/patrol-danger.webp"><img src="/img/patrol-danger.webp" width="1800" height="1126" style="--x:100%" loading="lazy" decoding="async" alt="A pull request called Speed up the build. A red box lists that its description talks to an AI, that it downloads something and runs it at once, and that it takes all environment variables." data-solid></a>
+</section>
+
+<section class="step">
+<div data-soft>
+<h2>One list of what needs you</h2>
+<p>Reviews to decide, your own pull requests with a problem, people who wait for an answer, and agents with a question. From all your repositories, each with the reason why it's there.</p>
+<p>The text for the author is already written, with remarks on the right lines. You change what you like. Nothing is posted without your click.</p>
+</div>
+<a class="pic" href="/img/patrol-inbox.webp"><img src="/img/patrol-inbox.webp" width="1800" height="1126" style="--x:32%" loading="lazy" decoding="async" alt="The inbox lists reviews to decide and new issues of all repositories, each with the reason why it is there." data-solid></a>
+</section>
+
+<section class="step">
+<div data-soft>
+<h2>Hand your issues to agents</h2>
+<p>Each agent works in its own copy of the repository. It shows the problem with a test, fixes it and runs the project's checks. Then the three reviewers look at the result.</p>
+<p>You get the report, the changes and the commands that really ran. Open the pull request, send it back with a note, or throw it away.</p>
+</div>
+<a class="pic" href="/img/patrol-agent.webp"><img src="/img/patrol-agent.webp" width="1800" height="1126" style="--x:100%" loading="lazy" decoding="async" alt="An agent has fixed the issue Clock shows 24:00 instead of 00:00. The report says what was wrong, what changed, and which commands really ran." data-solid></a>
+</section>
+
+<section class="facts">
+<h2 data-soft>Works without a mouse</h2>
+<div>
+<ul class="keys" data-soft>
+<li><kbd>I</kbd> Inbox</li>
+<li><kbd>J</kbd> <kbd>K</kbd> Next and previous</li>
+<li><kbd>R</kbd> Review it</li>
+<li><kbd>A</kbd> Approve</li>
+<li><kbd>X</kbd> Request changes</li>
+<li><kbd>C</kbd> Comment</li>
+<li><kbd>F</kbd> Give an issue to an agent</li>
+<li><kbd>/</kbd> Find</li>
+</ul>
+<div class="code" data-solid>
+<pre tabindex="0"><code>patrol review owner/repo#12
+<i>// Prints the review and posts nothing.</i>
+<i>// Exit code 0: it would approve. 3: it wouldn't.</i></code></pre>
+</div>
+</div>
+</section>
+
+<section class="facts">
+<h2 data-soft>What you should know</h2>
+<ul data-soft>
+<li><b>Reviewers only read.</b> They have no terminal, no network and no way to post.</li>
+<li><b>Agents do run code.</b> To test a fix, an agent runs commands from the repository on your computer, with your rights. That isn't a sandbox. Risky commands ask first, and you can have every command ask.</li>
+<li><b>I collect nothing.</b> PullPatrol has no server of its own. Changes, the files the reviewers open, comments and pictures go to the AI service you chose.</li>
+<li><b>It never sees your GitHub token.</b> It works through GitHub CLI.</li>
+<li><b>You see what it costs.</b> By day, month and repository, and you can set a limit per month.</li>
+<li><b>An AI can be wrong.</b> Three green lights are advice, not a guarantee.</li>
+<li><b>It's free, also at work.</b> That includes paid work for clients. Selling PullPatrol itself needs <a href="https://github.com/Gh0st2222/PullPatrol/blob/main/COMMERCIAL.md">an agreement</a>. The details are in the <a href="https://github.com/Gh0st2222/PullPatrol/blob/main/LICENSE.md">licence</a>.</li>
+</ul>
+</section>
+
+<section class="facts" id="install">
+<h2 data-soft>Install it</h2>
+<div data-soft>
+<ol>
+<li>Get <a href="https://git-scm.com/downloads/win">Git</a>, <a href="https://cli.github.com">GitHub CLI</a> and a key for an AI service. Models on your own computer work too, with Ollama or LM Studio.</li>
+<li>Download PullPatrol and run it. It isn't signed yet, so Windows may warn you. Choose <b>More info</b> and <b>Run anyway</b>.</li>
+<li>The first screen helps you with the rest.</li>
+</ol>
+<p>You need Windows 10 or 11. You can also <a href="https://github.com/Gh0st2222/PullPatrol/blob/main/docs/BUILDING.md">build it yourself</a>.</p>
+<p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a> <a href="/ghost">See Ghost, the agent it's built on</a></p>
+</div>
+</section>
+</main>
+
+<footer id="work">
+<div>
+<p class="lead">Need something built?</p>
+<p>Paid jobs, contracts, open source, or a place on your team: I'm all ears. I mostly make Windows apps, AI tools and things like this page. Tell me what you need, and I'll tell you if I can build it.</p>
+<p class="get"><button type="button" class="button" id="discord" data-name="gh0st_0w0."><span>gh0st_0w0.</span> <small aria-live="polite">Copy my Discord name</small></button> <a href="https://github.com/Gh0st2222">GitHub</a></p>
+</div>
+</footer>
+<script type="module" src="/wall.js"></script>
+<script type="module" src="/rooms.js"></script>
+</body>
+</html>

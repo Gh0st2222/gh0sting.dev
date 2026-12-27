@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>gh0sting</title>
-<meta name="description" content="I'm gh0sting, from Spain. I make Ghost and PullPatrol, and help build WinRust. This website is written in Blood.">
-<meta property="og:title" content="gh0sting">
-<meta property="og:description" content="Software, a rainy city, some tekk, and a game about ignoring people. Written in Blood.">
+<title>gh0sting, developer from Spain</title>
+<meta name="description" content="I make Ghost, an AI agent for Windows, and PullPatrol, which reviews pull requests. I also help build WinRust. This website is written in Blood.">
+<link rel="canonical" href="https://gh0sting.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gh0sting.dev">
+<meta property="og:title" content="gh0sting, developer from Spain">
+<meta property="og:description" content="I make Ghost, an AI agent for Windows, and PullPatrol, which reviews pull requests. I also help build WinRust. This website is written in Blood.">
 <meta property="og:url" content="https://gh0sting.dev/">
+<meta property="og:image" content="https://gh0sting.dev/img/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e11">
-<link rel="icon" href="img/drop.svg" type="image/svg+xml">
-<link rel="preload" href="font/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="/img/drop.svg" type="image/svg+xml">
+<link rel="preload" href="/font/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
 <script>try{const l=localStorage.room;if(l)document.documentElement.dataset.lights=l}catch{}</script>
 </head>
 <body>
@@ -24,8 +31,8 @@
 <a href="#ghost">Ghost</a>
 <a href="#pullpatrol">PullPatrol</a>
 <a href="#winrust">WinRust</a>
-<a href="#play">Play</a>
-<a href="https://github.com/Gh0st2222">GitHub</a>
+<a href="#play">Play</a><a href="https://github.com/Gh0st2222">GitHub</a>
+<a class="hire" href="#work">Hire me</a>
 </nav>
 <svg class="bulb" viewBox="0 0 60 120" aria-hidden="true"><path class="cord" d="M30 0V66"/><path class="cap" d="M22 64h16v13H22z"/><path class="glass" d="M23 77h14c0 7 9 10 9 21a16 16 0 0 1-32 0c0-11 9-14 9-21z"/><path class="wire" d="M25 82l2 14 3-6 3 6 2-14"/></svg>
 <div class="switches">
@@ -33,13 +40,15 @@
 <div role="group" aria-label="Light"><button type="button" data-lamp="on">Bright</button><button type="button" data-lamp="dim">Dim</button><button type="button" data-lamp="off">Off</button></div>
 </div>
 </header>
-
 <main>
 <section class="hero">
 <h1 id="name"><span>gh0sting</span></h1>
 <div class="intro">
 <p class="lead" data-soft>This website is written in <a href="https://blood-lang.org">blood</a>.</p>
-<p data-soft>I'm gh0sting. I make my own software, help build WinRust, and get blood on the walls. Click this one, or drag to write on it.</p>
+<div>
+<p data-soft>I'm gh0sting, a developer from Spain. I make Ghost, an AI agent for Windows, and PullPatrol, which reviews pull requests. I also help build WinRust. The wall is yours: click it, or drag to write.</p>
+<p class="more" data-soft><a href="#ghost">See my work</a> <a href="#work">Hire me</a></p>
+</div>
 </div>
 </section>
 
@@ -51,8 +60,8 @@
 <div class="story">
 <h2 data-soft>Hola works in two of my three languages</h2>
 <div data-soft>
-<p>I'm from Spain, and I speak Spanish, Catalan and English. I used to go by gh0st, for privacy. It turned into gh0sting, which sounds a little cute.</p>
-<p>I've wanted to program since I was a kid. I tried to learn it more times than I can count, and it never clicked. Then AI came along and I started experimenting. Now I write detailed instructions, build whole workflows around them, and can make almost anything I want.</p>
+<p>I speak Spanish, Catalan and English. I used to go by gh0st, for privacy. It turned into gh0sting, which sounds a little cute.</p>
+<p>I've wanted to program since I was a kid. I tried to learn it more times than I can count, and it never clicked. Then AI came along and I started experimenting. Now I write detailed instructions and build whole workflows around them. Ghost, PullPatrol and this page came out of that.</p>
 <p>When I'm not building, I'm in a milsim, a simulator or an incremental, or watching something dystopian: Black Mirror, Altered Carbon, any good Korean thriller. The rest of the time I think about life. I like philosophy, so that checks out.</p>
 </div>
 </div>
@@ -62,19 +71,20 @@
 <div class="head">
 <h2 data-soft><img src="img/ghost.svg" width="72" height="72" alt="">Ghost has its own cursor</h2>
 <div data-soft>
-<p>I wanted full control over my models and how they work, so I built the harness from scratch. Ghost is a desktop agent for code, design and everyday work on Windows. You bring a key for the AI model you like, and Ghost does the clicking.</p>
+<p>Ghost is a desktop agent for code, design and everyday work on Windows. I wanted full control over my models, so I built it from scratch. You bring a key for the AI model you like, and Ghost does the clicking.</p>
 <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
 <span><span class="release">Version 0.1.8, 12 MB</span> for 64-bit Windows</span></p>
-<p class="more"><a href="https://github.com/Gh0st2222/ghost-harness">Source code</a> <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/GUIDE.md">Guide</a></p>
+<p class="fine">Not signed yet, so Windows may warn you.</p>
+<p class="more"><a href="/ghost">More about Ghost</a> <a href="https://github.com/Gh0st2222/ghost-harness">Source code</a></p>
 </div>
 </div>
 <div class="show" data-set="ghost">
-<figure role="tabpanel" id="ghost-p0" aria-labelledby="ghost-t0"><img src="img/ghost-hero.webp" width="1800" height="1096" loading="eager" decoding="async" alt="Ghost has built a tide clock and is clicking through it in its own browser." data-solid><figcaption data-soft>Say what you want. Ghost reads your files, writes the code, runs it and then looks at the result the way you would.</figcaption></figure>
-<figure role="tabpanel" id="ghost-p1" aria-labelledby="ghost-t1" hidden><img src="img/ghost-window.webp" width="1800" height="1096" loading="lazy" decoding="async" alt="On its own screen, Ghost types an arrival into a program called Harbour log." data-solid><figcaption data-soft>It works in the one window you allow, in the background. Your mouse and keyboard stay yours.</figcaption></figure>
-<figure role="tabpanel" id="ghost-p2" aria-labelledby="ghost-t2" hidden><img src="img/ghost-changes.webp" width="1800" height="1096" loading="lazy" decoding="async" alt="The Changes tab with two edited files and a comment under one line." data-solid><figcaption data-soft>Every edit is a diff. Comment on a line and send it back, or undo one file or the whole turn.</figcaption></figure>
-<figure role="tabpanel" id="ghost-p3" aria-labelledby="ghost-t3" hidden><img src="img/ghost-road.webp" width="1800" height="1096" loading="lazy" decoding="async" alt="A road map with two of four stages done and a finish line for the third." data-solid><figcaption data-soft>Big goals get a road map. Click I'm sleeping, and it carries on within the spending limit you set.</figcaption></figure>
+<figure role="tabpanel" id="ghost-p0" aria-labelledby="ghost-t0"><img src="img/ghost-hero.webp" width="1800" height="1096" loading="eager" decoding="async" style="--x:100%" alt="Ghost has built a tide clock and is clicking through it in its own browser." data-solid><figcaption data-soft>Say what you want. Ghost reads your files, writes the code, runs it, then opens the result and checks it.</figcaption></figure>
+<figure role="tabpanel" id="ghost-p1" aria-labelledby="ghost-t1" hidden><img src="img/ghost-window.webp" width="1800" height="1096" loading="lazy" decoding="async" style="--x:100%" alt="On its own screen, Ghost types an arrival into a program called Harbour log." data-solid><figcaption data-soft>It works in the one window you allow, in the background. Your mouse and keyboard stay yours.</figcaption></figure>
+<figure role="tabpanel" id="ghost-p2" aria-labelledby="ghost-t2" hidden><img src="img/ghost-changes.webp" width="1800" height="1096" loading="lazy" decoding="async" style="--x:100%" alt="The Changes tab with two edited files and a comment under one line." data-solid><figcaption data-soft>Every edit is a diff. Comment on a line and send it back, or undo one file or the whole turn.</figcaption></figure>
+<figure role="tabpanel" id="ghost-p3" aria-labelledby="ghost-t3" hidden><img src="img/ghost-road.webp" width="1800" height="1096" loading="lazy" decoding="async" style="--x:40%" alt="A road map with two of four stages done and a finish line for the third." data-solid><figcaption data-soft>Big goals get a road map. Click I'm sleeping, and it carries on within the spending limit you set.</figcaption></figure>
 
-<div role="tablist" aria-label="Pictures of Ghost" data-solid><button type="button" role="tab" id="ghost-t0" aria-controls="ghost-p0" aria-selected="true">Builds and tries it</button><button type="button" role="tab" id="ghost-t1" aria-controls="ghost-p1" aria-selected="false">Uses your apps</button><button type="button" role="tab" id="ghost-t2" aria-controls="ghost-p2" aria-selected="false">Shows every change</button><button type="button" role="tab" id="ghost-t3" aria-controls="ghost-p3" aria-selected="false">Works while you sleep</button></div>
+<div role="tablist" aria-label="Pictures of Ghost" data-solid><button type="button" role="tab" id="ghost-t0" aria-controls="ghost-p0" aria-selected="true">Builds and tries it</button><button type="button" role="tab" id="ghost-t1" aria-controls="ghost-p1" aria-selected="false">Uses your apps</button><button type="button" role="tab" id="ghost-t2" aria-controls="ghost-p2" aria-selected="false">Shows every change</button><button type="button" role="tab" id="ghost-t3" aria-controls="ghost-p3" aria-selected="false">Runs long jobs</button></div>
 <img class="cursor" src="img/cursor.svg" width="46" height="46" alt="">
 </div>
 </section>
@@ -83,28 +93,28 @@
 <div class="side">
 <img class="puller" src="img/patrol.webp" width="760" height="536" loading="lazy" alt="PullPatrol's mascot, a stick figure with sunglasses, drags a purple pull request sign along on a rope.">
 <h2 data-soft>PullPatrol reads every pull request</h2>
-<p data-soft>I never had a good way to review pull requests, so I made one. It explains each change in plain words and lights three lamps. You decide with one click, and nothing gets posted without it.</p>
+<p data-soft>I never had a good way to review pull requests, so I made one. It explains each change in plain words and gives it three lights. You decide with one click, and nothing gets posted without it.</p>
 <ul class="lamps" data-soft>
-<li><b>Works</b> Does it do what it says, also at the edges?</li>
+<li><b>Works</b> Does it do what it says, even in odd cases?</li>
 <li><b>Safe</b> Can it harm your users, your data or your build?</li>
 <li><b>Fits</b> Does it follow the rules and style of the repository?</li>
 </ul>
 <div data-soft>
 <p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a>
 <span><span class="release">Version 0.2.0, 20 MB</span> for Windows 10 and 11</span></p>
-<p class="more"><a href="https://github.com/Gh0st2222/PullPatrol">Source code</a></p>
+<p class="fine">Not signed yet, so Windows may warn you.</p>
+<p class="more"><a href="/pullpatrol">More about PullPatrol</a> <a href="https://github.com/Gh0st2222/PullPatrol">Source code</a></p>
 </div>
 </div>
 <div class="show" data-set="patrol">
-<figure role="tabpanel" id="patrol-p0" aria-labelledby="patrol-t0"><img src="img/patrol-review.webp" width="1800" height="1126" loading="lazy" decoding="async" alt="A reviewed pull request with three lamps: it doesn't work yet, it is safe, and it fits with one concern." data-solid><figcaption data-soft>Three reviewers read the change without seeing each other's answers. A fourth throws out the false alarms.</figcaption></figure>
-<figure role="tabpanel" id="patrol-p1" aria-labelledby="patrol-t1" hidden><img src="img/patrol-danger.webp" width="1800" height="1126" loading="lazy" decoding="async" alt="A pull request called Speed up the build, with a red box that lists what is dangerous about it." data-solid><figcaption data-soft>Plain code looks for stolen secrets, hidden characters and orders to the AI, so nobody can talk it out of a warning.</figcaption></figure>
-<figure role="tabpanel" id="patrol-p2" aria-labelledby="patrol-t2" hidden><img src="img/patrol-inbox.webp" width="1800" height="1126" loading="lazy" decoding="async" alt="The inbox lists reviews to decide and new issues of all repositories." data-solid><figcaption data-soft>Everything that needs you, from all your repositories, each with the reason why it's there.</figcaption></figure>
-<figure role="tabpanel" id="patrol-p3" aria-labelledby="patrol-t3" hidden><img src="img/patrol-agent.webp" width="1800" height="1126" loading="lazy" decoding="async" alt="An agent has fixed an issue. Its report says what was wrong, what changed and which commands ran." data-solid><figcaption data-soft>Hand an issue to an agent. It shows the bug with a test, fixes it, and tells you which commands really ran.</figcaption></figure>
+<figure role="tabpanel" id="patrol-p0" aria-labelledby="patrol-t0"><img src="img/patrol-review.webp" width="1800" height="1126" loading="lazy" decoding="async" style="--x:100%" alt="A reviewed pull request with three lamps: it doesn't work yet, it is safe, and it fits with one concern." data-solid><figcaption data-soft>Three reviewers read the change without seeing each other's answers. A fourth throws out the false alarms.</figcaption></figure>
+<figure role="tabpanel" id="patrol-p1" aria-labelledby="patrol-t1" hidden><img src="img/patrol-danger.webp" width="1800" height="1126" loading="lazy" decoding="async" style="--x:100%" alt="A pull request called Speed up the build, with a red box that lists what is dangerous about it." data-solid><figcaption data-soft>Plain code looks for stolen secrets, hidden characters and orders to the AI, so nobody can talk it out of a warning.</figcaption></figure>
+<figure role="tabpanel" id="patrol-p2" aria-labelledby="patrol-t2" hidden><img src="img/patrol-inbox.webp" width="1800" height="1126" loading="lazy" decoding="async" style="--x:32%" alt="The inbox lists reviews to decide and new issues of all repositories." data-solid><figcaption data-soft>Everything that needs you, from all your repositories, each with the reason why it's there.</figcaption></figure>
+<figure role="tabpanel" id="patrol-p3" aria-labelledby="patrol-t3" hidden><img src="img/patrol-agent.webp" width="1800" height="1126" loading="lazy" decoding="async" style="--x:100%" alt="An agent has fixed an issue. Its report says what was wrong, what changed and which commands ran." data-solid><figcaption data-soft>Hand an issue to an agent. It shows the bug with a test, fixes it, and tells you which commands really ran.</figcaption></figure>
 
 <div role="tablist" aria-label="Pictures of PullPatrol" data-solid><button type="button" role="tab" id="patrol-t0" aria-controls="patrol-p0" aria-selected="true">Review</button><button type="button" role="tab" id="patrol-t1" aria-controls="patrol-p1" aria-selected="false">Warning signs</button><button type="button" role="tab" id="patrol-t2" aria-controls="patrol-p2" aria-selected="false">Inbox</button><button type="button" role="tab" id="patrol-t3" aria-controls="patrol-p3" aria-selected="false">Agents</button></div>
 </div>
 </section>
-<p class="note" data-soft>Neither installer is signed yet, so Windows may warn you about an unknown publisher.</p>
 
 <section class="winrust" id="winrust">
 <div class="band">
@@ -118,10 +128,10 @@
 <h3>Some of my merged pull requests</h3>
 <ul>
 <li><a href="https://github.com/HuhDept/WinRust/pull/3264"><span>Shrank the installer from 139 MB to 47 MB</span> <small>#3264</small></a></li>
-<li><a href="https://github.com/HuhDept/WinRust/pull/1147"><span>Taskbar looks you can save, share and import</span> <small>#1147</small></a></li>
-<li><a href="https://github.com/HuhDept/WinRust/pull/1364"><span>Catches stray Explorer shells on Windows 11 26H2</span> <small>#1364</small></a></li>
-<li><a href="https://github.com/HuhDept/WinRust/pull/1087"><span>Drop files on a program to open them with it</span> <small>#1087</small></a></li>
-<li><a href="https://github.com/HuhDept/WinRust/pull/1316"><span>New files never overwrite the ones you have</span> <small>#1316</small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1147"><span>Added taskbar looks you can save, share and import</span> <small>#1147</small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1364"><span>Caught stray Explorer shells on Windows 11 26H2</span> <small>#1364</small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1087"><span>Let you drop files on a program to open them with it</span> <small>#1087</small></a></li>
+<li><a href="https://github.com/HuhDept/WinRust/pull/1316"><span>Stopped new files from overwriting the ones you have</span> <small>#1316</small></a></li>
 </ul>
 <a class="all" href="https://github.com/HuhDept/WinRust/pulls?q=is%3Apr+is%3Amerged+author%3AGh0st2222">See all of them</a>
 </div>
@@ -130,10 +140,24 @@
 
 <section class="play" id="play">
 <div class="tekk">
-<canvas id="speakers" width="1000" height="420" role="img" aria-label="Two big speakers and two small ones." data-solid></canvas>
+<div class="stack" data-solid>
+<canvas id="speakers" width="1000" height="420" role="img" aria-label="Two big speakers and two small ones."></canvas>
+<div id="map" role="group" aria-label="Parts of the track">
+<button type="button" title="Intro" aria-label="Intro" style="--h:34%"></button>
+<button type="button" title="Groove" aria-label="Groove" style="--h:58%"></button>
+<button type="button" title="Acid" aria-label="Acid" style="--h:72%"></button>
+<button type="button" title="Break" aria-label="Break" style="--h:40%"></button>
+<button type="button" title="Drop" aria-label="Drop" style="--h:94%"></button>
+<button type="button" title="Breather" aria-label="Breather" style="--h:30%"></button>
+<button type="button" title="Climb" aria-label="Climb" style="--h:52%"></button>
+<button type="button" title="Second drop" aria-label="Second drop" style="--h:100%"></button>
+<button type="button" title="Outro" aria-label="Outro" style="--h:44%"></button>
+</div>
+<p class="now"><b>huh?</b> <span id="part">172 BPM, F sharp minor</span> <span id="clock">2:14</span></p>
+</div>
 <div data-soft>
 <h2>Tekk, made from numbers</h2>
-<p>It's what I usually have on. This isn't a recording: Blood works out every kick, hat and acid note when you press play. The pool at the bottom of the page feels the bass.</p>
+<p>It's what I usually have on. This track is called "huh?" and it isn't a recording: Blood works out every kick, echo and acid note while it plays. Click a block to jump there. The pool at the bottom of the page feels the bass.</p>
 <p class="get"><button type="button" class="button" id="tekk">Play tekk</button>
 <label>Volume <input type="range" id="volume" min="0" max="100" value="55"></label></p>
 </div>
@@ -192,19 +216,24 @@
 <section class="how" id="how">
 <div data-soft>
 <h2>None of this is a video</h2>
-<p>Blood writes my name with a finger and moves every drop. It builds the city, mixes the tekk, draws the speakers and counts your ignored messages. All of it runs in your browser right now. The HTML of this page comes out of a Blood program too, and CSS and some JavaScript hold it together.</p>
+<p>Blood writes my name with a finger and moves every drop. It builds the city, mixes the tekk, draws the speakers and counts your ignored messages. All of it runs in your browser right now. A Blood program writes the HTML too. The rest is CSS and a little JavaScript.</p>
 <dl>
 <div><dt>Drops moving</dt><dd id="s-drops">0</dd></div>
 <div><dt>Time per frame</dt><dd id="s-time">0 ms</dd></div>
-<div><dt>WebAssembly</dt><dd>145 KB</dd></div>
-<div><dt>Lines of Blood</dt><dd>2422</dd></div>
+<div><dt>WebAssembly</dt><dd>158 KB</dd></div>
+<div><dt>Lines of Blood</dt><dd>3,063</dd></div>
 </dl>
 </div>
 <div class="code" data-solid>
 <pre tabindex="0"><code><i>// Blood follows blood: lean towards a wetter path.</i>
-let pull = wet(w, film, d.x + d.r, ahead) - wet(w, film, d.x - d.r, ahead)
-let sway = noise(d.y * 0.012 / k + d.seed * 3.1) - 0.5
-d.x += go * (sway * 0.34 + std.f32.max(-0.4, std.f32.min(0.4, pull * 0.5)))
+let right = wet(w, film, d.x + d.r, ahead)
+let left = wet(w, film, d.x - d.r, ahead)
+let pull = (right - left) * 0.5
+pull = std.f32.max(-0.4, pull)
+pull = std.f32.min(0.4, pull)
+let along = d.y * 0.012 / k
+let sway = noise(along + d.seed * 3.1) - 0.5
+d.x += go * (sway * 0.34 + pull)
 d.y += go
 </code></pre>
 <a href="https://github.com/Gh0st2222/gh0sting.dev/tree/main/src">The rest is on GitHub</a>
@@ -215,11 +244,11 @@ d.y += go
 <footer id="work">
 <div>
 <p class="lead">Need something built?</p>
-<p>I'm all ears: paid jobs, contracts, open source, or a team with an empty chair. If the deal is good or the project gets my attention, I'm in.</p>
+<p>Paid jobs, contracts, open source, or a place on your team: I'm all ears. I mostly make Windows apps, AI tools and things like this page. Tell me what you need, and I'll tell you if I can build it.</p>
 <p class="get"><button type="button" class="button" id="discord" data-name="gh0st_0w0."><span>gh0st_0w0.</span> <small aria-live="polite">Copy my Discord name</small></button> <a href="https://github.com/Gh0st2222">GitHub</a></p>
 </div>
 </footer>
-<script type="module" src="wall.js"></script>
-<script type="module" src="rooms.js"></script>
+<script type="module" src="/wall.js"></script>
+<script type="module" src="/rooms.js"></script>
 </body>
 </html>

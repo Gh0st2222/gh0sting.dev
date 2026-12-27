@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-lights="dim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost, a desktop agent for Windows</title>
+<meta name="description" content="A desktop agent for code, design and everyday work on Windows, with a cursor of its own. Written in Rust. You bring the AI model.">
+<link rel="canonical" href="https://gh0sting.dev/ghost">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gh0sting.dev">
+<meta property="og:title" content="Ghost, a desktop agent for Windows">
+<meta property="og:description" content="A desktop agent for code, design and everyday work on Windows, with a cursor of its own. Written in Rust. You bring the AI model.">
+<meta property="og:url" content="https://gh0sting.dev/ghost">
+<meta property="og:image" content="https://gh0sting.dev/img/card-ghost.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0e11">
+<link rel="icon" href="/img/drop.svg" type="image/svg+xml">
+<link rel="preload" href="/font/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>try{const l=localStorage.room;if(l)document.documentElement.dataset.lights=l}catch{}</script>
+</head>
+<body>
+<!-- Written by src/page, a Blood program. Edit that, not this file. -->
+<div id="wall" aria-hidden="true"><canvas></canvas></div>
+
+<header>
+<nav aria-label="Main">
+<a href="/">gh0sting</a>
+<a href="/ghost" aria-current="page">Ghost</a>
+<a href="/pullpatrol">PullPatrol</a>
+<a href="/#winrust">WinRust</a><a href="https://github.com/Gh0st2222">GitHub</a>
+<a class="hire" href="#work">Hire me</a>
+</nav>
+<svg class="bulb" viewBox="0 0 60 120" aria-hidden="true"><path class="cord" d="M30 0V66"/><path class="cap" d="M22 64h16v13H22z"/><path class="glass" d="M23 77h14c0 7 9 10 9 21a16 16 0 0 1-32 0c0-11 9-14 9-21z"/><path class="wire" d="M25 82l2 14 3-6 3 6 2-14"/></svg>
+<div class="switches">
+<button type="button" id="clean">Clean up</button>
+<div role="group" aria-label="Light"><button type="button" data-lamp="on">Bright</button><button type="button" data-lamp="dim">Dim</button><button type="button" data-lamp="off">Off</button></div>
+</div>
+</header>
+<main class="product of-ghost">
+<section class="front">
+<div class="name" data-soft>
+<img src="/img/ghost.svg" width="96" height="96" alt="">
+<h1>Ghost</h1>
+<p class="sub">A desktop agent for Windows, with a cursor of its own</p>
+</div>
+<div data-soft>
+<p>I wanted full control over my models and how they work, so I built the harness from scratch. Say what you want, and Ghost reads your files, writes code, runs commands, opens pages in its own browser and uses the desktop apps you allow.</p>
+<p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
+<span><span class="release">Version 0.1.8, 12 MB</span> for 64-bit Windows</span></p>
+<p class="more"><a href="https://github.com/Gh0st2222/ghost-harness">Source code</a> <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/GUIDE.md">Guide</a> <a href="#install">How to install it</a></p>
+</div>
+<div class="big"><a class="pic" href="/img/ghost-hero.webp"><img src="/img/ghost-hero.webp" width="1800" height="1096" style="--x:100%" loading="eager" decoding="async" alt="Ghost has built a tide clock and is clicking through it in its own browser. Three of four tasks are done." data-solid></a></div>
+</section>
+
+<section class="step">
+<div data-soft>
+<h2>Your mouse stays yours</h2>
+<p>Ask for something in an app, and Ghost asks which window it may use. It sees and controls only that one, in the background, even when other windows cover it.</p>
+<p>Programs it starts itself open on a second desktop that you don't see. You can watch them in the side pane, and take over when you want.</p>
+</div>
+<a class="pic" href="/img/ghost-window.webp"><img src="/img/ghost-window.webp" width="1800" height="1096" style="--x:100%" loading="lazy" decoding="async" alt="On its own screen, Ghost has typed a boat, a berth and a time into a program called Harbour log." data-solid></a>
+</section>
+
+<section class="step">
+<div data-soft>
+<h2>You see every change</h2>
+<p>Each edit is a diff. Point at a line, leave a comment and send it back, like in a code review. Undo one file or the whole turn, or commit and push from the same place.</p>
+<p>Ghost checks a file right after editing it, and fixes the errors it caused.</p>
+</div>
+<a class="pic" href="/img/ghost-changes.webp"><img src="/img/ghost-changes.webp" width="1800" height="1096" style="--x:100%" loading="lazy" decoding="async" alt="The Changes tab with two edited files. A comment under one line asks: Name this number. What is 0.84?" data-solid></a>
+</section>
+
+<section class="step">
+<div data-soft>
+<h2>Big goals get a road map</h2>
+<p>It shows every stage and the time it took. Click <b>I'm sleeping</b>, and Ghost works on alone, within the spending limit you set.</p>
+<p>When you wake up, it says what's done, what it decided for you, and what's left.</p>
+</div>
+<a class="pic" href="/img/ghost-road.webp"><img src="/img/ghost-road.webp" width="1800" height="1096" style="--x:40%" loading="lazy" decoding="async" alt="A road map with two of four stages done, the tasks of the third, and 23 of 30 checks passing." data-solid></a>
+</section>
+
+<section class="wide">
+<h2 data-soft>You decide how much it does alone</h2>
+<ul class="cells" data-solid>
+<li><b>Plan</b> Looks and thinks. Changes nothing.</li>
+<li><b>Ask</b> Asks before each edit and each command.</li>
+<li><b>Auto</b> Works freely in the project. Asks before it publishes, deletes or installs something.</li>
+<li><b>Full access</b> Doesn't ask, except before something that could wipe a drive.</li>
+</ul>
+<p data-soft>Switch at any time with <kbd>Shift</kbd> <kbd>Tab</kbd>. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Esc</kbd> stops every agent, from any app.</p>
+</section>
+
+<section class="wide">
+<h2 data-soft>What else it does</h2>
+<ul class="list" data-soft>
+<li><b>Your choice of model</b> OpenCode, Anthropic, OpenAI, Google, OpenRouter and more, or models on your own computer with Ollama or LM Studio. Change it in the middle of a session.</li>
+<li><b>Listens while it works</b> Send a message, and it reads you before its next step.</li>
+<li><b>Works with GitHub</b> It opens pull requests, repairs failed checks and takes on issues.</li>
+<li><b>Searches the web</b> Free, without another key. It quotes the parts that matter, with address and date.</li>
+<li><b>Remembers how you work</b> It keeps short notes, for example after you correct it. You see each one and can take it back.</li>
+<li><b>Several sessions at once</b> Each in its own copy of the project, if you like.</li>
+<li><b>Reads pictures and documents</b> Screenshots, PDF, Word, Excel and PowerPoint.</li>
+<li><b>Knows 145 skills</b> For code, testing, data, security, design and writing. It loads only the one a task needs.</li>
+</ul>
+</section>
+
+<section class="facts">
+<h2 data-soft>What you should know</h2>
+<ul data-soft>
+<li><b>It's an early version.</b> Day to day it has been used with DeepSeek on OpenCode Go. Other services are tested with a scripted model, which is also what you see in the pictures here.</li>
+<li><b>It isn't a sandbox.</b> Ghost asks before it reads files that usually hold secrets, but a script in your project can still get at them.</li>
+<li><b>Chats and notes stay on your computer.</b> They're in <code>.ghost</code> in your user folder. What Ghost reads for a task goes to the model provider you chose, and to the sites the task uses.</li>
+<li><b>Some apps won't play along.</b> Most of them are games, which ignore input from the background. Password managers and programs that run as administrator are off limits.</li>
+<li><b>It's free, also at work.</b> You can change and share it for noncommercial purposes. Selling it needs <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/COMMERCIAL.md">an agreement</a>. The details are in the <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/LICENSE.md">licence</a>.</li>
+</ul>
+</section>
+
+<section class="facts" id="install">
+<h2 data-soft>Install it</h2>
+<div data-soft>
+<ol>
+<li>Download Ghost and run it. It isn't signed yet, so Windows may warn you about an unknown publisher.</li>
+<li>Choose where your models come from and paste your key. Ghost keeps it in Windows Credential Manager.</li>
+<li>Choose a project folder and say what you want.</li>
+</ol>
+<p>You need 64-bit Windows, and it's tested on Windows 11. With <a href="https://git-scm.com">Git</a> you also get undo, and with <a href="https://cli.github.com">GitHub CLI</a> the GitHub tab. You can also <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/BUILDING.md">build it yourself</a>.</p>
+<p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a> <a href="/pullpatrol">See PullPatrol, my other app</a></p>
+</div>
+</section>
+</main>
+
+<footer id="work">
+<div>
+<p class="lead">Need something built?</p>
+<p>Paid jobs, contracts, open source, or a place on your team: I'm all ears. I mostly make Windows apps, AI tools and things like this page. Tell me what you need, and I'll tell you if I can build it.</p>
+<p class="get"><button type="button" class="button" id="discord" data-name="gh0st_0w0."><span>gh0st_0w0.</span> <small aria-live="polite">Copy my Discord name</small></button> <a href="https://github.com/Gh0st2222">GitHub</a></p>
+</div>
+</footer>
+<script type="module" src="/wall.js"></script>
+<script type="module" src="/rooms.js"></script>
+</body>
+</html>

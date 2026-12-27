@@ -151,11 +151,12 @@ fn pack(r: f32, g: f32, b: f32) -> u32 {
 @export("tekk_root")
 pub fn root(flag: u32) -> u32 {
     if flag == 0x424c_4f4f {
-        let r = Rig { hiss: 0.0, low: 0.0, band: 0.0, phase: 0.0, sub: 0.0, rng: 1, warm: 0.0, last: 0.0 }
+        let r = fresh()
         let a: [f32; 1] = [0.0]
         let b: [f32; 1] = [0.0]
         let px: [u32; 1] = [0u32]
         let _ = frames(1.0)
+        let _ = part_at(0)
         render(mut r, mut a, mut b, 0, 1.0)
         draw(mut px, 0, 0, push(0.0), a)
     }

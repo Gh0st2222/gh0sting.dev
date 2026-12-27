@@ -55,7 +55,7 @@ jobs:
 
       - name: Check the result
         run: |
-          grep -q '</html>' index.html
+          for page in index ghost pullpatrol 404; do grep -q '</html>' $page.html; done
           node -e '
             const { readFileSync } = require("fs")
             const code = readFileSync("wall.js", "utf8") + readFileSync("rooms.js", "utf8")
@@ -73,7 +73,7 @@ jobs:
       - name: Collect the files
         run: |
           mkdir _site
-          cp -r index.html style.css wall.js rooms.js *.wasm img font CNAME _site/
+          cp -r *.html style.css wall.js rooms.js *.wasm img font CNAME _site/
 
       - uses: actions/upload-pages-artifact@v5
         with:

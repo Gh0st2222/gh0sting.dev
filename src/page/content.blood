@@ -1,31 +1,33 @@
 /// What the site says. Change words here, then build.
 namespace page
 
-pub struct Shot { file: str, tab: str, alt: str, says: str }
+/// `at` is where a phone looks at the picture, in percent from the left.
+pub struct Shot { file: str, tab: str, at: u64, alt: str, says: str }
 pub struct Lamp { name: str, asks: str }
 pub struct Pull { number: u64, what: str }
 pub struct Thing { name: str, says: str }
 pub struct Mail { from: str, says: str }
+pub struct Part { name: str, loud: u64 }
 
 pub fn ghost_shots() -> Vec<Shot> {
     [
         Shot {
-            file: "ghost-hero", tab: "Builds and tries it",
+            file: "ghost-hero", tab: "Builds and tries it", at: 100,
             alt: "Ghost has built a tide clock and is clicking through it in its own browser.",
-            says: "Say what you want. Ghost reads your files, writes the code, runs it and then looks at the result the way you would.",
+            says: "Say what you want. Ghost reads your files, writes the code, runs it, then opens the result and checks it.",
         },
         Shot {
-            file: "ghost-window", tab: "Uses your apps",
+            file: "ghost-window", tab: "Uses your apps", at: 100,
             alt: "On its own screen, Ghost types an arrival into a program called Harbour log.",
             says: "It works in the one window you allow, in the background. Your mouse and keyboard stay yours.",
         },
         Shot {
-            file: "ghost-changes", tab: "Shows every change",
+            file: "ghost-changes", tab: "Shows every change", at: 100,
             alt: "The Changes tab with two edited files and a comment under one line.",
             says: "Every edit is a diff. Comment on a line and send it back, or undo one file or the whole turn.",
         },
         Shot {
-            file: "ghost-road", tab: "Works while you sleep",
+            file: "ghost-road", tab: "Runs long jobs", at: 40,
             alt: "A road map with two of four stages done and a finish line for the third.",
             says: "Big goals get a road map. Click I'm sleeping, and it carries on within the spending limit you set.",
         },
@@ -35,22 +37,22 @@ pub fn ghost_shots() -> Vec<Shot> {
 pub fn patrol_shots() -> Vec<Shot> {
     [
         Shot {
-            file: "patrol-review", tab: "Review",
+            file: "patrol-review", tab: "Review", at: 100,
             alt: "A reviewed pull request with three lamps: it doesn't work yet, it is safe, and it fits with one concern.",
             says: "Three reviewers read the change without seeing each other's answers. A fourth throws out the false alarms.",
         },
         Shot {
-            file: "patrol-danger", tab: "Warning signs",
+            file: "patrol-danger", tab: "Warning signs", at: 100,
             alt: "A pull request called Speed up the build, with a red box that lists what is dangerous about it.",
             says: "Plain code looks for stolen secrets, hidden characters and orders to the AI, so nobody can talk it out of a warning.",
         },
         Shot {
-            file: "patrol-inbox", tab: "Inbox",
+            file: "patrol-inbox", tab: "Inbox", at: 32,
             alt: "The inbox lists reviews to decide and new issues of all repositories.",
             says: "Everything that needs you, from all your repositories, each with the reason why it's there.",
         },
         Shot {
-            file: "patrol-agent", tab: "Agents",
+            file: "patrol-agent", tab: "Agents", at: 100,
             alt: "An agent has fixed an issue. Its report says what was wrong, what changed and which commands ran.",
             says: "Hand an issue to an agent. It shows the bug with a test, fixes it, and tells you which commands really ran.",
         },
@@ -59,7 +61,7 @@ pub fn patrol_shots() -> Vec<Shot> {
 
 pub fn lamps() -> Vec<Lamp> {
     [
-        Lamp { name: "Works", asks: "Does it do what it says, also at the edges?" },
+        Lamp { name: "Works", asks: "Does it do what it says, even in odd cases?" },
         Lamp { name: "Safe", asks: "Can it harm your users, your data or your build?" },
         Lamp { name: "Fits", asks: "Does it follow the rules and style of the repository?" },
     ]
@@ -69,12 +71,16 @@ pub fn lamps() -> Vec<Lamp> {
 pub fn pulls() -> Vec<Pull> {
     [
         Pull { number: 3264, what: "Shrank the installer from 139 MB to 47 MB" },
-        Pull { number: 1147, what: "Taskbar looks you can save, share and import" },
-        Pull { number: 1364, what: "Catches stray Explorer shells on Windows 11 26H2" },
-        Pull { number: 1087, what: "Drop files on a program to open them with it" },
-        Pull { number: 1316, what: "New files never overwrite the ones you have" },
+        Pull { number: 1147, what: "Added taskbar looks you can save, share and import" },
+        Pull { number: 1364, what: "Caught stray Explorer shells on Windows 11 26H2" },
+        Pull { number: 1087, what: "Let you drop files on a program to open them with it" },
+        Pull { number: 1316, what: "Stopped new files from overwriting the ones you have" },
     ]
 }
+
+/// The long number behind your Discord name. With it the footer links to your profile, without it there's no link.
+/// Discord, Settings, Advanced, Developer Mode. Then click your own name and choose Copy User ID.
+pub fn discord_id() -> str { "" }
 
 /// What you can buy in Left on read. The prices are in src/read.
 pub fn things() -> Vec<Thing> {
@@ -113,5 +119,14 @@ pub fn mails() -> Vec<Mail> {
         Mail { from: "Steam", says: "Your wishlist misses you." },
         Mail { from: "Someone nearby", says: "Please rate this person from 1 to 5." },
         Mail { from: "Ghost", says: "Done. Want me to ignore the rest too?" },
+    ]
+}
+
+/// The parts of the track, and how tall their blocks are. When they start is in src/tekk.
+pub fn parts() -> Vec<Part> {
+    [
+        Part { name: "Intro", loud: 34 }, Part { name: "Groove", loud: 58 }, Part { name: "Acid", loud: 72 },
+        Part { name: "Break", loud: 40 }, Part { name: "Drop", loud: 94 }, Part { name: "Breather", loud: 30 },
+        Part { name: "Climb", loud: 52 }, Part { name: "Second drop", loud: 100 }, Part { name: "Outro", loud: 44 },
     ]
 }

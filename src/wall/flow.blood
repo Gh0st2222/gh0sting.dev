@@ -70,9 +70,14 @@ fn run(
         left -= go
         let ahead = d.y + d.r * 1.6
         // Blood follows blood: lean towards a wetter path.
-        let pull = wet(w, film, d.x + d.r, ahead) - wet(w, film, d.x - d.r, ahead)
-        let sway = noise(d.y * 0.012 / k + d.seed * 3.1) - 0.5
-        d.x += go * (sway * 0.34 + std.f32.max(-0.4, std.f32.min(0.4, pull * 0.5)))
+        let right = wet(w, film, d.x + d.r, ahead)
+        let left = wet(w, film, d.x - d.r, ahead)
+        let pull = (right - left) * 0.5
+        pull = std.f32.max(-0.4, pull)
+        pull = std.f32.min(0.4, pull)
+        let along = d.y * 0.012 / k
+        let sway = noise(along + d.seed * 3.1) - 0.5
+        d.x += go * (sway * 0.34 + pull)
         d.y += go
         let already = wet(w, film, d.x, d.y + d.r) > 0.3
         bead(w, mut film, mut stain, mut tiles, d.x, d.y - d.r * 0.3, d.r * 0.62, d.r * 0.15 + 0.35, 1.0)

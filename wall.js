@@ -12,7 +12,7 @@ let e, at, W, H, TW, TH, rows, q, world, worldF, image, solids = 0, cam = -1, co
 let lines = [], hand = 0, ready = false, all = true
 
 const load = async () => {
-  const r = await fetch('wall.wasm')
+  const r = await fetch('/wall.wasm')
   const { instance } = await WebAssembly.instantiate(await r.arrayBuffer(), {})
   instance.exports.__wasm_call_ctors?.()
   return instance.exports
@@ -75,6 +75,8 @@ function measure() {
 
 // The name, on one line or two, and a few words that only luminol can find.
 function plan() {
+  lines = []
+  if (!$('#name')) return
   const b = box($('#name')), narrow = b.h > b.w * 0.6
   const words = narrow ? ['gh0st', 'ing'] : ['gh0sting']
   const unit = b.w / e.wall_measure(at.word, text(words[0]))
@@ -88,6 +90,7 @@ function whisper(word, x, y, unit) {
   e.wall_write(world.byteOffset, ...skin(), at.word, text(word), x, y, unit, 0, 1e3, 0)
 }
 function secrets() {
+  if (!$('#name')) return
   const g = box($('.ghost .head')), w = box($('.how'))
   const u = Math.min(46 * q, W * 0.045)
   whisper('still here', Math.max(g.x, W * 0.05), g.y + g.h + 58 * q, u * 0.62)
@@ -107,7 +110,7 @@ function write(from, to) {
 // Every now and then another drip starts somewhere in the name.
 let nextDrip = 0, spent = 0
 function leak(t) {
-  if (t < nextDrip || spent > 20 || world[5] > 40) return
+  if (!lines.length || t < nextDrip || spent > 20 || world[5] > 40) return
   nextDrip = t + 1.2 + spent * 0.35
   const film = new Float32Array(e.memory.buffer, at.film, W * H)
   for (let k = 0; k < 30; k++) {
@@ -173,7 +176,7 @@ function frame(now) {
   step(dt)
   paint(now)
   cost += (performance.now() - start - cost) * 0.05
-  if (now - shown > 400) {
+  if (now - shown > 400 && $('#s-time')) {
     shown = now
     $('#s-drops').textContent = world[5]
     $('#s-time').textContent = cost.toFixed(1) + ' ms'
@@ -273,7 +276,7 @@ lamp(root.dataset.lights)
 const nap = (ms) => new Promise((r) => setTimeout(r, ms))
 let dying = false
 async function flicker() {
-  if (dying || calm || !ready || pointer.down || root.dataset.lights !== 'dim') return
+  if (dying || calm || !ready || pointer.down || root.dataset.lights !== 'dim' || scrollY > innerHeight * 0.7) return
   dying = true
   root.classList.add('blink')
   shine('off'); await nap(620)
@@ -313,7 +316,8 @@ for (const set of $$('.show')) {
 
 // Ghost's own cursor clicks through its pictures until you take over.
 const show = $('.show[data-set=ghost]'), ghost = $('.cursor')
-let turn = 0, seen = false, over = false
+if (show) {
+let turn = 0, rounds = 0, seen = false, over = false
 const move = (el, dx, dy) => {
   const a = show.getBoundingClientRect(), b = el.getBoundingClientRect()
   ghost.style.transform = `translate(${b.left - a.left + b.width * dx}px, ${b.top - a.top + b.height * dy}px)`
@@ -322,8 +326,9 @@ show.addEventListener('pointerenter', () => { over = true })
 show.addEventListener('pointerleave', () => { over = false })
 async function haunt() {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-  if (show.dataset.taken) { ghost.classList.remove('on'); return }
+  if (show.dataset.taken || rounds > 4) { ghost.classList.remove('on'); return }
   if (seen && !over && !document.hidden) {
+    if (++rounds > 4) { ghost.classList.remove('on'); return }
     turn = (turn + 1) % 4
     const tab = $$('[role=tab]', show)[turn]
     ghost.classList.add('on')
@@ -340,6 +345,7 @@ async function haunt() {
 new IntersectionObserver(([x]) => { seen = x.isIntersecting }, { threshold: 0.35 }).observe(show)
 if (!calm) { move(show, 0.7, 0.3); setTimeout(haunt, 1200)
   addEventListener('resize', () => move(show, 0.6, 0.3)) }
+}
 
 // Is there text within r of this spot?
 function words(x, y, r) {
@@ -353,7 +359,7 @@ const bleed = new IntersectionObserver((list) => {
   for (const x of list) if (x.isIntersecting && ready) {
     bleed.unobserve(x.target)
     const b = box(x.target)
-    if (x.target.matches('.show img, .code, .pulls, .phone')) {
+    if (x.target.matches('.show img, .code, .pulls, .phone, .big img')) {
       const free = x.target.matches('.show[data-set=ghost] img') ? 0.2 : 0.55
       for (let k = 0; k < 24; k++) {
         const sx = b.x + b.w * (free + Math.random() * 0.3), sy = b.y - (62 - k) * q
@@ -368,13 +374,22 @@ const bleed = new IntersectionObserver((list) => {
   }
 }, { threshold: 0.25 })
 
+// The switches leave while you read on, and come back when you scroll up.
+let was = scrollY
+addEventListener('scroll', () => {
+  if (Math.abs(scrollY - was) < 8) return
+  root.classList.toggle('down', scrollY > was && scrollY > 120)
+  was = scrollY
+}, { passive: true })
+
 // The newest version of each app, straight from GitHub.
 for (const a of $$('[data-repo]')) {
   fetch(`https://api.github.com/repos/${a.dataset.repo}/releases/latest`).then((r) => r.ok ? r.json() : Promise.reject()).then((r) => {
     const file = r.assets.find((f) => f.name.endsWith('-setup.exe'))
     if (!file) return
     a.href = file.browser_download_url
-    $('.release', a.parentElement).textContent = `Version ${r.tag_name.replace(/^v/, '')}, ${Math.round(file.size / 1e6)} MB`
+    const note = $('.release', a.parentElement)
+    if (note) note.textContent = `Version ${r.tag_name.replace(/^v/, '')}, ${Math.round(file.size / 1e6)} MB`
   }).catch(() => {})
 }
 
