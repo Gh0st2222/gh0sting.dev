@@ -268,42 +268,47 @@ pub fn wipe(
 
 fn splash(mut w: World, mut pool: [f32], x: f32, r: f32) {
     w.fallen += r * r * r
+    if x < 0.0 { return }
+    push(mut pool, x, -13.0 * r, r * 2.6 + 14.0 * w.scale)
+}
+
+/// Pushes the pool down at `x`, or up with a negative force. The push is round, without a point in the
+/// middle, and what already moves that fast isn't pushed any further, or a restless mouse whips it up.
+fn push(mut pool: [f32], x: f32, force: f32, reach: f32) {
     let n = pool.len() / 2
-    if n == 0 || x < 0.0 { return }
-    let c = (x / 4.0).to_u64()
+    if force == 0.0 { return }
     for i in 0..n {
-        let far = std.f32.abs(i.to_f32() - c.to_f32()) * 4.0 / (r * 2.6)
-        if far < 1.0 { pool[n + i] -= (1.0 - far) * r * 20.0 }
+        let far = (i.to_f32() * 4.0 - x) / reach
+        let near = 1.0 - far * far
+        if near > 0.0 { pool[n + i] += near * near * 0.8 * force * sat(1.5 - pool[n + i] / force) }
     }
 }
 
 @export("wall_stir")
-pub fn stir(mut pool: [f32], x: f32, force: f32, reach: f32) {
-    let n = pool.len() / 2
-    for i in 0..n {
-        let far = std.f32.abs(i.to_f32() * 4.0 - x) / reach
-        if far < 1.0 { pool[n + i] += (1.0 - far) * (1.0 - far) * force }
-    }
-}
+pub fn stir(mut pool: [f32], x: f32, force: f32, reach: f32) { push(mut pool, x, force, reach) }
 
 /// Springs this stiff burst when a step is too long, so a slow frame is cut into short ones.
+/// Frames in an uneven rhythm also feed the smallest ripples, until they stand up as spikes. So blood
+/// is thick: neighbours drag each other along, a ripple dies fast and a long wave goes on.
 fn waves(mut pool: [f32], dt: f32, scale: f32) {
     let n = pool.len() / 2
     if n < 3 { return }
-    let parts = std.num.max((dt / 0.006).to_u64() + 1, 2)
+    let parts = (dt / 0.003).to_u64() + 1
     let bit = dt / parts.to_f32()
+    let most = 90.0 * scale
     for _q in 0..parts {
+        // The speed on the left as it was before this step, or waves would lean to one side.
+        let before = pool[n]
         for i in 0..n {
-            let a = if i == 0 { pool[0] } else { pool[i - 1] }
-            let b = if i + 1 == n { pool[n - 1] } else { pool[i + 1] }
-            let pull = (a + b - 2.0 * pool[i]) * 2600.0 - pool[i] * 7.0
-            pool[n + i] = (pool[n + i] + pull * bit) * (1.0 - 1.1 * bit)
+            let l = if i == 0 { 0 } else { i - 1 }
+            let r = if i + 1 == n { i } else { i + 1 }
+            let v = pool[n + i]
+            let pull = (pool[l] + pool[r] - 2.0 * pool[i]) * 2600.0 - pool[i] * 7.0
+            let drag = (before + pool[n + r] - 2.0 * v) * 90.0 - v * 1.1
+            pool[n + i] = v + (pull + drag) * bit
+            before = v
         }
-        for i in 0..n {
-            let to = pool[i] + pool[n + i] * bit
-            // Blood is thick: a wave only gets so high.
-            pool[i] = std.f32.max(-24.0 * scale, std.f32.min(13.0 * scale, to))
-            if to != pool[i] { pool[n + i] = 0.0 }
-        }
+        // `surface` draws a high wave lower, so this only stops the impossible.
+        for i in 0..n { pool[i] = std.f32.max(-most, std.f32.min(most, pool[i] + pool[n + i] * bit)) }
     }
 }

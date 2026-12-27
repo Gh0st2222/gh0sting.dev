@@ -55,7 +55,10 @@ fn surface(w: World, pool: [f32], x: f32) -> f32 {
     let c = std.num.min(at.to_u64(), n - 2)
     let t = sat(at - c.to_f32())
     let swell = (noise2(x / w.scale * 0.0052 + w.time * 0.10, w.time * 0.16 + 3.0) - 0.5) * 13.0 * w.scale
-    w.pool + swell + pool[c] * (1.0 - t) + pool[c + 1] * t
+    // The higher a wave, the harder it gets to rise. A plain limit would cut it off with sharp corners.
+    let p = pool[c] * (1.0 - t) + pool[c + 1] * t
+    let most = (if p < 0.0 { 24.0 } else { 13.0 }) * w.scale
+    w.pool + swell + p / (1.0 + std.f32.abs(p) / most)
 }
 
 /// Is the spreading edge of the luminol anywhere near this tile?
