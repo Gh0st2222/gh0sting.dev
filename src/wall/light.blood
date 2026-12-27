@@ -20,12 +20,12 @@ pub fn paint(
         let ty = cam.to_u64() + r
         if ty >= w.th.to_u64() { break }
         let force = r >= force0.to_u64() && r < force1.to_u64()
-        let sea = (ty + 1).to_f32() * 64.0 > w.pool - 40.0
+        let sea = (ty + 1).to_f32() * 64.0 > w.pool - 34.0 * w.scale
         let deep = ty.to_f32() * 64.0 > w.pool + 90.0 * w.scale
         for tx in 0..tw {
             let flag = tiles[ty * tw + tx]
             let due = force || flag & DIRTY != 0
-                || (sea && (if deep { (beat + tx * 3 + ty * 5) % 8 == 0 } else { w.lum == 0 || (beat + tx) % 3 == 0 }))
+                || (sea && (if deep { (beat + tx * 3 + ty * 5) % 8 == 0 } else { (beat + tx) % (if w.lum == 0 { 2 } else { 3 }) == 0 }))
                 || (w.lum != 0 && (flag & HAS != 0 || sea) && ring(w, tx, ty))
             if !due { continue }
             tiles[ty * tw + tx] = flag & HAS
@@ -99,13 +99,16 @@ fn square(
     }
     // 3. The pool.
     let n = pool.len() / 2
-    if oy + 70.0 > w.pool - 40.0 && n > 1 {
+    if oy + 70.0 > w.pool - 34.0 * w.scale && n > 1 {
         any = true
         for x in 0..SIDE {
             let at = std.f32.max(ox + x.to_f32(), 0.0) / 4.0
             let c = std.num.min(at.to_u64(), n - 2)
             let t = sat(at - c.to_f32())
-            let top = w.pool + pool[c] * (1.0 - t) + pool[c + 1] * t
+            // It never lies quite still.
+            let wx = (ox + x.to_f32()) / w.scale
+            let swell = (noise2(wx * 0.0052 + w.time * 0.10, w.time * 0.16 + 3.0) - 0.5) * 13.0 * w.scale
+            let top = w.pool + swell + pool[c] * (1.0 - t) + pool[c + 1] * t
             for y in 0..SIDE {
                 let deep = oy + y.to_f32() + 0.5 - top
                 if deep > 0.0 {
@@ -132,45 +135,65 @@ fn square(
     }
 }
 
-/// Under its skin the pool is one deep, slowly turning red. Luminol only finds the folds.
+/// Under its skin the pool goes on as the same liquid, in the same light as the drops: slow folds
+/// that catch the window. Luminol only finds the folds.
 fn depths(w: World, mut tmp: [f32], mut px: [u32], tx: u64, ty: u64, base: u64) {
     let wide = w.w.to_u64()
     let calm = 1.0 / w.scale
     let at = SIDE * SIDE
+    for j in 0..11 {
+        for i in 0..11 {
+            let x = ((tx * TILE + i * 8).to_f32() - 8.0) * calm
+            let y = ((ty * TILE + j * 8).to_f32() - 8.0) * calm
+            // Bend the noise with noise, so it curls like something stirred.
+            let bend = noise2(x * 0.0031 + w.time * 0.021 + 7.0, y * 0.0060 - w.time * 0.013 + 90.0) * 5.0
+            tmp[at + j * 11 + i] = noise2(x * 0.0046 + bend, y * 0.0105 + bend * 0.7 + w.time * 0.03)
+        }
+    }
     for j in 0..9 {
         for i in 0..9 {
-            let x = (tx * TILE + i * 8).to_f32() * calm
-            let y = (ty * TILE + j * 8).to_f32() * calm
-            // Bend the noise with noise, so it curls like something stirred.
-            let bend = noise2(x * 0.0031 + w.time * 0.021, y * 0.0060 - w.time * 0.013) * 5.0
-            tmp[at + j * 9 + i] = noise2(x * 0.0046 + bend, y * 0.0105 + bend * 0.7 + w.time * 0.03)
+            let m = at + (j + 1) * 11 + i + 1
+            tmp[at + 130 + j * 9 + i] = (tmp[m + 1] - tmp[m - 1]) * 3.4
+            tmp[at + 220 + j * 9 + i] = (tmp[m + 11] - tmp[m - 11]) * 3.4
         }
     }
     for y in 0..TILE {
         let wy = (ty * TILE + y).to_f32()
         let deep = (wy - w.pool) * calm
         if deep < (if w.lum == 0 { 20.0 } else { 0.0 }) { continue }
-        let skin = ease(20.0, 60.0, deep)
-        let down = sat(deep / 400.0)
+        let skin = ease(20.0, 80.0, deep)
+        let down = sat(deep / 420.0)
         let v = (y % 8).to_f32() / 8.0
         for x in 0..TILE {
             let u = (x % 8).to_f32() / 8.0
-            let m = at + (y / 8) * 9 + x / 8
-            let swirl = (tmp[m] * (1.0 - u) + tmp[m + 1] * u) * (1.0 - v) + (tmp[m + 9] * (1.0 - u) + tmp[m + 10] * u) * v
-            // A sharp fold in the swirl catches a little light.
-            let fold = 1.0 - sat(std.f32.abs(swirl - 0.5) * 9.0)
             if w.lum != 0 {
+                let m = at + (y / 8 + 1) * 11 + x / 8 + 1
+                let swirl = (tmp[m] * (1.0 - u) + tmp[m + 1] * u) * (1.0 - v) + (tmp[m + 11] * (1.0 - u) + tmp[m + 12] * u) * v
+                let fold = 1.0 - sat(std.f32.abs(swirl - 0.5) * 9.0)
                 let wx = (tx * TILE + x).to_f32()
                 let on = ease(0.0, 90.0 * w.scale, w.lr - std.f32.hypot(wx - w.lx, wy - w.ly))
                 let lit = on * sat(0.62 * (1.0 - ease(0.0, 70.0, deep)) + 0.10 * (1.0 - down) + fold * fold * (0.34 - 0.20 * down))
                 px[base + y * wide + x] = pack(0.012 + 0.22 * lit * lit, 0.018 + 0.62 * lit, 0.045 + 0.95 * lit, 1.0)
                 continue
             }
-            let glow = skin * ((swirl - 0.5) * 0.16 + fold * fold * 0.085) * (1.0 - 0.6 * down)
-            let r = 0.50 - 0.30 * std.f32.sqrt(down) + glow
+            let m = at + 130 + (y / 8) * 9 + x / 8
+            let gx = skin * ((tmp[m] * (1.0 - u) + tmp[m + 1] * u) * (1.0 - v) + (tmp[m + 9] * (1.0 - u) + tmp[m + 10] * u) * v)
+            let gy = skin * ((tmp[m + 90] * (1.0 - u) + tmp[m + 91] * u) * (1.0 - v) + (tmp[m + 99] * (1.0 - u) + tmp[m + 100] * u) * v)
+            let nz = 1.0 / std.f32.sqrt(1.0 + gx * gx + gy * gy)
+            let nx = -gx * nz
+            let ny = -gy * nz
+            let lit = std.f32.max(nz * 0.79 - nx * 0.35 - ny * 0.50, 0.0)
+            let glass = pane(2.0 * nz * nx, 2.0 * nz * ny, -0.50, -0.56, 0.20, 0.20, 0.34) * (1.0 - 0.55 * down)
+            let under = sq(std.f32.max(ny * 0.85 + nx * 0.30, 0.0)) * 0.30
+            let shade = (0.34 + 0.80 * lit) * (1.0 - 0.42 * down)
+            let thin = 0.25 * (1.0 - down)
             // A hash of the place hides the steps between so few reds.
             let grit = (hash((base + y * wide + x).to_i32()) - 0.5) * 0.007
-            px[base + y * wide + x] = pack(r + grit, glow * 0.10 + 0.002, 0.030 - 0.014 * down + glow * 0.12, 1.0)
+            px[base + y * wide + x] = pack(
+                (0.36 + 0.40 * thin) * shade + glass * 0.34 + under * 0.60 + grit,
+                (0.004 + 0.030 * thin) * shade + glass * 0.17 + under * 0.05,
+                (0.022 + 0.065 * thin) * shade + glass * 0.18 + under * 0.08, 1.0,
+            )
         }
     }
 }
