@@ -1,0 +1,8 @@
+/// A tekk loop worked out from numbers, and the speakers it comes from. No samples, no pictures.
+Package {
+    name: "tekk"
+    src: "."
+    deps: []
+    caps: []
+    ffi: Ffi { symbols: ["tekk_*"] }
+}

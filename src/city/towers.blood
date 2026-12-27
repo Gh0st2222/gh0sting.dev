@@ -1,0 +1,245 @@
+/// Builds the city once: sky, five rows of towers, their windows and signs, then the glow.
+namespace city
+
+/// 유령, Korean for ghost. One number per row, one bit per dot.
+const GHOST: [u32; 40] = [
+    0, 8064, 32736, 28912, 57456, 28896, 32736, 8064, 0, 0,
+    262140, 262140, 12480, 12480, 12480, 12480, 12480, 12480, 0, 0,
+    0, 114688, 116728, 116728, 128512, 129016, 116728, 127000, 127000, 116728,
+    118776, 114688, 32512, 65472, 115136, 115136, 65472, 32512, 0, 0,
+]
+/// TEKK, from top to bottom.
+const TEKK: [u32; 28] = [
+    31, 31, 4, 4, 4, 4, 0,
+    31, 1, 15, 1, 1, 31, 0,
+    17, 9, 7, 9, 17, 17, 0,
+    17, 9, 7, 9, 17, 17, 0,
+]
+/// If you found this: hi.
+const FACE: [u32; 7] = [57358, 69649, 103513, 87125, 79187, 70993, 57998]
+
+const ROWS: i32 = 5
+
+/// The air between the towers: dark above, lit by the streets below.
+fn air(t: f32, c: u64) -> f32 {
+    let top = if c == 0 { 0.002 } else if c == 1 { 0.004 } else { 0.010 }
+    let mid = if c == 0 { 0.014 } else if c == 1 { 0.028 } else { 0.056 }
+    let low = if c == 0 { 0.250 } else if c == 1 { 0.062 } else { 0.150 }
+    let end = if c == 0 { 0.640 } else if c == 1 { 0.260 } else { 0.130 }
+    let a = mix(top, mid, ease(0.0, 0.45, t))
+    let b = mix(a, low, ease(0.36, 0.78, t))
+    mix(b, end, ease(0.72, 1.05, t))
+}
+
+@export("city_build")
+pub fn build(
+    mut c: City, mut sharp: [f32], mut blur: [f32], mut line: [f32], mut mask: [u8], mut fog: [f32], mut goal: [f32], mut beads: [Bead],
+) {
+    let w = c.w.to_u64()
+    let h = c.h.to_u64()
+    let s = c.scale
+    for y in 0..h {
+        let t = y.to_f32() / h.to_f32()
+        for x in 0..w {
+            let cloud = 0.62 + 0.76 * noise2(x.to_f32() / (150.0 * s), y.to_f32() / (46.0 * s))
+            let lift = 1.0 - ease(0.45, 0.8, t)
+            for k in 0..3 { sharp[(y * w + x) * 3 + k] = air(t, k) * mix(1.0, cloud, lift) }
+            mask[y * w + x] = 0
+        }
+    }
+    for row in 0..ROWS { towers(c, mut sharp, mut mask, row) }
+    signs(mut c, mut sharp)
+
+    // Glow: a small blur added back, then a wide one kept for the fogged glass.
+    for i in 0..sharp.len() { blur[i] = sharp[i] }
+    let small = (5.0 * s).to_u64() + 1
+    for _q in 0..2 { smear(mut blur, mut line, w, h, small) }
+    for i in 0..sharp.len() { sharp[i] = sharp[i] + blur[i] * 0.62 }
+    let wide = (15.0 * s).to_u64() + 2
+    for _q in 0..3 { smear(mut blur, mut line, w, h, wide) }
+    for i in 0..sharp.len() {
+        sharp[i] = film(sharp[i])
+        blur[i] = film(blur[i] * 1.30 + 0.008)
+    }
+    for y in 0..h {
+        for x in 0..w {
+            goal[y * w + x] = mist(c, x.to_f32(), y.to_f32())
+            fog[y * w + x] = goal[y * w + x]
+        }
+    }
+    for i in 0..beads.len() { beads[i] = fresh(mut c, i) }
+}
+
+/// How bright light looks once it's a picture, 0 to 255.
+fn film(v: f32) -> f32 { std.f32.sqrt(1.0 - 1.0 / (1.0 + v * 1.7 + v * v * 1.5)) * 255.0 }
+
+/// Where the glass fogs up, and how much. It's thickest near the bottom and the frame.
+pub fn mist(c: City, x: f32, y: f32) -> f32 {
+    let u = x / c.w.to_f32()
+    let v = y / c.h.to_f32()
+    let edge = ease(0.10, 0.0, std.f32.min(std.f32.min(u, 1.0 - u) * 1.7, 1.0 - v))
+    let wave = noise2(u * 7.0 + 3.0, v * 5.0) - 0.5
+    sat(0.10 + 0.88 * ease(0.16, 0.62, v + wave * 0.22) + edge * 0.5)
+}
+
+fn towers(c: City, mut out: [f32], mut mask: [u8], row: i32) {
+    let w = c.w.to_f32()
+    let h = c.h.to_f32()
+    let s = c.scale
+    let near = row.to_f32() / (ROWS - 1).to_f32()
+    let x = -40.0 * s * hash(row * 91 + 5)
+    let n: i32 = 0
+    while x < w {
+        let id = row * 1000 + n
+        let wide = (30.0 + 62.0 * near) * s * (0.62 + 0.95 * hash(id * 3 + 1))
+        let far = std.f32.abs((x + wide * 0.5) / w - 0.52) * 2.0
+        // The street runs through the middle, so towers grow towards both sides.
+        let base = mix(0.58, 0.98, near)
+        let rise = mix(0.10, 0.92, near) * std.f32.pow(far, 1.15)
+        let own = mix(0.40, 0.26, near) * hash(id * 7 + 2)
+        let top = h * std.f32.max(0.03, base - rise - own)
+        tower(c, mut out, mut mask, row, id, x, x + wide, top)
+        // Some carry a mast.
+        if hash(id * 11 + 4) > 0.62 {
+            let mx = x + wide * (0.3 + 0.4 * hash(id + 9))
+            block(c, mut out, mx, top - (12.0 + 34.0 * near * hash(id + 3) + 8.0) * s, mx + std.f32.max(1.0, 1.4 * s), top, [0.010, 0.012, 0.018])
+        }
+        x += wide + (if hash(id * 5) > 0.7 { 9.0 * s * near } else { 0.0 })
+        n += 1
+    }
+}
+
+fn block(c: City, mut out: [f32], x0: f32, y0: f32, x1: f32, y1: f32, rgb: [f32; 3]) {
+    let w = c.w.to_u64()
+    let h = c.h.to_u64()
+    let ax = std.f32.max(x0, 0.0).to_u64()
+    let ay = std.f32.max(y0, 0.0).to_u64()
+    let bx = std.num.min(std.f32.max(x1, 0.0).to_u64(), w)
+    let by = std.num.min(std.f32.max(y1, 0.0).to_u64(), h)
+    let y = ay
+    while y < by {
+        let x = ax
+        while x < bx {
+            for k in 0..3 { out[(y * w + x) * 3 + k] = rgb[k] }
+            x += 1
+        }
+        y += 1
+    }
+}
+
+fn tower(c: City, mut out: [f32], mut mask: [u8], row: i32, id: i32, x0: f32, x1: f32, top: f32) {
+    let w = c.w.to_u64()
+    let h = c.h.to_u64()
+    let s = c.scale
+    let near = row.to_f32() / (ROWS - 1).to_f32()
+    let veil = std.f32.pow(1.0 - near, 1.5) * 0.74
+    let cw = mix(3.6, 10.0, near) * s * (0.8 + 0.5 * hash(id + 21))
+    let ch = mix(4.4, 14.0, near) * s * (0.8 + 0.4 * hash(id + 22))
+    let busy = mix(0.42, 0.30, near) * (0.35 + 1.1 * hash(id + 23))
+    let taste = hash(id + 24)
+    let bands = hash(id + 25) > 0.72
+    let ax = std.f32.max(x0, 0.0).to_u64()
+    let ay = std.f32.max(top, 0.0).to_u64()
+    let bx = std.num.min(std.f32.max(x1, 0.0).to_u64(), w)
+    let y = ay
+    while y < h {
+        let t = y.to_f32() / h.to_f32()
+        let gy = (y.to_f32() - top) / ch
+        let fy = gy - std.f32.floor(gy)
+        let cy = gy.to_i32()
+        let x = ax
+        while x < bx {
+            let i = (y * w + x) * 3
+            let gx = (x.to_f32() - x0) / cw
+            let fx = gx - std.f32.floor(gx)
+            let cx = gx.to_i32()
+            // The side that faces the street catches some of its light.
+            let side = (x.to_f32() - x0) / (x1 - x0)
+            let lean = if x0 < w.to_f32() * 0.5 { side } else { 1.0 - side }
+            let wall = 0.006 + 0.020 * ease(0.55, 1.0, lean) * ease(0.3, 1.0, t)
+            let r = wall * 1.5
+            let g = wall * 1.0
+            let b = wall * 1.5 + 0.004
+            let pane = fx > 0.22 && fx < 0.80 && fy > 0.26 && fy < 0.76 && gy > 0.7 && x1 - x.to_f32() > cw * 0.4
+            let lit = hash2(id * 57 + cx, cy)
+            let floor = hash2(id * 31 + 7, cy)
+            if pane && (lit < busy || (bands && floor > 0.90)) {
+                let glow = mix(1.0, 1.35, near) * (0.25 + 1.3 * sq(hash2(cx * 7 + id, cy + 99)))
+                let kind = hash2(cx + id * 3, cy * 5 + 1) * 0.35 + taste * 0.65
+                if kind < 0.56 { r += glow * 1.0; g += glow * 0.60; b += glow * 0.25 }
+                else if kind < 0.86 { r += glow * 0.42; g += glow * 0.78; b += glow * 1.0 }
+                else { r += glow * 0.95; g += glow * 0.18; b += glow * 0.62 }
+            }
+            out[i] = mix(r, air(t, 0), veil)
+            out[i + 1] = mix(g, air(t, 1), veil)
+            out[i + 2] = mix(b, air(t, 2), veil)
+            mask[y * w + x] = (row + 1).to_u8()
+            x += 1
+        }
+        y += 1
+    }
+}
+
+fn dots(c: City, mut out: [f32], art: [u32], wide: u64, x: f32, y: f32, size: f32, rgb: [f32; 3]) {
+    for j in 0..art.len() {
+        for i in 0..wide {
+            if (art[j] >> i.to_u32()) & 1 == 0 { continue }
+            let ax = x + i.to_f32() * size
+            let ay = y + j.to_f32() * size
+            block(c, mut out, ax, ay, ax + size + 0.5, ay + size + 0.5, rgb)
+        }
+    }
+}
+
+fn signs(mut c: City, mut out: [f32]) {
+    let w = c.w.to_f32()
+    let h = c.h.to_f32()
+    let s = c.scale
+    let a = std.f32.max(1.0, std.f32.floor(2.9 * s + 0.5))
+    let x = std.f32.floor(w * 0.15)
+    let y = std.f32.floor(h * 0.13)
+    block(c, mut out, x - 5.0 * a, y - 4.0 * a, x + 25.0 * a, y + 44.0 * a, [0.004, 0.004, 0.008])
+    block(c, mut out, x - 4.0 * a, y - 3.0 * a, x + 24.0 * a, y - 2.0 * a, [1.9, 0.10, 0.30])
+    block(c, mut out, x - 4.0 * a, y + 42.0 * a, x + 24.0 * a, y + 43.0 * a, [1.9, 0.10, 0.30])
+    dots(c, mut out, GHOST, 20, x, y, a, [3.6, 0.22, 0.55])
+    c.sx0 = x - 5.0 * a
+    c.sy0 = y - 4.0 * a
+    c.sx1 = x + 25.0 * a
+    c.sy1 = y + 44.0 * a
+    let b = std.f32.max(1.0, std.f32.floor(3.2 * s + 0.5))
+    let tx = std.f32.floor(w * 0.835)
+    let ty = std.f32.floor(h * 0.24)
+    block(c, mut out, tx - 2.0 * b, ty - 2.0 * b, tx + 7.0 * b, ty + 29.0 * b, [0.004, 0.006, 0.010])
+    dots(c, mut out, TEKK, 5, tx, ty, b, [0.20, 1.9, 2.6])
+    let d = std.f32.max(1.0, std.f32.floor(1.1 * s + 0.5))
+    dots(c, mut out, FACE, 17, w * 0.615, h * 0.455, d, [1.1, 0.62, 0.95])
+}
+
+/// One pass of a box blur in both directions, on all three colors.
+fn smear(mut p: [f32], mut line: [f32], w: u64, h: u64, r: u64) {
+    let inv = 1.0 / (2 * r + 1).to_f32()
+    for k in 0..3 {
+        for y in 0..h {
+            let base = y * w * 3 + k
+            for x in 0..w { line[x] = p[base + x * 3] }
+            let sum = line[0] * (r + 1).to_f32()
+            for x in 0..r { sum += line[std.num.min(x + 1, w - 1)] }
+            for x in 0..w {
+                p[base + x * 3] = sum * inv
+                let out = if x >= r { line[x - r] } else { line[0] }
+                sum += line[std.num.min(x + r + 1, w - 1)] - out
+            }
+        }
+        for x in 0..w {
+            let base = x * 3 + k
+            for y in 0..h { line[y] = p[base + y * w * 3] }
+            let sum = line[0] * (r + 1).to_f32()
+            for y in 0..r { sum += line[std.num.min(y + 1, h - 1)] }
+            for y in 0..h {
+                p[base + y * w * 3] = sum * inv
+                let out = if y >= r { line[y - r] } else { line[0] }
+                sum += line[std.num.min(y + r + 1, h - 1)] - out
+            }
+        }
+    }
+}

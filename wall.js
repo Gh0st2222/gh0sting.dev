@@ -40,7 +40,7 @@ function build() {
   columns = W / 4
   sizes = {
     world: 64, film: W * H * 4, stain: W * H, tiles: TW * TH, drops: DROPS * DROP, pool: columns * 8,
-    solids: 40 * 20, tmp: TMP * 4, px: W * rows * 64 * 4, list: TW * rows * 4, word: 64,
+    solids: 60 * 20, tmp: TMP * 4, px: W * rows * 64 * 4, list: TW * rows * 4, word: 64,
   }
   at = {}
   for (const k in sizes) {
@@ -69,8 +69,8 @@ function measure() {
     const b = box(el), soft = el.hasAttribute('data-soft') ? 1 : 0, pad = soft ? 10 * q : 0
     return [b.x - pad, b.y - pad, b.x + b.w + pad, b.y + b.h + pad, soft]
   })
-  solids = Math.min(list.length, 40)
-  new Float32Array(e.memory.buffer, at.solids, solids * 5).set(list.slice(0, 40).flat())
+  solids = Math.min(list.length, 60)
+  new Float32Array(e.memory.buffer, at.solids, solids * 5).set(list.slice(0, 60).flat())
 }
 
 // The name, on one line or two, and a few words that only luminol can find.
@@ -88,7 +88,7 @@ function whisper(word, x, y, unit) {
   e.wall_write(world.byteOffset, ...skin(), at.word, text(word), x, y, unit, 0, 1e3, 0)
 }
 function secrets() {
-  const g = box($('.head')), w = box($('.how'))
+  const g = box($('.ghost .head')), w = box($('.how'))
   const u = Math.min(46 * q, W * 0.045)
   whisper('still here', Math.max(g.x, W * 0.05), g.y + g.h + 58 * q, u * 0.62)
   whisper('huh?', W * 0.68, w.y + 70 * q, u)
@@ -230,6 +230,12 @@ globalThis.wall = {
     for (let i = 0; i < seconds * 60; i++) { clock += 1 / 60; leak(clock); step(1 / 60) }
     all = true
   },
+  flicker,
+  // The bass reaches the pool.
+  thump(hard) {
+    if (!ready || calm) return
+    for (const x of [0.12, 0.38, 0.62, 0.88]) e.wall_stir(at.pool, columns * 2, x * W, -150 * hard * q, 110 * q)
+  },
 }
 
 $('#clean').addEventListener('click', () => {
@@ -240,23 +246,47 @@ $('#clean').addEventListener('click', () => {
   wiping = { y, y0: y, end: Math.min(H, (scrollY + innerHeight) * q + 40) }
 })
 
-const lights = $('#lights')
-function lamp(off, ev) {
-  root.dataset.lights = off ? 'off' : 'on'
-  lights.setAttribute('aria-pressed', off)
-  lights.textContent = off ? 'Lights on' : 'Lights off'
-  try { localStorage.lights = off ? 'off' : 'on' } catch {}
-  $('meta[name=theme-color]').content = off ? '#07090d' : '#e8ecea'
+// Three kinds of light. In the dark, luminol shows every stain there has ever been.
+const lamps = $$('[data-lamp]')
+const PAPER = { on: '#e8ecea', dim: '#0e0e11', off: '#07090d' }
+function shine(mode, from) {
+  root.dataset.lights = mode
   if (!ready) return
-  const b = box(lights)
-  world[7] = off ? 1 : 0
+  const b = box(from || $('.bulb'))
+  world[7] = mode === 'off' ? 1 : 0
   worldF[11] = b.x + b.w / 2; worldF[12] = b.y + b.h / 2
-  worldF[13] = ev && !calm ? 0 : 1e6
+  worldF[13] = from && !calm ? 0 : 1e6
   all = true
   if (calm) paint(0)
 }
-lights.addEventListener('click', (ev) => lamp(root.dataset.lights !== 'off', ev))
-lamp(root.dataset.lights === 'off')
+function lamp(mode, from) {
+  if (!PAPER[mode]) mode = 'dim'
+  for (const b of lamps) b.setAttribute('aria-pressed', b.dataset.lamp === mode)
+  try { localStorage.room = mode } catch {}
+  $('meta[name=theme-color]').content = PAPER[mode]
+  shine(mode, from)
+}
+for (const b of lamps) b.addEventListener('click', () => lamp(b.dataset.lamp, b))
+lamp(root.dataset.lights)
+
+// The lamp has a bad contact. Now and then it goes out, and for a moment you see what it hides.
+const nap = (ms) => new Promise((r) => setTimeout(r, ms))
+let dying = false
+async function flicker() {
+  if (dying || calm || !ready || pointer.down || root.dataset.lights !== 'dim') return
+  dying = true
+  root.classList.add('blink')
+  shine('off'); await nap(620)
+  if (root.dataset.lights === 'off' && world[7]) { shine('dim'); await nap(170); shine('off'); await nap(260) }
+  shine(lamps.find((b) => b.getAttribute('aria-pressed') === 'true').dataset.lamp)
+  root.classList.remove('blink')
+  dying = false
+}
+async function contact() {
+  await nap(14000)
+  for (;;) { if (!document.hidden) await flicker(); await nap(40000 + Math.random() * 60000) }
+}
+if (!calm) contact()
 
 // Pictures.
 function pick(set, i, focus) {
@@ -323,7 +353,7 @@ const bleed = new IntersectionObserver((list) => {
   for (const x of list) if (x.isIntersecting && ready) {
     bleed.unobserve(x.target)
     const b = box(x.target)
-    if (x.target.matches('.show img, .code, .pulls')) {
+    if (x.target.matches('.show img, .code, .pulls, .phone')) {
       const free = x.target.matches('.show[data-set=ghost] img') ? 0.2 : 0.55
       for (let k = 0; k < 24; k++) {
         const sx = b.x + b.w * (free + Math.random() * 0.3), sy = b.y - (62 - k) * q

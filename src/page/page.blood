@@ -43,6 +43,24 @@ fn pull_list() -> str {
     out
 }
 
+fn shop_list() -> str {
+    let out = ""
+    let all = things()
+    for i in 0..all.len() {
+        out.push("<li><button type=\"button\" data-thing=\"${i}\" disabled><span><b>${safe(all[i].name)}</b> <small>${safe(all[i].says)}</small></span> <span class=\"price\"><b></b> <small></small></span></button></li>\n")
+    }
+    out
+}
+
+fn mail_list() -> str {
+    let out = ""
+    let all = mails()
+    for i in 0..all.len() {
+        out.push("<li><button type=\"button\"><b>${safe(all[i].from)}</b> <span>${safe(all[i].says)}</span></button></li>\n")
+    }
+    out
+}
+
 /// The page shows its own source: the lines of flow.blood between two marks.
 fn excerpt(source: str) -> str {
     let from = source.find("        // Blood follows blood") ?? 0
@@ -59,20 +77,20 @@ fn excerpt(source: str) -> str {
 pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     """
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="en" data-lights="dim">
     <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>gh0sting</title>
-    <meta name="description" content="Windows apps by gh0sting: Ghost, a desktop agent with a cursor of its own, and PullPatrol, a pull request companion. This website is written in Blood.">
+    <meta name="description" content="I'm gh0sting, from Spain. I make Ghost and PullPatrol, and help build WinRust. This website is written in Blood.">
     <meta property="og:title" content="gh0sting">
-    <meta property="og:description" content="Windows apps in Rust. A website written in Blood.">
+    <meta property="og:description" content="Software, a rainy city, some tekk, and a game about ignoring people. Written in Blood.">
     <meta property="og:url" content="https://gh0sting.dev/">
-    <meta name="theme-color" content="#e8ecea">
+    <meta name="theme-color" content="#0e0e11">
     <link rel="icon" href="img/drop.svg" type="image/svg+xml">
     <link rel="preload" href="font/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
-    <script>try{if(localStorage.lights==='off')document.documentElement.dataset.lights='off'}catch{}</script>
+    <script>try{const l=localStorage.room;if(l)document.documentElement.dataset.lights=l}catch{}</script>
     </head>
     <body>
     <!-- Written by src/page, a Blood program. Edit that, not this file. -->
@@ -80,14 +98,17 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
 
     <header>
     <nav aria-label="Main">
+    <a href="#me">Me</a>
     <a href="#ghost">Ghost</a>
     <a href="#pullpatrol">PullPatrol</a>
     <a href="#winrust">WinRust</a>
+    <a href="#play">Play</a>
     <a href="https://github.com/Gh0st2222">GitHub</a>
     </nav>
+    <svg class="bulb" viewBox="0 0 60 120" aria-hidden="true"><path class="cord" d="M30 0V66"/><path class="cap" d="M22 64h16v13H22z"/><path class="glass" d="M23 77h14c0 7 9 10 9 21a16 16 0 0 1-32 0c0-11 9-14 9-21z"/><path class="wire" d="M25 82l2 14 3-6 3 6 2-14"/></svg>
     <div class="switches">
     <button type="button" id="clean">Clean up</button>
-    <button type="button" id="lights" aria-pressed="false">Lights off</button>
+    <div role="group" aria-label="Light"><button type="button" data-lamp="on">Bright</button><button type="button" data-lamp="dim">Dim</button><button type="button" data-lamp="off">Off</button></div>
     </div>
     </header>
 
@@ -96,7 +117,22 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     <h1 id="name"><span>gh0sting</span></h1>
     <div class="intro">
     <p class="lead" data-soft>This website is written in <a href="https://blood-lang.org">blood</a>.</p>
-    <p data-soft>I make Windows apps in Rust. Two of them are down here, free to download. The rest is a wall, and you have a finger: click it, or drag to write.</p>
+    <p data-soft>I'm gh0sting. I make my own software, help build WinRust, and get blood on the walls. Click this one, or drag to write on it.</p>
+    </div>
+    </section>
+
+    <section class="me" id="me">
+    <div class="window" data-solid>
+    <canvas id="city" role="img" aria-label="A rainy city at night, seen through a fogged window. Someone has written hola in the fog."></canvas>
+    <button type="button" id="vision" aria-pressed="false">Night vision</button>
+    </div>
+    <div class="story">
+    <h2 data-soft>Hola works in two of my three languages</h2>
+    <div data-soft>
+    <p>I'm from Spain, and I speak Spanish, Catalan and English. I used to go by gh0st, for privacy. It turned into gh0sting, which sounds a little cute.</p>
+    <p>I've wanted to program since I was a kid. I tried to learn it more times than I can count, and it never clicked. Then AI came along and I started experimenting. Now I write detailed instructions, build whole workflows around them, and can make almost anything I want.</p>
+    <p>When I'm not building, I'm in a milsim, a simulator or an incremental, or watching something dystopian: Black Mirror, Altered Carbon, any good Korean thriller. The rest of the time I think about life. I like philosophy, so that checks out.</p>
+    </div>
     </div>
     </section>
 
@@ -104,7 +140,7 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     <div class="head">
     <h2 data-soft><img src="img/ghost.svg" width="72" height="72" alt="">Ghost has its own cursor</h2>
     <div data-soft>
-    <p>A desktop agent for code, design and everyday work on Windows. You bring a key for the AI model you like, and Ghost does the clicking.</p>
+    <p>I wanted full control over my models and how they work, so I built the harness from scratch. Ghost is a desktop agent for code, design and everyday work on Windows. You bring a key for the AI model you like, and Ghost does the clicking.</p>
     <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
     <span><span class="release">Version 0.1.8, 12 MB</span> for 64-bit Windows</span></p>
     <p class="more"><a href="https://github.com/Gh0st2222/ghost-harness">Source code</a> <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/GUIDE.md">Guide</a></p>
@@ -121,7 +157,7 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     <div class="side">
     <img class="puller" src="img/patrol.webp" width="760" height="536" loading="lazy" alt="PullPatrol's mascot, a stick figure with sunglasses, drags a purple pull request sign along on a rope.">
     <h2 data-soft>PullPatrol reads every pull request</h2>
-    <p data-soft>It explains each change in plain words and lights three lamps. You decide with one click, and nothing gets posted without it.</p>
+    <p data-soft>I never had a good way to review pull requests, so I made one. It explains each change in plain words and lights three lamps. You decide with one click, and nothing gets posted without it.</p>
     <ul class="lamps" data-soft>
     ${lamp_list()}</ul>
     <div data-soft>
@@ -141,7 +177,7 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     <div class="band">
     <div class="who">
     <h2 data-soft>I'm on the WinRust dev team</h2>
-    <p data-soft>WinRust rebuilds the Windows taskbar, File Explorer, file search and Task Manager in Rust. It comes from <a href="https://github.com/HuhDept">HuhDept</a>, where I'm a developer and occasional maintainer.</p>
+    <p data-soft>WinRust rebuilds the Windows taskbar, File Explorer, file search and Task Manager in Rust. I liked the project and started sending pull requests to make it better. Then <a href="https://github.com/HuhDept">HuhDept</a>, the people behind it, invited me in.</p>
     <p class="get" data-soft><a class="button" href="https://github.com/HuhDept/WinRust/releases/latest">Get WinRust</a> <a href="https://github.com/HuhDept/WinRust">Source code</a> <a href="https://discord.gg/5H4r7kBsxP">Discord</a></p>
     </div>
     <img class="huh" src="img/huhdept.svg" width="840" height="708" loading="lazy" alt="HuhDept's mascot: a puzzled old monitor wearing orange headphones.">
@@ -154,10 +190,43 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     </div>
     </section>
 
+    <section class="play" id="play">
+    <div class="tekk">
+    <canvas id="speakers" width="1000" height="420" role="img" aria-label="Two big speakers and two small ones." data-solid></canvas>
+    <div data-soft>
+    <h2>Tekk, made from numbers</h2>
+    <p>It's what I usually have on. This isn't a recording: Blood works out every kick, hat and acid note when you press play. The pool at the bottom of the page feels the bass.</p>
+    <p class="get"><button type="button" class="button" id="tekk">Play tekk</button>
+    <label>Volume <input type="range" id="volume" min="0" max="100" value="55"></label></p>
+    </div>
+    </div>
+
+    <div class="read">
+    <div data-soft>
+    <h2>Left on read</h2>
+    <p>I love incrementals, so here's one about ignoring people. Click a message to leave it on read. Then let others do the ignoring for you.</p>
+    <p class="score"><b id="g-now">0</b> ignored</p>
+    <p id="g-rate">One click at a time.</p>
+    </div>
+    <div class="phone" data-solid>
+    <ul id="g-in" aria-label="Messages"></ul>
+    <ul id="g-shop" aria-label="Ways to ignore more">
+    ${shop_list()}</ul>
+    <div id="g-end" hidden>
+    <p class="lead">Nobody's left.</p>
+    <p>You ignored <span id="g-all"></span> messages and became a ghost. If it gets too quiet, I do answer on Discord: <b>gh0st_0w0.</b></p>
+    <button type="button" class="button" id="g-again">Come back to life</button>
+    </div>
+    </div>
+    <template id="g-mail">
+    ${mail_list()}</template>
+    </div>
+    </section>
+
     <section class="how" id="how">
     <div data-soft>
-    <h2>The blood isn't a video</h2>
-    <p>It's a simulation, written in Blood and running in your browser right now. Blood writes the name with a finger, moves each drop, finds the windows it lands on and works out every red pixel. The HTML of this page comes out of a Blood program too. CSS and a little JavaScript hold it together.</p>
+    <h2>None of this is a video</h2>
+    <p>Blood writes my name with a finger and moves every drop. It builds the city, mixes the tekk, draws the speakers and counts your ignored messages. All of it runs in your browser right now. The HTML of this page comes out of a Blood program too, and CSS and some JavaScript hold it together.</p>
     <dl>
     <div><dt>Drops moving</dt><dd id="s-drops">0</dd></div>
     <div><dt>Time per frame</dt><dd id="s-time">0 ms</dd></div>
@@ -167,18 +236,20 @@ pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
     </div>
     <div class="code" data-solid>
     <pre tabindex="0"><code>${excerpt(flow)}</code></pre>
-    <a href="https://github.com/Gh0st2222/gh0sting.dev/tree/main/src/wall">The rest is on GitHub</a>
+    <a href="https://github.com/Gh0st2222/gh0sting.dev/tree/main/src">The rest is on GitHub</a>
     </div>
     </section>
     </main>
 
-    <footer>
+    <footer id="work">
     <div>
     <p class="lead">Need something built?</p>
-    <p>I'm open for work. Find me on <a href="https://github.com/Gh0st2222">GitHub</a>.</p>
+    <p>I'm all ears: paid jobs, contracts, open source, or a team with an empty chair. If the deal is good or the project gets my attention, I'm in.</p>
+    <p class="get"><button type="button" class="button" id="discord" data-name="gh0st_0w0."><span>gh0st_0w0.</span> <small aria-live="polite">Copy my Discord name</small></button> <a href="https://github.com/Gh0st2222">GitHub</a></p>
     </div>
     </footer>
     <script type="module" src="wall.js"></script>
+    <script type="module" src="rooms.js"></script>
     </body>
     </html>
     """
@@ -192,10 +263,14 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         let lines: u64 = count(flow)
         let others: Vec<str> = [
             "wall/world.blood", "wall/script.blood", "wall/light.blood",
+            "city/tools.blood", "city/towers.blood", "city/glass.blood",
+            "tekk/tekk.blood", "tekk/speaker.blood", "read/read.blood",
             "page/page.blood", "page/content.blood",
         ]
         for path in others { lines += count(std.sys.Fs.read_text(path)?) }
-        let size = std.sys.Fs.read("../wall.wasm")?.len()
+        let size: u64 = 0
+        let modules: Vec<str> = ["wall", "city", "tekk", "read"]
+        for name in modules { size += std.sys.Fs.read("../${name}.wasm")?.len() }
         std.sys.write_text("../index.html", whole(flow, lines, (size + 512) / 1024))?
         std.sys.Stdio.write_out("index.html written, ${lines} lines of Blood\n")?
     }

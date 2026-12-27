@@ -4,6 +4,8 @@ namespace page
 pub struct Shot { file: str, tab: str, alt: str, says: str }
 pub struct Lamp { name: str, asks: str }
 pub struct Pull { number: u64, what: str }
+pub struct Thing { name: str, says: str }
+pub struct Mail { from: str, says: str }
 
 pub fn ghost_shots() -> Vec<Shot> {
     [
@@ -71,5 +73,45 @@ pub fn pulls() -> Vec<Pull> {
         Pull { number: 1364, what: "Catches stray Explorer shells on Windows 11 26H2" },
         Pull { number: 1087, what: "Drop files on a program to open them with it" },
         Pull { number: 1316, what: "New files never overwrite the ones you have" },
+    ]
+}
+
+/// What you can buy in Left on read. The prices are in src/read.
+pub fn things() -> Vec<Thing> {
+    [
+        Thing { name: "Do not disturb", says: "Says you're busy. You aren't." },
+        Thing { name: "Airplane mode", says: "You've never been on a plane." },
+        Thing { name: "Sorry, just saw this", says: "Sent four months later." },
+        Thing { name: "New phone, who dis", says: "Same phone." },
+        Thing { name: "Cabin in the woods", says: "No signal, no neighbors, one axe." },
+        Thing { name: "Become a ghost", says: "The only way to win." },
+    ]
+}
+
+/// The messages you leave on read.
+pub fn mails() -> Vec<Mail> {
+    [
+        Mail { from: "Mum", says: "Did you eat?" },
+        Mail { from: "Unknown number", says: "Hi, is this still available?" },
+        Mail { from: "Windows", says: "Restart now, or in 5 minutes?" },
+        Mail { from: "Group chat", says: "87 new messages" },
+        Mail { from: "Dentist", says: "It has been three years." },
+        Mail { from: "Your ex", says: "hey stranger" },
+        Mail { from: "Mum", says: "So that's a no." },
+        Mail { from: "The gym", says: "We miss you." },
+        Mail { from: "Past you", says: "Did we ever finish that game?" },
+        Mail { from: "Recruiter", says: "An exciting unpaid opportunity" },
+        Mail { from: "The build", says: "1 error, 214 warnings" },
+        Mail { from: "Smart fridge", says: "We know about the cheese." },
+        Mail { from: "Final boss", says: "Ignore this. I have a second phase." },
+        Mail { from: "Your phone", says: "Screen time is up 340%." },
+        Mail { from: "Nietzsche", says: "The abyss has read your message." },
+        Mail { from: "Courier", says: "We were at your door. You were too." },
+        Mail { from: "A friend", says: "you up?" },
+        Mail { from: "Socrates", says: "I know that you saw this." },
+        Mail { from: "Squad leader", says: "Where are you? Why is the helicopter gone?" },
+        Mail { from: "Steam", says: "Your wishlist misses you." },
+        Mail { from: "Someone nearby", says: "Please rate this person from 1 to 5." },
+        Mail { from: "Ghost", says: "Done. Want me to ignore the rest too?" },
     ]
 }

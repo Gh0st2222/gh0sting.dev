@@ -1,0 +1,368 @@
+/// The window: fog, a finger, running water, and the picture that comes through it.
+namespace city
+
+const LIFT: f32 = 99.0
+/// "hola", which works in two of the three languages spoken here.
+const HOLA: [f32; 57] = [
+    0.05, -0.85, 0.02, 0.10, 0.05, 1.02, LIFT,
+    0.05, 0.42, 0.28, 0.06, 0.54, 0.22, 0.58, 1.02, LIFT,
+    1.34, 0.04, 1.00, 0.22, 0.94, 0.66, 1.20, 0.99, 1.52, 0.74, 1.50, 0.26, 1.28, 0.03, LIFT,
+    1.96, -0.85, 1.90, 0.10, 1.96, 1.02, LIFT,
+    2.88, 0.22, 2.60, 0.04, 2.34, 0.40, 2.40, 0.90, 2.68, 0.94, 2.88, 0.40, LIFT,
+    2.92, 0.06, 2.88, 0.62, 3.04, 1.00,
+]
+
+@inline
+fn curve(a: f32, b: f32, c: f32, d: f32, t: f32) -> f32 {
+    0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t + (3.0 * b - a - 3.0 * c + d) * t * t * t)
+}
+
+/// Writes the part of the word between `from` and `to`, and returns the length of all of it.
+@export("city_hola")
+pub fn hola(mut c: City, mut fog: [f32], mut beads: [Bead], x: f32, y: f32, unit: f32, from: f32, to: f32) -> f32 {
+    let done: f32 = 0.0
+    let at: u64 = 0
+    while at + 3 < HOLA.len() {
+        if HOLA[at] == LIFT { at += 1; continue }
+        let end = at
+        while end + 1 < HOLA.len() && HOLA[end] != LIFT { end += 2 }
+        let count = (end - at) / 2
+        for q in 0..(if count > 0 { count - 1 } else { 0 }) {
+            let i1 = at + q * 2
+            let i2 = i1 + 2
+            let i0 = if q == 0 { i1 } else { i1 - 2 }
+            let i3 = if q + 2 < count { i2 + 2 } else { i2 }
+            let len = std.f32.hypot(HOLA[i2] - HOLA[i1], HOLA[i2 + 1] - HOLA[i1 + 1])
+            if done + len >= from && done < to {
+                let steps = (len * 26.0).to_u64() + 2
+                for k in 0..steps {
+                    let t = k.to_f32() / steps.to_f32()
+                    let here = done + len * t
+                    if here < from || here >= to { continue }
+                    let px = x + unit * curve(HOLA[i0], HOLA[i1], HOLA[i2], HOLA[i3], t)
+                    let py = y + unit * curve(HOLA[i0 + 1], HOLA[i1 + 1], HOLA[i2 + 1], HOLA[i3 + 1], t)
+                    dab(c, mut fog, px, py, unit * 0.115, 1.0)
+                }
+            }
+            done += len
+            // The water a finger pushes along ends up at the bottom of the stroke.
+            if q + 2 == count && done >= from && done < to {
+                spill(mut c, mut beads, x + unit * HOLA[i2], y + unit * (HOLA[i2 + 1] + 0.08), 3.4)
+            }
+        }
+        at = end
+    }
+    done
+}
+
+/// Clears the fog in a soft round spot.
+fn dab(c: City, mut fog: [f32], x: f32, y: f32, r: f32, how: f32) {
+    let w = c.w.to_u64()
+    if x + r < 0.0 || y + r < 0.0 { return }
+    let x0 = std.f32.max(x - r, 0.0).to_u64()
+    let y0 = std.f32.max(y - r, 0.0).to_u64()
+    let x1 = std.num.min((x + r).to_u64() + 1, w)
+    let y1 = std.num.min((y + r).to_u64() + 1, c.h.to_u64())
+    let cy = y0
+    while cy < y1 {
+        let cx = x0
+        while cx < x1 {
+            let d = std.f32.hypot(cx.to_f32() + 0.5 - x, cy.to_f32() + 0.5 - y) / r
+            if d < 1.0 {
+                let i = cy * w + cx
+                let left = 1.0 - how * (1.0 - ease(0.72, 1.0, d))
+                if fog[i] > left { fog[i] = left }
+            }
+            cx += 1
+        }
+        cy += 1
+    }
+}
+
+@export("city_wipe")
+pub fn wipe(mut c: City, mut fog: [f32], mut beads: [Bead], x0: f32, y0: f32, x1: f32, y1: f32, r: f32) {
+    let len = std.f32.hypot(x1 - x0, y1 - y0)
+    let steps = (len / (r * 0.3)).to_u64() + 1
+    for k in 0..steps + 1 {
+        let t = k.to_f32() / steps.to_f32()
+        dab(c, mut fog, mix(x0, x1, t), mix(y0, y1, t), r, 1.0)
+    }
+    c.wiped += len
+    if c.wiped > 90.0 * c.scale {
+        c.wiped = 0.0
+        spill(mut c, mut beads, x1, y1 + r * 0.7, 3.2 + 1.6 * next(mut c))
+    }
+}
+
+pub fn fresh(mut c: City, i: u64) -> Bead {
+    let big = next(mut c)
+    // Most water is tiny and stays. Every ninth bead has the size to run.
+    let r = if i % 9 == 0 { 2.4 + 2.2 * big } else { 0.7 + 1.5 * big * big }
+    Bead {
+        x: next(mut c) * c.w.to_f32(), y: next(mut c) * c.h.to_f32(), r: r * c.scale,
+        v: 0.0, wait: 1.0 + 22.0 * next(mut c), seed: next(mut c) * 100.0,
+    }
+}
+
+fn spill(mut c: City, mut beads: [Bead], x: f32, y: f32, r: f32) {
+    let i = (next(mut c) * (beads.len() / 9).to_f32()).to_u64() * 9
+    if i < beads.len() {
+        beads[i] = Bead { x: x, y: y, r: r * c.scale, v: 0.0, wait: 0.3 + 1.6 * next(mut c), seed: next(mut c) * 100.0 }
+    }
+}
+
+@export("city_step")
+pub fn step(mut c: City, mut fog: [f32], goal: [f32], mut beads: [Bead], dt: f32) {
+    c.time += dt
+    let h = c.h.to_f32()
+    // The fog creeps back. Something this slow only needs a push now and then.
+    c.pad += dt
+    if c.pad > 0.13 {
+        for i in 0..fog.len() {
+            if fog[i] < goal[i] { fog[i] = std.f32.min(goal[i], fog[i] + c.pad * 0.011) }
+        }
+        c.pad = 0.0
+    }
+    let i: u64 = 0
+    while i < beads.len() {
+        let b = beads[i]
+        b.wait -= dt
+        if b.wait <= 0.0 {
+            // It runs, sticks, and runs again.
+            let pace = noise2(c.time * 1.7 + b.seed, b.seed)
+            let want = b.r * (6.0 + 46.0 * sq(ease(0.30, 0.85, pace)))
+            b.v += (want - b.v) * std.f32.min(1.0, dt * 6.0)
+            let ny = b.y + b.v * dt
+            b.x += (noise2(b.y * 0.045 / c.scale, b.seed) - 0.5) * b.v * dt * 0.8
+            b.y = ny
+            for k in 0..4 {
+                dab(c, mut fog, b.x, b.y - b.r * 0.6 - b.v * dt * 0.25 * k.to_f32(), b.r * 0.92, 0.94)
+            }
+            b.r -= b.v * dt * 0.0022
+            if b.y > h + 12.0 || b.r < 1.1 * c.scale {
+                b = fresh(mut c, i)
+                if i % 9 == 0 { b.y = b.y * 0.7 }
+            }
+        }
+        beads[i] = b
+        i += 9
+    }
+}
+
+/// Everything outside that moves: traffic between the towers, and the rain.
+fn traffic(c: City, mask: [u8], fog: [f32], mut px: [u32]) {
+    let w = c.w.to_f32()
+    let h = c.h.to_f32()
+    let s = c.scale
+    for i in 0..15 {
+        let id = i.to_i32() * 17 + 3
+        let lane = hash(id)
+        let near = 1 + (hash(id + 1) * 3.0).to_u64()
+        let speed = (0.012 + 0.020 * hash(id + 2)) * near.to_f32() * 0.6
+        let way = if i % 2 == 0 { 1.0 } else { -1.0 }
+        let p = hash(id + 4) + c.time * speed
+        let u = p - std.f32.floor(p)
+        let x = (if way > 0.0 { u } else { 1.0 - u }) * (w + 80.0) - 40.0
+        let y = h * (0.20 + 0.44 * lane) + std.f32.sin(c.time * 0.4 + i.to_f32()) * 3.0 * s
+        let size = (0.8 + 0.45 * near.to_f32()) * s
+        lamp(c, mask, fog, mut px, x, y, size, near.to_u8() + 1, [255.0, 226.0, 180.0])
+        lamp(c, mask, fog, mut px, x - way * 7.0 * size, y, size * 0.8, near.to_u8() + 1, [255.0, 38.0, 44.0])
+    }
+    // Red lights on the masts, slowly on and off.
+    for i in 0..5 {
+        let on = ease(-0.2, 0.7, std.f32.sin(c.time * 1.5 + i.to_f32() * 1.9))
+        let x = w * (0.30 + 0.10 * i.to_f32())
+        lamp(c, mask, fog, mut px, x, h * (0.20 + 0.10 * hash(i.to_i32() + 60)), 0.9 * s, 9, [255.0 * on, 30.0 * on, 36.0 * on])
+    }
+}
+
+/// A light with its glow. Fog on the glass makes it wide and weak.
+fn lamp(c: City, mask: [u8], fog: [f32], mut px: [u32], x: f32, y: f32, r: f32, behind: u8, rgb: [f32; 3]) {
+    let w = c.w.to_i64()
+    let h = c.h.to_i64()
+    let far = r * 13.0
+    let cy = (y - far).to_i64()
+    while cy < (y + far).to_i64() {
+        let cx = (x - far).to_i64()
+        while cx < (x + far).to_i64() {
+            if cx >= 0 && cy >= 0 && cx < w && cy < h {
+                let i = (cy * w + cx).to_u64()
+                if mask[i] < behind {
+                    let d = (sq(cx.to_f32() + 0.5 - x) + sq(cy.to_f32() + 0.5 - y)) / (r * r)
+                    let edge = 1.0 - sat(d / 169.0)
+                    let near = 1.0 / (1.0 + d * d * 0.5) + 0.10 / (1.0 + d * 0.5)
+                    let wide = 0.17 / (1.0 + d * 0.05)
+                    add(mut px, i, mix(near, wide, fog[i]) * edge * edge, rgb)
+                }
+            }
+            cx += 1
+        }
+        cy += 1
+    }
+}
+
+@inline
+fn add(mut px: [u32], i: u64, k: f32, rgb: [f32; 3]) {
+    let p = px[i]
+    let r = std.f32.min(255.0, (p & 255).to_f32() + rgb[0] * k)
+    let g = std.f32.min(255.0, ((p >> 8) & 255).to_f32() + rgb[1] * k)
+    let b = std.f32.min(255.0, ((p >> 16) & 255).to_f32() + rgb[2] * k)
+    px[i] = pack(r, g, b)
+}
+
+@inline
+fn pack(r: f32, g: f32, b: f32) -> u32 { r.to_u32() | (g.to_u32() << 8) | (b.to_u32() << 16) | 0xff00_0000 }
+
+@export("city_paint")
+pub fn paint(c: City, sharp: [f32], blur: [f32], mask: [u8], fog: [f32], beads: [Bead], mut px: [u32]) {
+    let w = c.w.to_u64()
+    let h = c.h.to_u64()
+    for y in 0..h {
+        let row = y * w
+        for x in 0..w {
+            let i = row + x
+            let f = fog[i]
+            let j = i * 3
+            // Water piles up along the edge of what was wiped, and catches light.
+            let k = if x + 1 < w && y + 1 < h { i + w + 1 } else { i }
+            let rim = (fog[k] - f) * 74.0
+            let r = sharp[j] + (blur[j] - sharp[j]) * f + 11.0 * f + rim
+            let g = sharp[j + 1] + (blur[j + 1] - sharp[j + 1]) * f + 13.0 * f + rim
+            let b = sharp[j + 2] + (blur[j + 2] - sharp[j + 2]) * f + 16.0 * f + rim
+            px[i] = pack(std.f32.max(0.0, std.f32.min(255.0, r)), std.f32.max(0.0, std.f32.min(255.0, g)), std.f32.max(0.0, std.f32.min(255.0, b)))
+        }
+    }
+    buzz(c, fog, mut px)
+    traffic(c, mask, fog, mut px)
+    rain(c, fog, mut px)
+    for i in 0..beads.len() { bead(c, sharp, beads[i], mut px) }
+    if c.vision != 0 { green(c, mut px) }
+}
+
+/// The ghost sign has a bad tube.
+fn buzz(c: City, fog: [f32], mut px: [u32]) {
+    let slow = noise2(c.time * 0.35, 4.0)
+    if slow < 0.62 { return }
+    let k = 0.45 + 0.55 * ease(0.35, 0.60, noise2(c.time * 7.0, 9.0))
+    if k > 0.99 { return }
+    let w = c.w.to_u64()
+    let y = std.f32.max(c.sy0, 0.0).to_u64()
+    while y.to_f32() < c.sy1 {
+        let x = std.f32.max(c.sx0, 0.0).to_u64()
+        while x.to_f32() < c.sx1 {
+            let i = y * w + x
+            let q = mix(k, 1.0, fog[i] * 0.6)
+            let p = px[i]
+            px[i] = pack((p & 255).to_f32() * q, ((p >> 8) & 255).to_f32() * q, ((p >> 16) & 255).to_f32() * q)
+            x += 1
+        }
+        y += 1
+    }
+}
+
+fn rain(c: City, fog: [f32], mut px: [u32]) {
+    let w = c.w.to_u64()
+    let h = c.h.to_f32()
+    let count = (c.w / 7).to_u64()
+    for i in 0..count {
+        let id = i.to_i32() * 13 + 1
+        let near = hash(id)
+        let p = hash(id + 1) + c.time * (0.75 + 0.8 * near)
+        let lap = std.f32.floor(p)
+        let y = (p - lap) * (h * 1.2) - h * 0.1
+        let x = hash2(id, lap.to_i32()) * (c.w.to_f32() + 60.0) - 20.0
+        let len = ((12.0 + 30.0 * near) * c.scale).to_u64()
+        for k in 0..len {
+            let cy = y + k.to_f32()
+            let cx = x - k.to_f32() * 0.09
+            if cy < 0.0 || cx < 0.0 || cy >= h || cx.to_u64() >= w { continue }
+            let j = cy.to_u64() * w + cx.to_u64()
+            let fade = k.to_f32() / len.to_f32()
+            add(mut px, j, (0.05 + 0.13 * near) * fade * (1.0 - fog[j]), [170.0, 200.0, 235.0])
+        }
+    }
+}
+
+/// A drop is a small lens, so it shows the city upside down.
+fn bead(c: City, sharp: [f32], b: Bead, mut px: [u32]) {
+    let w = c.w.to_i64()
+    let h = c.h.to_i64()
+    let long = 1.0 + std.f32.min(0.55, b.v * 0.012 / c.scale)
+    let ry = b.r * long
+    let cy = (b.y - ry).to_i64()
+    while cy <= (b.y + ry).to_i64() {
+        let cx = (b.x - b.r).to_i64()
+        while cx <= (b.x + b.r).to_i64() {
+            if cx >= 0 && cy >= 0 && cx < w && cy < h {
+                let nx = (cx.to_f32() + 0.5 - b.x) / b.r
+                let ny = (cy.to_f32() + 0.5 - b.y) / ry
+                let d = nx * nx + ny * ny
+                if d < 1.0 {
+                    let sx = std.num.max(0, std.num.min(w - 1, (b.x - nx * 46.0 * c.scale).to_i64()))
+                    let sy = std.num.max(0, std.num.min(h - 1, (b.y - ny * 60.0 * c.scale - 14.0 * c.scale).to_i64()))
+                    let j = (sy * w + sx).to_u64() * 3
+                    let i = (cy * w + cx).to_u64()
+                    let edge = 1.0 - d * d * 0.55
+                    let hot = sat(1.0 - (sq(nx + 0.35) + sq(ny + 0.42)) * 9.0) * 150.0
+                    let q = sat((1.0 - d) * b.r * 0.9)
+                    let p = px[i]
+                    let r = std.f32.min(255.0, sharp[j] * edge * 0.92 + 10.0 + hot)
+                    let g = std.f32.min(255.0, sharp[j + 1] * edge * 0.92 + 12.0 + hot)
+                    let v = std.f32.min(255.0, sharp[j + 2] * edge * 0.92 + 15.0 + hot)
+                    px[i] = pack(mix((p & 255).to_f32(), r, q), mix(((p >> 8) & 255).to_f32(), g, q), mix(((p >> 16) & 255).to_f32(), v, q))
+                }
+            }
+            cx += 1
+        }
+        cy += 1
+    }
+}
+
+/// Night vision: one bright green tube with a lot of noise.
+@overflow(wrap)
+fn green(c: City, mut px: [u32]) {
+    let w = c.w.to_u64()
+    let h = c.h.to_u64()
+    let mx = c.w.to_f32() * 0.5
+    let my = c.h.to_f32() * 0.5
+    let reach = std.f32.min(mx, my * 1.9)
+    let tick = (c.time * 24.0).to_i32()
+    for y in 0..h {
+        let line = if y % 3 == 0 { 0.86 } else { 1.0 }
+        for x in 0..w {
+            let i = y * w + x
+            let p = px[i]
+            let l = ((p & 255).to_f32() * 0.34 + ((p >> 8) & 255).to_f32() * 0.52 + ((p >> 16) & 255).to_f32() * 0.24) / 255.0
+            let grain = hash((i.to_u32() ^ (tick.to_u32() * 0x9E37)).to_i32()) - 0.5
+            let d = std.f32.hypot(x.to_f32() - mx, (y.to_f32() - my) * 1.5) / reach
+            let tube = 1.0 - ease(0.72, 1.05, d)
+            let v = sat(std.f32.sqrt(l) * std.f32.sqrt(std.f32.sqrt(l)) * 1.45 + 0.02 + grain * 0.17) * line * (0.10 + 0.90 * tube)
+            px[i] = pack(v * v * v * 190.0, v * 244.0, v * v * 150.0)
+        }
+    }
+}
+
+/// The module is built from here, so everything the page calls has to be reachable.
+@export("city_root")
+pub fn root(flag: u32) -> u32 {
+    if flag == 0x424c_4f4f {
+        let c = City {
+            w: 0, h: 0, rng: 1, vision: 0, time: 0.0, scale: 1.0,
+            sx0: 0.0, sy0: 0.0, sx1: 0.0, sy1: 0.0, wiped: 0.0, pad: 0.0,
+        }
+        let sharp: [f32; 1] = [0.0]
+        let blur: [f32; 1] = [0.0]
+        let line: [f32; 1] = [0.0]
+        let fog: [f32; 1] = [0.0]
+        let goal: [f32; 1] = [0.0]
+        let mask: [u8; 1] = [0u8]
+        let px: [u32; 1] = [0u32]
+        let beads: Vec<Bead> = []
+        build(mut c, mut sharp, mut blur, mut line, mut mask, mut fog, mut goal, mut beads)
+        let _ = hola(mut c, mut fog, mut beads, 0.0, 0.0, 1.0, 0.0, 0.0)
+        wipe(mut c, mut fog, mut beads, 0.0, 0.0, 0.0, 0.0, 1.0)
+        step(mut c, mut fog, goal, mut beads, 0.0)
+        paint(c, sharp, blur, mask, fog, beads, mut px)
+    }
+    flag
+}

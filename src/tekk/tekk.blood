@@ -1,0 +1,137 @@
+/// 172 beats a minute, 64 beats, then around again.
+namespace tekk
+
+const TAU: f32 = 6.2831853
+const BPM: f32 = 172.0
+const BEATS: u64 = 64
+
+/// What the filters remember from one sample to the next.
+@repr(C)
+@derive(Copy)
+pub struct Rig {
+    hiss: f32
+    low: f32
+    band: f32
+    phase: f32
+    sub: f32
+    rng: u32
+    warm: f32
+    last: f32
+}
+
+/// Steps above E, one per sixteenth. 99 is a rest.
+const RIFF: [i32; 32] = [
+    0, 99, 0, 12, 99, 0, 1, 99, 0, 99, 0, 13, 99, 12, 8, 7,
+    0, 99, 0, 12, 99, 0, 1, 99, 3, 99, 3, 15, 99, 13, 12, 8,
+]
+
+@overflow(wrap)
+fn noise(mut r: Rig) -> f32 {
+    let x = r.rng
+    x = x ^ (x << 13)
+    x = x ^ (x >> 17)
+    x = x ^ (x << 5)
+    r.rng = x
+    (x >> 8).to_f32() / 8388608.0 - 1.0
+}
+
+/// Soft clipping, which is where the dirt comes from.
+@inline
+fn drive(x: f32) -> f32 { x / (1.0 + std.f32.abs(x)) }
+
+fn fract(x: f32) -> f32 { x - std.f32.floor(x) }
+
+/// How many frames the whole loop takes.
+@export("tekk_frames")
+pub fn frames(rate: f32) -> u32 { (BEATS.to_f32() * 60.0 / BPM * rate).to_u32() }
+
+/// Is there a kick on this beat? It leaves a hole before the middle and before the end.
+fn kicks(beat: u64) -> bool { beat % 32 < 30 }
+
+/// Fills both ears from frame `start` on.
+@export("tekk_render")
+pub fn render(mut r: Rig, mut left: [f32], mut right: [f32], start: u32, rate: f32) {
+    let beat_len = 60.0 / BPM
+    for i in 0..left.len() {
+        // Whole beats are counted in frames, so the time stays exact until the end.
+        let frame = start.to_f64() + i.to_f64()
+        let at = frame / rate.to_f64() / beat_len.to_f64()
+        let beat = at.to_u64()
+        let in_beat = (at - beat.to_f64()).to_f32()
+        let t = in_beat * beat_len
+        let bar = beat / 4
+        let wild = noise(mut r)
+        r.hiss += (wild - r.hiss) * 0.45
+        let air = wild - r.hiss
+
+        // The kick: a tone that falls from a slap to a rumble, pushed until it breaks.
+        let kick: f32 = 0.0
+        let duck: f32 = 1.0
+        if kicks(beat) {
+            let turn = TAU * (47.0 * t + 210.0 / 46.0 * (1.0 - std.f32.exp(-t * 46.0)) + 46.0 / 11.0 * (1.0 - std.f32.exp(-t * 11.0)))
+            let body = std.f32.sin(turn)
+            let hard = drive(body * (2.2 + 9.0 * std.f32.exp(-t * 13.0)))
+            let shape = std.f32.min(1.0, t * 900.0) * (1.0 - std.f32.max(0.0, (in_beat - 0.72) / 0.28))
+            kick = hard * shape * (0.58 + 0.42 * std.f32.exp(-t * 8.0)) + air * std.f32.exp(-t * 420.0) * 0.5
+            duck = 0.22 + 0.78 * std.f32.min(1.0, in_beat * 1.7)
+        } else {
+            // The roll that brings it back: faster, and higher each time.
+            let hits = if beat % 2 == 0 { 4.0 } else { 8.0 }
+            let part = fract(in_beat * hits)
+            let pt = part * beat_len / hits
+            let up = ((beat % 2).to_f32() + in_beat) * 0.5
+            kick = drive(std.f32.sin(TAU * (90.0 + 130.0 * up) * pt) * 5.0) * std.f32.exp(-pt * 30.0) * (0.35 + 0.35 * up)
+        }
+
+        // Hats between the kicks, with a short one in front.
+        let half = fract(in_beat + 0.5) * beat_len
+        let hat = air * std.f32.exp(-half * 34.0) * 0.52
+        let quarter = fract(in_beat * 4.0) * beat_len * 0.25
+        let tick = if bar >= 4 { air * std.f32.exp(-quarter * 120.0) * 0.13 } else { 0.0 }
+        // A clap on every second beat, once it gets going.
+        let clap: f32 = 0.0
+        if beat % 2 == 1 && bar >= 4 && kicks(beat) {
+            let snap = std.f32.exp(-t * 26.0) + 0.7 * std.f32.exp(-std.f32.max(0.0, t - 0.011) * 60.0) * (if t > 0.011 { 1.0 } else { 0.0 })
+            clap = (r.hiss * 0.5 + air * 0.5) * snap * 0.26
+        }
+
+        // The acid line: a saw through a filter that opens and closes.
+        let step = (in_beat * 4.0).to_u64() + beat * 4
+        let note = RIFF[step % 32]
+        let nt = quarter
+        let lead: f32 = 0.0
+        if note != 99 && (bar >= 2 && bar < 14 || bar == 15) {
+            let hz = 82.41 * std.f32.exp2(note.to_f32() / 12.0)
+            r.phase = fract(r.phase + hz / rate)
+            lead = (r.phase * 2.0 - 1.0) * std.f32.min(1.0, nt * 500.0) * std.f32.exp(-nt * 7.0)
+        }
+        let sweep = 0.5 - 0.5 * std.f32.cos(TAU * at.to_f32() / 32.0)
+        let open = 260.0 + 2600.0 * sweep * std.f32.exp(-nt * 13.0) + 500.0 * sweep
+        let f = std.f32.min(0.9, TAU * open / rate)
+        r.low += f * r.band
+        let high = lead - r.low - 0.17 * r.band
+        r.band += f * high
+        let acid = drive(r.low * 3.8) * 0.54 * duck
+
+        // One low held note under it all, out of the way of the kick.
+        r.sub = fract(r.sub + (if bar % 8 >= 6 { 49.0 } else { 41.2 }) / rate)
+        let hum = std.f32.sin(TAU * r.sub) * 0.20 * duck * (if kicks(beat) { 1.0 } else { 0.4 })
+
+        let mid = kick * 0.86 + clap + acid + hum
+        let l = std.f32.tanh((mid + hat * 1.15 + tick * 0.5) * 1.05) * 0.86
+        let e = std.f32.tanh((mid + hat * 0.85 + tick * 1.3) * 1.05) * 0.86
+        left[i] = l
+        right[i] = e
+    }
+}
+
+/// How far the speakers are pushed out at this moment of the loop.
+@export("tekk_push")
+pub fn push(time: f32) -> f32 {
+    let at = fract(time * BPM / 60.0 / BEATS.to_f32()) * BEATS.to_f32()
+    let beat = at.to_u64()
+    let in_beat = at - beat.to_f32()
+    if kicks(beat) { return std.f32.exp(-in_beat * 4.6) * std.f32.min(1.0, in_beat * 30.0) }
+    let part = fract(in_beat * (if beat % 2 == 0 { 4.0 } else { 8.0 }))
+    0.55 * std.f32.exp(-part * 3.0)
+}

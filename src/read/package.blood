@@ -1,0 +1,8 @@
+/// Left on read, a small game about ignoring people. This is its bookkeeping.
+Package {
+    name: "read"
+    src: "."
+    deps: []
+    caps: []
+    ffi: Ffi { symbols: ["read_*"] }
+}

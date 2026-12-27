@@ -1,0 +1,73 @@
+/// The save is a row of numbers: ignored now, ignored ever, clicks, then how many of each thing.
+namespace read
+
+const NOW: u64 = 0
+const EVER: u64 = 1
+const CLICKS: u64 = 2
+const OWN: u64 = 3
+const THINGS: u64 = 6
+/// Becoming a ghost ends the game, so there is only one of it.
+const LAST: u64 = 5
+
+const PRICE: [f64; 6] = [12.0, 90.0, 700.0, 5200.0, 38000.0, 250000.0]
+const SPEED: [f64; 6] = [0.4, 3.0, 17.0, 95.0, 560.0, 0.0]
+
+/// What the next one costs. Every one you own makes it dearer.
+@export("read_price")
+pub fn price(save: [f64], thing: u32) -> f64 {
+    let i = thing.to_u64()
+    if i >= THINGS { return 0.0 }
+    std.f64.floor(PRICE[i] * std.f64.pow(1.16, save[OWN + i]))
+}
+
+/// Messages ignored per second, without lifting a finger.
+@export("read_rate")
+pub fn rate(save: [f64]) -> f64 {
+    let sum: f64 = 0.0
+    for i in 0..THINGS { sum += SPEED[i] * save[OWN + i] }
+    sum
+}
+
+/// What one click is worth. It grows along, so clicking never gets pointless.
+@export("read_worth")
+pub fn worth(save: [f64]) -> f64 { 1.0 + std.f64.floor(rate(save) * 0.08) }
+
+@export("read_click")
+pub fn click(mut save: [f64]) -> f64 {
+    let got = worth(save)
+    save[NOW] += got
+    save[EVER] += got
+    save[CLICKS] += 1.0
+    got
+}
+
+@export("read_tick")
+pub fn tick(mut save: [f64], seconds: f64) {
+    let got = rate(save) * std.f64.max(0.0, seconds)
+    save[NOW] += got
+    save[EVER] += got
+}
+
+/// 1 if you could pay for it.
+@export("read_buy")
+pub fn buy(mut save: [f64], thing: u32) -> u32 {
+    let i = thing.to_u64()
+    if i >= THINGS || (i == LAST && save[OWN + LAST] > 0.0) { return 0 }
+    let cost = price(save, thing)
+    if save[NOW] < cost { return 0 }
+    save[NOW] -= cost
+    save[OWN + i] += 1.0
+    1
+}
+
+/// The module is built from here, so everything the page calls has to be reachable.
+@export("read_root")
+pub fn root(flag: u32) -> u32 {
+    if flag == 0x424c_4f4f {
+        let save: [f64; 9] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        let got = click(mut save)
+        tick(mut save, got)
+        return buy(mut save, 0)
+    }
+    flag
+}

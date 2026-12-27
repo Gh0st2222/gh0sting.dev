@@ -48,26 +48,32 @@ jobs:
         working-directory: src
         run: |
           blood check
-          blood build wall.root --target wasm32-unknown-unknown --emit cdylib --opt 3 -o ../wall.wasm
+          for name in wall city tekk read; do
+            blood build $name.root --target wasm32-unknown-unknown --emit cdylib --opt 3 -o ../$name.wasm
+          done
           blood run page.main
 
       - name: Check the result
         run: |
           grep -q '</html>' index.html
           node -e '
-            const m = new WebAssembly.Module(require("fs").readFileSync("wall.wasm"))
-            const has = WebAssembly.Module.exports(m).map((x) => x.name)
-            const used = new Set(require("fs").readFileSync("wall.js", "utf8").match(/wall_[a-z]+/g))
-            const gone = [...used].filter((x) => !has.includes(x))
-            if (gone.length || WebAssembly.Module.imports(m).length) throw new Error("wall.wasm is missing: " + gone)
-            new WebAssembly.Instance(m)
+            const { readFileSync } = require("fs")
+            const code = readFileSync("wall.js", "utf8") + readFileSync("rooms.js", "utf8")
+            for (const name of ["wall", "city", "tekk", "read"]) {
+              const m = new WebAssembly.Module(readFileSync(name + ".wasm"))
+              const has = WebAssembly.Module.exports(m).map((x) => x.name)
+              const used = [...code.matchAll(new RegExp("\\be\\.(" + name + "_[a-z]+)", "g"))].map((x) => x[1])
+              const gone = [...used, "blood_alloc", "blood_free"].filter((x) => !has.includes(x))
+              if (!used.length || gone.length || WebAssembly.Module.imports(m).length) throw new Error(name + ".wasm is missing: " + gone)
+              new WebAssembly.Instance(m)
+            }
           '
           git diff --stat
 
       - name: Collect the files
         run: |
           mkdir _site
-          cp -r index.html style.css wall.js wall.wasm img font CNAME _site/
+          cp -r index.html style.css wall.js rooms.js *.wasm img font CNAME _site/
 
       - uses: actions/upload-pages-artifact@v5
         with:

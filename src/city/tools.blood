@@ -1,0 +1,78 @@
+/// Shared shapes and small maths for the city.
+namespace city
+
+/// `w` x `h` is the picture. `vision` is 1 while night vision is on.
+@repr(C)
+@derive(Copy)
+pub struct City {
+    w: u32
+    h: u32
+    rng: u32
+    vision: u32
+    time: f32
+    scale: f32
+    sx0: f32
+    sy0: f32
+    sx1: f32
+    sy1: f32
+    wiped: f32
+    pad: f32
+}
+
+/// Water on the glass. It sits still until it's heavy enough to run.
+@repr(C)
+@derive(Copy)
+pub struct Bead { x: f32, y: f32, r: f32, v: f32, wait: f32, seed: f32 }
+
+@overflow(wrap)
+pub fn next(mut c: City) -> f32 {
+    let x = c.rng
+    x = x ^ (x << 13)
+    x = x ^ (x >> 17)
+    x = x ^ (x << 5)
+    c.rng = x
+    (x >> 8).to_f32() / 16777216.0
+}
+
+@overflow(wrap)
+@inline
+pub fn hash(n: i32) -> f32 {
+    let x = n.to_u32() * 0x9E3779B1
+    x = (x ^ (x >> 15)) * 0x85EBCA6B
+    x = x ^ (x >> 13)
+    (x >> 8).to_f32() / 16777216.0
+}
+
+@overflow(wrap)
+@inline
+pub fn hash2(x: i32, y: i32) -> f32 { hash((x.to_u32() * 0x27D4EB2D ^ y.to_u32() * 0x165667B1).to_i32()) }
+
+/// Smooth value noise in 0..1.
+pub fn noise2(x: f32, y: f32) -> f32 {
+    let fx = std.f32.floor(x)
+    let fy = std.f32.floor(y)
+    let ix = fx.to_i32()
+    let iy = fy.to_i32()
+    let tx = x - fx
+    let ty = y - fy
+    let sx = tx * tx * (3.0 - 2.0 * tx)
+    let sy = ty * ty * (3.0 - 2.0 * ty)
+    let a = hash2(ix, iy) * (1.0 - sx) + hash2(ix.wrapping_add(1), iy) * sx
+    let b = hash2(ix, iy.wrapping_add(1)) * (1.0 - sx) + hash2(ix.wrapping_add(1), iy.wrapping_add(1)) * sx
+    a * (1.0 - sy) + b * sy
+}
+
+@inline
+pub fn sat(x: f32) -> f32 { std.f32.max(0.0, std.f32.min(1.0, x)) }
+
+@inline
+pub fn ease(a: f32, b: f32, x: f32) -> f32 {
+    let t = sat((x - a) / (b - a))
+    t * t * (3.0 - 2.0 * t)
+}
+
+@inline
+pub fn mix(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+
+@inline
+pub fn sq(x: f32) -> f32 { x * x }

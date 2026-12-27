@@ -1,1 +1,1 @@
-Workspace { members: ["wall", "page"] }
+Workspace { members: ["wall", "city", "tekk", "read", "page"] }

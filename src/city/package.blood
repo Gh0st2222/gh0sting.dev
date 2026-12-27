@@ -1,0 +1,9 @@
+/// The rainy city behind the window. Nothing here is a picture: every tower is made up on arrival.
+/// No capabilities and no host imports, like the wall.
+Package {
+    name: "city"
+    src: "."
+    deps: []
+    caps: []
+    ffi: Ffi { symbols: ["city_*"] }
+}
