@@ -1,0 +1,133 @@
+/// Handwriting. Letters are finger strokes, not a font: lists of points that a fingertip passes
+/// through. The line below a small letter is y = 1, its top is y = 0, and LIFT starts a new stroke.
+namespace wall
+
+const LIFT: f32 = 99.0
+
+const G: [f32; 28] = [0.80, 0.24, 0.62, 0.03, 0.34, 0.04, 0.08, 0.34, 0.12, 0.76, 0.40, 0.96, 0.68, 0.76, LIFT, 0.83, 0.00, 0.87, 0.60, 0.82, 1.24, 0.50, 1.52, 0.06, 1.36, LIFT, LIFT, LIFT]
+const H: [f32; 28] = [0.14, -0.74, 0.09, 0.10, 0.10, 1.02, LIFT, 0.12, 0.54, 0.28, 0.18, 0.54, 0.05, 0.74, 0.24, 0.78, 0.58, 0.81, 1.04, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const ZERO: [f32; 28] = [0.60, -0.64, 0.26, -0.50, 0.06, 0.00, 0.10, 0.60, 0.40, 1.00, 0.76, 0.88, 0.98, 0.36, 0.94, -0.24, 0.66, -0.60, LIFT, 0.84, -0.40, 0.18, 0.82, LIFT, LIFT, LIFT, LIFT, LIFT]
+const S: [f32; 28] = [0.70, 0.16, 0.46, -0.01, 0.16, 0.10, 0.14, 0.34, 0.42, 0.50, 0.68, 0.68, 0.58, 0.94, 0.30, 1.02, 0.02, 0.86, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const T: [f32; 28] = [0.34, -0.46, 0.31, 0.25, 0.34, 0.84, 0.56, 1.00, 0.76, 0.87, LIFT, 0.02, 0.05, 0.36, 0.01, 0.72, -0.04, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const I: [f32; 28] = [0.12, 0.05, 0.10, 0.50, 0.13, 1.00, LIFT, 0.13, -0.38, 0.15, -0.35, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const N: [f32; 28] = [0.10, 0.00, 0.08, 1.02, LIFT, 0.12, 0.50, 0.28, 0.16, 0.54, 0.04, 0.74, 0.22, 0.78, 0.56, 0.82, 1.04, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const U: [f32; 28] = [0.08, 0.04, 0.08, 0.60, 0.32, 1.00, 0.70, 0.78, LIFT, 0.78, 0.02, 0.78, 0.55, 0.82, 1.00, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const L: [f32; 28] = [0.12, -0.70, 0.10, 0.20, 0.13, 1.00, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const E: [f32; 28] = [0.08, 0.52, 0.45, 0.50, 0.76, 0.36, 0.46, 0.00, 0.08, 0.34, 0.12, 0.80, 0.46, 1.02, 0.80, 0.82, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const R: [f32; 28] = [0.10, 0.03, 0.10, 1.00, LIFT, 0.12, 0.44, 0.32, 0.10, 0.62, 0.08, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const ASK: [f32; 28] = [0.06, -0.40, 0.36, -0.68, 0.68, -0.38, 0.42, 0.10, 0.36, 0.48, LIFT, 0.36, 0.94, 0.38, 0.97, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+const NONE: [f32; 28] = [LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT, LIFT]
+
+fn shape(c: u8) -> [f32; 28] {
+    match c {
+        103 => G,
+        104 => H,
+        48 => ZERO,
+        115 => S,
+        116 => T,
+        105 => I,
+        110 => N,
+        117 => U,
+        108 => L,
+        101 => E,
+        114 => R,
+        63 => ASK,
+        _ => NONE,
+    }
+}
+
+fn advance(c: u8) -> f32 {
+    match c {
+        48 => 1.26,
+        115 => 0.96,
+        116 => 0.94,
+        105 | 108 => 0.46,
+        114 => 0.86,
+        32 => 0.60,
+        _ => 1.14,
+    }
+}
+
+fn curve(a: f32, b: f32, c: f32, d: f32, t: f32) -> f32 {
+    0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t + (3.0 * b - a - 3.0 * c + d) * t * t * t)
+}
+
+/// Writes the part of `word` between `from` and `to`, measured along the finger's path, and
+/// returns the length of the whole path. Wet strokes also start drips.
+@export("wall_write")
+pub fn write(
+    mut w: World, mut film: [f32], mut stain: [u8], mut tiles: [u8], mut drops: [Drop],
+    word: [u8], x: f32, y: f32, unit: f32, from: f32, to: f32, ink: f32,
+) -> f32 {
+    let done: f32 = 0.0
+    let pen = x
+    for k in 0..word.len() {
+        let pts = shape(word[k])
+        let n = pts.len()
+        let at: u64 = 0
+        while at + 3 < n {
+            if pts[at] == LIFT { at += 1; continue }
+            // One stroke runs from `at` up to the next LIFT.
+            let end = at
+            while end < n && pts[end] != LIFT { end += 2 }
+            let count = (end - at) / 2
+            for s in 0..(if count > 0 { count - 1 } else { 0 }) {
+                let i1 = at + s * 2
+                let i2 = i1 + 2
+                let i0 = if s == 0 { i1 } else { i1 - 2 }
+                let i3 = if s + 2 < count { i2 + 2 } else { i2 }
+                let len = std.f32.hypot(pts[i2] - pts[i1], pts[i2 + 1] - pts[i1 + 1])
+                if done + len >= from && done < to {
+                    let steps = (len * 120.0).to_u64() + 2
+                    for q in 0..steps {
+                        let t = q.to_f32() / steps.to_f32()
+                        let here = done + len * t
+                        if here >= from && here < to {
+                            let px = pen + unit * curve(pts[i0], pts[i1], pts[i2], pts[i3], t)
+                            let py = y + unit * curve(pts[i0 + 1], pts[i1 + 1], pts[i2 + 1], pts[i3 + 1], t)
+                            // The finger presses harder in the middle of a stroke and runs a little dry.
+                            let along = (s.to_f32() + t) / (count - 1).to_f32()
+                            let press = 0.80 + 0.34 * noise(here * 3.1 + 7.0) + 0.16 * ease(0.0, 0.2, along) - 0.16 * ease(0.7, 1.0, along)
+                            let r = unit * 0.104 * press
+                            let tx = curve(pts[i0], pts[i1], pts[i2], pts[i3], t + 0.02) - curve(pts[i0], pts[i1], pts[i2], pts[i3], t)
+                            let ty = curve(pts[i0 + 1], pts[i1 + 1], pts[i2 + 1], pts[i3 + 1], t + 0.02) - curve(pts[i0 + 1], pts[i1 + 1], pts[i2 + 1], pts[i3 + 1], t)
+                            let tl = std.f32.max(std.f32.hypot(tx, ty), 0.0001)
+                            if count == 2 && len < 0.06 {
+                                // Just a touch, like the dot of an i.
+                                bead(w, mut film, mut stain, mut tiles, px, py, unit * 0.125, unit * 0.07, ink)
+                                continue
+                            }
+                            // A fingertip isn't smooth: seven ridges, each with its own blood and its own end.
+                            for f in 0..7 {
+                                let g = f.to_f32() / 3.0 - 1.0
+                                let own = noise(here * 6.5 + g * 41.0 + 200.0)
+                                let gone = 0.90 + 0.13 * hash(f.to_i32() * 7 + s.to_i32() + k.to_i32() * 31)
+                                if along > gone || along < 0.05 * hash(f.to_i32() * 13 + 5) { continue }
+                                let off = g * r * 0.74
+                                let q2 = r * (0.30 + 0.22 * own) * (1.0 - 0.18 * g * g)
+                                let tall = q2 * (0.62 + 0.55 * own) * (1.15 - 0.45 * g * g)
+                                bead(w, mut film, mut stain, mut tiles, px - ty / tl * off, py + tx / tl * off, q2, tall, ink)
+                            }
+                            if ink > 0.0 && next(mut w) < 0.012 {
+                                let size = (3.4 + 6.2 * next(mut w) * next(mut w) + 1.2) * w.scale * std.f32.min(1.0, 0.55 + unit / (300.0 * w.scale))
+                                spawn(mut w, mut drops, px, py, 0.0, 0.0, size, 0.3 + 6.0 * next(mut w), RUN)
+                            }
+                        }
+                    }
+                }
+                done += len
+            }
+            at = end
+        }
+        pen += unit * advance(word[k])
+    }
+    done
+}
+
+/// How wide a word is, in units of the small letter height.
+@export("wall_measure")
+pub fn measure(word: [u8]) -> f32 {
+    let sum: f32 = 0.0
+    for k in 0..word.len() { sum += advance(word[k]) }
+    sum - 0.18
+}

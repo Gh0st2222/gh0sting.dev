@@ -1,0 +1,81 @@
+# Builds the site from its Blood source and puts it online.
+name: site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+env:
+  BLOOD_VERSION: "0.0.24"
+  BLOOD_SHA256: e17a873659d8efbc8b772a50fdfda5d4caa34918f03d69b7bbc519028aceda94
+  BLOOD_CC: /usr/bin/clang-18
+  BLOOD_WASM_LD: /usr/bin/wasm-ld-18
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      source: ${{ steps.pages.outputs.source }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Blood
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -qy clang-18 lld-18
+          archive="$RUNNER_TEMP/blood.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/anomalyco/blood/releases/download/v$BLOOD_VERSION/blood-$BLOOD_VERSION-linux-x86_64.tar.gz"
+          echo "$BLOOD_SHA256  $archive" | sha256sum -c
+          mkdir "$RUNNER_TEMP/blood"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/blood"
+          dirname "$(find "$RUNNER_TEMP/blood" -type f -name blood -path '*/bin/*' | head -1)" >> "$GITHUB_PATH"
+
+      - name: Build
+        working-directory: src
+        run: |
+          blood check
+          blood build wall.root --target wasm32-unknown-unknown --emit cdylib --opt 3 -o ../wall.wasm
+          blood run page.main
+
+      - name: Collect the files
+        run: |
+          mkdir _site
+          cp -r index.html style.css wall.js wall.wasm img font CNAME _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      # Only deploys once Settings > Pages > Source says "GitHub Actions".
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.source == 'workflow'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

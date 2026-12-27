@@ -1,0 +1,9 @@
+/// The wall: every drop, stroke, stain and red pixel on gh0sting.dev.
+/// No capabilities and no host imports. JavaScript only hands over memory and copies pixels out.
+Package {
+    name: "wall"
+    src: "."
+    deps: []
+    caps: []
+    ffi: Ffi { symbols: ["wall_*"] }
+}

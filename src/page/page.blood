@@ -1,0 +1,202 @@
+/// Builds the whole page as text.
+namespace page
+
+/// Makes text safe to put between tags or into an attribute.
+pub fn safe(s: str) -> str {
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+}
+
+fn tabs(shots: Vec<Shot>, set: str) -> str {
+    let out = ""
+    for i in 0..shots.len() {
+        let on = if i == 0 { "true" } else { "false" }
+        out.push("<button type=\"button\" role=\"tab\" id=\"${set}-t${i}\" aria-controls=\"${set}-p${i}\" aria-selected=\"${on}\">${safe(shots[i].tab)}</button>")
+    }
+    out
+}
+
+fn panels(shots: Vec<Shot>, set: str, high: u64) -> str {
+    let out = ""
+    for i in 0..shots.len() {
+        let hide = if i == 0 { "" } else { " hidden" }
+        let load = if i == 0 && set == "ghost" { "eager" } else { "lazy" }
+        out.push("<figure role=\"tabpanel\" id=\"${set}-p${i}\" aria-labelledby=\"${set}-t${i}\"${hide}><img src=\"img/${shots[i].file}.webp\" width=\"1800\" height=\"${high}\" loading=\"${load}\" decoding=\"async\" alt=\"${safe(shots[i].alt)}\" data-solid><figcaption data-soft>${safe(shots[i].says)}</figcaption></figure>\n")
+    }
+    out
+}
+
+fn lamp_list() -> str {
+    let out = ""
+    let all = lamps()
+    for i in 0..all.len() {
+        out.push("<li><b>${safe(all[i].name)}</b> ${safe(all[i].asks)}</li>\n")
+    }
+    out
+}
+
+fn pull_list() -> str {
+    let out = ""
+    let all = pulls()
+    for i in 0..all.len() {
+        out.push("<li><a href=\"https://github.com/HuhDept/WinRust/pull/${all[i].number}\"><span>${safe(all[i].what)}</span> <small>#${all[i].number}</small></a></li>\n")
+    }
+    out
+}
+
+/// The page shows its own source: the lines of flow.blood between two marks.
+fn excerpt(source: str) -> str {
+    let from = source.find("        // Blood follows blood") ?? 0
+    let to = source.find_from("        let already", from) ?? from
+    let cut: str = source[from..to].clone()
+    let out = ""
+    for line in cut.trim().lines() {
+        let text = line.trim()
+        if text.starts_with("//") { out.push("<i>${safe(text)}</i>\n") } else { out.push("${safe(text)}\n") }
+    }
+    out
+}
+
+pub fn whole(flow: str, lines: u64, kilobytes: u64) -> str {
+    """
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>gh0sting</title>
+    <meta name="description" content="Windows apps by gh0sting: Ghost, a desktop agent with a cursor of its own, and PullPatrol, a pull request companion. This website is written in Blood.">
+    <meta property="og:title" content="gh0sting">
+    <meta property="og:description" content="Windows apps in Rust. A website written in Blood.">
+    <meta property="og:url" content="https://gh0sting.dev/">
+    <meta name="theme-color" content="#e8ecea">
+    <link rel="icon" href="img/drop.svg" type="image/svg+xml">
+    <link rel="preload" href="font/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <script>try{if(localStorage.lights==='off')document.documentElement.dataset.lights='off'}catch{}</script>
+    </head>
+    <body>
+    <!-- Written by src/page, a Blood program. Edit that, not this file. -->
+    <div id="wall" aria-hidden="true"><canvas></canvas></div>
+
+    <header>
+    <nav aria-label="Main">
+    <a href="#ghost">Ghost</a>
+    <a href="#pullpatrol">PullPatrol</a>
+    <a href="#winrust">WinRust</a>
+    <a href="https://github.com/Gh0st2222">GitHub</a>
+    </nav>
+    <div class="switches">
+    <button type="button" id="clean">Clean up</button>
+    <button type="button" id="lights" aria-pressed="false">Lights off</button>
+    </div>
+    </header>
+
+    <main>
+    <section class="hero">
+    <h1 id="name"><span>gh0sting</span></h1>
+    <div class="intro">
+    <p class="lead" data-soft>This website is written in <a href="https://blood-lang.org">blood</a>.</p>
+    <p data-soft>I make Windows apps in Rust. Two of them are down here, free to download. The rest is a wall, and you have a finger: click it, or drag to write.</p>
+    </div>
+    </section>
+
+    <section class="ghost" id="ghost">
+    <div class="head">
+    <h2 data-soft><img src="img/ghost.svg" width="72" height="72" alt="">Ghost has its own cursor</h2>
+    <div data-soft>
+    <p>A desktop agent for code, design and everyday work on Windows. You bring a key for the AI model you like, and Ghost does the clicking.</p>
+    <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
+    <span><span class="release">Version 0.1.8, 12 MB</span> for 64-bit Windows</span></p>
+    <p class="more"><a href="https://github.com/Gh0st2222/ghost-harness">Source code</a> <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/GUIDE.md">Guide</a></p>
+    </div>
+    </div>
+    <div class="show" data-set="ghost">
+    ${panels(ghost_shots(), "ghost", 1096)}
+    <div role="tablist" aria-label="Pictures of Ghost" data-solid>${tabs(ghost_shots(), "ghost")}</div>
+    <img class="cursor" src="img/cursor.svg" width="46" height="46" alt="">
+    </div>
+    </section>
+
+    <section class="patrol" id="pullpatrol">
+    <div class="side">
+    <img class="puller" src="img/patrol.webp" width="760" height="536" loading="lazy" alt="PullPatrol's mascot, a stick figure with sunglasses, drags a purple pull request sign along on a rope.">
+    <h2 data-soft>PullPatrol reads every pull request</h2>
+    <p data-soft>It explains each change in plain words and lights three lamps. You decide with one click, and nothing gets posted without it.</p>
+    <ul class="lamps" data-soft>
+    ${lamp_list()}</ul>
+    <div data-soft>
+    <p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a>
+    <span><span class="release">Version 0.2.0, 20 MB</span> for Windows 10 and 11</span></p>
+    <p class="more"><a href="https://github.com/Gh0st2222/PullPatrol">Source code</a></p>
+    </div>
+    </div>
+    <div class="show" data-set="patrol">
+    ${panels(patrol_shots(), "patrol", 1126)}
+    <div role="tablist" aria-label="Pictures of PullPatrol" data-solid>${tabs(patrol_shots(), "patrol")}</div>
+    </div>
+    </section>
+    <p class="note" data-soft>Neither installer is signed yet, so Windows may warn you about an unknown publisher.</p>
+
+    <section class="winrust" id="winrust">
+    <div class="band">
+    <div class="who">
+    <h2 data-soft>I'm on the WinRust dev team</h2>
+    <p data-soft>WinRust rebuilds the Windows taskbar, File Explorer, file search and Task Manager in Rust. It comes from <a href="https://github.com/HuhDept">HuhDept</a>, where I'm a developer and occasional maintainer.</p>
+    <p class="get" data-soft><a class="button" href="https://github.com/HuhDept/WinRust/releases/latest">Get WinRust</a> <a href="https://github.com/HuhDept/WinRust">Source code</a> <a href="https://discord.gg/5H4r7kBsxP">Discord</a></p>
+    </div>
+    <img class="huh" src="img/huhdept.svg" width="840" height="708" loading="lazy" alt="HuhDept's mascot: a puzzled old monitor wearing orange headphones.">
+    <div class="pulls" data-solid>
+    <h3>Some of my merged pull requests</h3>
+    <ul>
+    ${pull_list()}</ul>
+    <a class="all" href="https://github.com/HuhDept/WinRust/pulls?q=is%3Apr+is%3Amerged+author%3AGh0st2222">See all of them</a>
+    </div>
+    </div>
+    </section>
+
+    <section class="how" id="how">
+    <div data-soft>
+    <h2>The blood isn't a video</h2>
+    <p>It's a simulation, written in Blood and running in your browser right now. Blood writes the name with a finger, moves each drop, finds the windows it lands on and works out every red pixel. The HTML of this page comes out of a Blood program too. CSS and a little JavaScript hold it together.</p>
+    <dl>
+    <div><dt>Drops moving</dt><dd id="s-drops">0</dd></div>
+    <div><dt>Time per frame</dt><dd id="s-time">0 ms</dd></div>
+    <div><dt>WebAssembly</dt><dd>${kilobytes} KB</dd></div>
+    <div><dt>Lines of Blood</dt><dd>${lines}</dd></div>
+    </dl>
+    </div>
+    <div class="code" data-solid>
+    <pre tabindex="0"><code>${excerpt(flow)}</code></pre>
+    <a href="https://github.com/Gh0st2222/gh0sting.dev/tree/main/src/wall">The rest is on GitHub</a>
+    </div>
+    </section>
+    </main>
+
+    <footer>
+    <div>
+    <p class="lead">Need something built?</p>
+    <p>I'm open for work. Find me on <a href="https://github.com/Gh0st2222">GitHub</a>.</p>
+    </div>
+    </footer>
+    <script type="module" src="wall.js"></script>
+    </body>
+    </html>
+    """
+}
+
+fn count(text: str) -> u64 { text.lines().len() }
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let flow = std.sys.Fs.read_text("wall/flow.blood")?
+        let lines: u64 = count(flow)
+        let others: Vec<str> = [
+            "wall/world.blood", "wall/script.blood", "wall/light.blood",
+            "page/page.blood", "page/content.blood",
+        ]
+        for path in others { lines += count(std.sys.Fs.read_text(path)?) }
+        let size = std.sys.Fs.read("../wall.wasm")?.len()
+        std.sys.write_text("../index.html", whole(flow, lines, (size + 512) / 1024))?
+        std.sys.Stdio.write_out("index.html written, ${lines} lines of Blood\n")?
+    }
+}

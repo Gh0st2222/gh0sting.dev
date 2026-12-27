@@ -1,0 +1,329 @@
+/// Turns liquid into pixels: height becomes a surface, the surface catches a window's light.
+/// With the lights off, luminol makes every stain glow instead, wiped or not.
+namespace wall
+
+const SIDE: u64 = 70  // one tile and 3 cells around it
+const EDGE: u64 = 3
+
+/// Paints the tiles of `rows` tile rows from `cam` that changed, or all of them from `force0` to
+/// `force1`. Writes the painted tiles' numbers into `list` and returns how many there are.
+@export("wall_paint")
+pub fn paint(
+    mut w: World, film: [f32], stain: [u8], mut tiles: [u8], drops: [Drop], pool: [f32],
+    mut tmp: [f32], mut px: [u32], mut list: [u32], cam: u32, rows: u32, force0: u32, force1: u32,
+) -> u32 {
+    let tw = w.tw.to_u64()
+    let count: u64 = 0
+    // The deep pool moves slowly, so each of its tiles only gets a new picture every few frames.
+    let beat = (w.time * 60.0).to_u64()
+    for r in 0..rows.to_u64() {
+        let ty = cam.to_u64() + r
+        if ty >= w.th.to_u64() { break }
+        let force = r >= force0.to_u64() && r < force1.to_u64()
+        let sea = (ty + 1).to_f32() * 64.0 > w.pool - 40.0
+        let deep = ty.to_f32() * 64.0 > w.pool + 90.0 * w.scale
+        for tx in 0..tw {
+            let flag = tiles[ty * tw + tx]
+            let due = force || flag & DIRTY != 0
+                || (sea && (if deep { (beat + tx * 3 + ty * 5) % 8 == 0 } else { w.lum == 0 || (beat + tx) % 3 == 0 }))
+                || (w.lum != 0 && (flag & HAS != 0 || sea) && ring(w, tx, ty))
+            if !due { continue }
+            tiles[ty * tw + tx] = flag & HAS
+            square(w, film, stain, drops, pool, mut tmp, mut px, tx, ty, r)
+            list[count] = (r * tw + tx).to_u32()
+            count += 1
+        }
+    }
+    w.painted = count.to_u32()
+    count.to_u32()
+}
+
+/// Is the spreading edge of the luminol anywhere near this tile?
+fn ring(w: World, tx: u64, ty: u64) -> bool {
+    let dx = tx.to_f32() * 64.0 + 32.0 - w.lx
+    let dy = ty.to_f32() * 64.0 + 32.0 - w.ly
+    std.f32.abs(std.f32.hypot(dx, dy) - w.lr) < 420.0 * w.scale + 90.0
+}
+
+fn square(
+    w: World, film: [f32], stain: [u8], drops: [Drop], pool: [f32], mut tmp: [f32], mut px: [u32],
+    tx: u64, ty: u64, row: u64,
+) {
+    let wide = w.w.to_u64()
+    let high = w.h.to_u64()
+    let bx = tx * TILE
+    let by = ty * TILE
+    let any = false
+    let base = row * TILE * wide + bx
+    // Deep inside the pool there's nothing but pool.
+    if by.to_f32() > w.pool + 60.0 * w.scale {
+        depths(w, mut tmp, mut px, tx, ty, base)
+        return
+    }
+    // 1. The film on the wall, with a margin so slopes are right at the tile's border.
+    for y in 0..SIDE {
+        let gy = by + y
+        for x in 0..SIDE {
+            let gx = bx + x
+            let v: f32 = 0.0
+            if gy >= EDGE && gx >= EDGE && gy - EDGE < high && gx - EDGE < wide {
+                v = film[(gy - EDGE) * wide + gx - EDGE]
+            }
+            if v > 0.0 { any = true }
+            tmp[y * SIDE + x] = v
+        }
+    }
+    // 2. The drops, as beads that stand out from it.
+    let ox = bx.to_f32() - EDGE.to_f32()
+    let oy = by.to_f32() - EDGE.to_f32()
+    for i in 0..drops.len() {
+        let d = drops[i]
+        if d.mode == DEAD || (d.wait > 0.0 && d.mode == RUN && d.life > 0.0 && d.vx == 0.0 && d.wait > 0.5) { continue }
+        let r = d.r * 1.06
+        // A running drop is a little longer than it is wide.
+        let ry = if d.mode == RUN { r * 1.22 } else { r }
+        if d.x + r < ox || d.y + ry < oy || d.x - r > ox + 70.0 || d.y - ry > oy + 70.0 { continue }
+        any = true
+        for y in 0..SIDE {
+            let dy = (oy + y.to_f32() + 0.5 - d.y) / ry
+            if dy * dy >= 1.0 { continue }
+            for x in 0..SIDE {
+                let dx = (ox + x.to_f32() + 0.5 - d.x) / r
+                let q = dx * dx + dy * dy
+                if q < 1.0 {
+                    let i2 = y * SIDE + x
+                    tmp[i2] = join(tmp[i2], r * 0.78 * std.f32.sqrt(1.0 - q), r * 0.6)
+                }
+            }
+        }
+    }
+    // 3. The pool.
+    let n = pool.len() / 2
+    if oy + 70.0 > w.pool - 40.0 && n > 1 {
+        any = true
+        for x in 0..SIDE {
+            let at = std.f32.max(ox + x.to_f32(), 0.0) / 4.0
+            let c = std.num.min(at.to_u64(), n - 2)
+            let t = sat(at - c.to_f32())
+            let top = w.pool + pool[c] * (1.0 - t) + pool[c + 1] * t
+            for y in 0..SIDE {
+                let deep = oy + y.to_f32() + 0.5 - top
+                if deep > 0.0 {
+                    let i2 = y * SIDE + x
+                    let lip = 15.0 * w.scale * std.f32.sqrt(1.0 - sq(1.0 - sat(deep / (17.0 * w.scale))))
+                    tmp[i2] = join(tmp[i2], lip, 8.0)
+                }
+            }
+        }
+    }
+    if w.lum == 0 {
+        if !any {
+            for y in 0..TILE { for x in 0..TILE { px[base + y * wide + x] = 0 } }
+            return
+        }
+        for y in 0..TILE {
+            if (by + y).to_f32() > w.pool + 20.0 * w.scale { break }
+            for x in 0..TILE { px[base + y * wide + x] = daylight(w, tmp, (y + EDGE) * SIDE + x + EDGE) }
+        }
+        if (ty + 1).to_f32() * 64.0 > w.pool + 20.0 * w.scale { depths(w, mut tmp, mut px, tx, ty, base) }
+    } else {
+        luminol(w, stain, mut tmp, mut px, tx, ty, base)
+        if (ty + 1).to_f32() * 64.0 > w.pool { depths(w, mut tmp, mut px, tx, ty, base) }
+    }
+}
+
+/// Under its skin the pool is one deep, slowly turning red. Luminol only finds the folds.
+fn depths(w: World, mut tmp: [f32], mut px: [u32], tx: u64, ty: u64, base: u64) {
+    let wide = w.w.to_u64()
+    let calm = 1.0 / w.scale
+    let at = SIDE * SIDE
+    for j in 0..9 {
+        for i in 0..9 {
+            let x = (tx * TILE + i * 8).to_f32() * calm
+            let y = (ty * TILE + j * 8).to_f32() * calm
+            // Bend the noise with noise, so it curls like something stirred.
+            let bend = noise2(x * 0.0031 + w.time * 0.021, y * 0.0060 - w.time * 0.013) * 5.0
+            tmp[at + j * 9 + i] = noise2(x * 0.0046 + bend, y * 0.0105 + bend * 0.7 + w.time * 0.03)
+        }
+    }
+    for y in 0..TILE {
+        let wy = (ty * TILE + y).to_f32()
+        let deep = (wy - w.pool) * calm
+        if deep < (if w.lum == 0 { 20.0 } else { 0.0 }) { continue }
+        let skin = ease(20.0, 60.0, deep)
+        let down = sat(deep / 400.0)
+        let v = (y % 8).to_f32() / 8.0
+        for x in 0..TILE {
+            let u = (x % 8).to_f32() / 8.0
+            let m = at + (y / 8) * 9 + x / 8
+            let swirl = (tmp[m] * (1.0 - u) + tmp[m + 1] * u) * (1.0 - v) + (tmp[m + 9] * (1.0 - u) + tmp[m + 10] * u) * v
+            // A sharp fold in the swirl catches a little light.
+            let fold = 1.0 - sat(std.f32.abs(swirl - 0.5) * 9.0)
+            if w.lum != 0 {
+                let wx = (tx * TILE + x).to_f32()
+                let on = ease(0.0, 90.0 * w.scale, w.lr - std.f32.hypot(wx - w.lx, wy - w.ly))
+                let lit = on * sat(0.62 * (1.0 - ease(0.0, 70.0, deep)) + 0.10 * (1.0 - down) + fold * fold * (0.34 - 0.20 * down))
+                px[base + y * wide + x] = pack(0.012 + 0.22 * lit * lit, 0.018 + 0.62 * lit, 0.045 + 0.95 * lit, 1.0)
+                continue
+            }
+            let glow = skin * ((swirl - 0.5) * 0.16 + fold * fold * 0.085) * (1.0 - 0.6 * down)
+            let r = 0.50 - 0.30 * std.f32.sqrt(down) + glow
+            // A hash of the place hides the steps between so few reds.
+            let grit = (hash((base + y * wide + x).to_i32()) - 0.5) * 0.007
+            px[base + y * wide + x] = pack(r + grit, glow * 0.10 + 0.002, 0.030 - 0.014 * down + glow * 0.12, 1.0)
+        }
+    }
+}
+
+@inline
+fn sq(x: f32) -> f32 { x * x }
+
+@inline
+fn pack(r: f32, g: f32, b: f32, a: f32) -> u32 {
+    let c = (sat(r) * 255.0).to_u32()
+    let d = (sat(g) * 255.0).to_u32()
+    let e = (sat(b) * 255.0).to_u32()
+    let f = (sat(a) * 255.0).to_u32()
+    c | (d << 8) | (e << 16) | (f << 24)
+}
+
+/// A soft-edged box, for the reflection of the window.
+@inline
+fn pane(x: f32, y: f32, cx: f32, cy: f32, hx: f32, hy: f32, soft: f32) -> f32 {
+    let a = sat((hx - std.f32.abs(x - cx)) / soft + 0.5)
+    let b = sat((hy - std.f32.abs(y - cy)) / soft + 0.5)
+    a * b
+}
+
+@inline
+fn daylight(w: World, tmp: [f32], i: u64) -> u32 {
+    let h = tmp[i]
+    if h <= 0.0 {
+        // Not blood, but maybe its shadow: the light comes from the upper left.
+        let s = tmp[i - SIDE * 3 - 2] + tmp[i - SIDE * 2 - 1]
+        if s <= 0.0 { return 0 }
+        return pack(0.10, 0.02, 0.04, sat(s * 0.05) * 0.34)
+    }
+    let gx = (tmp[i + 1] - tmp[i - 1]) * 0.5
+    let gy = (tmp[i + SIDE] - tmp[i - SIDE]) * 0.5
+    let steep = gx * gx + gy * gy
+    let nz = 1.0 / std.f32.sqrt(1.0 + steep)
+    let nx = -gx * nz
+    let ny = -gy * nz
+    let lit = std.f32.max(nz * 0.79 - nx * 0.35 - ny * 0.50, 0.0)
+    let thin = 1.0 / (1.0 + h * 0.20 / w.scale)
+    // The mirror direction of the eye, looked up in a very small room with one window.
+    let rx = 2.0 * nz * nx
+    let ry = 2.0 * nz * ny
+    let glass = pane(rx, ry, -0.62, -0.56, 0.085, 0.20, 0.10) + pane(rx, ry, -0.38, -0.56, 0.085, 0.20, 0.10)
+    let floor_glow = sq(std.f32.max(ny * 0.85 + nx * 0.30, 0.0)) * 0.42
+    let shade = 0.34 + 0.80 * lit
+    let r = (0.36 + 0.40 * thin) * shade + glass * 0.80 + floor_glow * 0.85
+    let g = (0.004 + 0.030 * thin) * shade + glass * 0.74 + floor_glow * 0.16
+    let b = (0.022 + 0.065 * thin) * shade + glass * 0.72 + floor_glow * 0.20
+    pack(r, g, b, sat(h / std.f32.max(std.f32.sqrt(steep), 0.42)) * (0.93 + 0.07 * sat(h * 0.2)))
+}
+
+/// The dark room. Sums the stain in 8-cell blocks for the halo, then adds the sharp stain on top.
+fn luminol(w: World, stain: [u8], mut tmp: [f32], mut px: [u32], tx: u64, ty: u64, base: u64) {
+    let wide = w.w.to_u64()
+    let tw = w.w.to_i64()
+    let th = w.h.to_i64()
+    // 13 x 13 blocks: the tile's 8 x 8, with a rim for the blur. They sit behind the heights.
+    let at = SIDE * SIDE
+    for j in 0..14 {
+        for i in 0..14 {
+            let sum: f32 = 0.0
+            for q in 0..4 {
+                let cx = (tx * TILE + i * 8 + (q % 2) * 4).to_i64() - 22
+                let cy = (ty * TILE + j * 8 + (q / 2) * 4).to_i64() - 22
+                if cx >= 0 && cy >= 0 && cx < tw && cy < th {
+                    sum += stain[(cy * tw + cx).to_u64()].to_f32()
+                    // Only the skin of the pool shines on the wall above it.
+                    let under = (cy.to_f32() - w.pool) / w.scale
+                    if under > 0.0 { sum += 200.0 * (1.0 - sat(under / 40.0)) }
+                }
+            }
+            tmp[at + j * 14 + i] = sum * 0.00098
+        }
+    }
+    for j in 0..10 {
+        for i in 0..10 {
+            let sum: f32 = 0.0
+            for b in 0..5 {
+                for a in 0..5 {
+                    let u = a.to_f32() - 2.0
+                    let v = b.to_f32() - 2.0
+                    sum += tmp[at + (j + b) * 14 + i + a] / (1.0 + (u * u + v * v) * 0.55)
+                }
+            }
+            tmp[at + 200 + j * 10 + i] = sum * 0.150
+        }
+    }
+    for y in 0..TILE {
+        let fy = y.to_f32() / 8.0 + 0.5
+        let jy = fy.to_u64()
+        let v = fy - jy.to_f32()
+        let wy = (ty * TILE + y).to_f32()
+        for x in 0..TILE {
+            let fx = x.to_f32() / 8.0 + 0.5
+            let ix = fx.to_u64()
+            let u = fx - ix.to_f32()
+            let q = at + 200 + jy * 10 + ix
+            let halo = (tmp[q] * (1.0 - u) + tmp[q + 1] * u) * (1.0 - v) + (tmp[q + 10] * (1.0 - u) + tmp[q + 11] * u) * v
+            let wx = (tx * TILE + x).to_f32()
+            let gy = ty * TILE + y
+            let s: f32 = 0.0
+            if gy < w.h.to_u64() { s = stain[gy * wide + tx * TILE + x].to_f32() / 255.0 }
+            let i = (y + EDGE) * SIDE + x + EDGE
+            let h = tmp[i]
+            // The pool is too deep to glow all through: only its skin does.
+            if wy > w.pool { s = 0.20 + 0.62 * (1.0 - ease(0.0, 46.0 * w.scale, wy - w.pool)) }
+            else if h > 0.0 { s = std.f32.max(s, sat(h * 0.5)) }
+            if halo <= 0.002 && s <= 0.0 { px[base + y * wide + x] = 0; continue }
+            let far = std.f32.hypot(wx - w.lx, wy - w.ly)
+            let on = ease(0.0, 90.0 * w.scale, w.lr - far)
+            // Freshly sprayed luminol flares up, then settles.
+            let flare = 1.0 + 1.5 * on * (1.0 - ease(90.0 * w.scale, 420.0 * w.scale, w.lr - far))
+            let grain = 0.50 + 0.62 * noise2(wx * 0.055 / w.scale, wy * 0.055 / w.scale) + 0.12 * hash((gy * wide + x).to_i32())
+            let relief = if h > 0.0 { 0.86 + 0.40 * (tmp[i + 1] - tmp[i - 1] + tmp[i + SIDE] - tmp[i - SIDE]) * -0.35 } else { 1.0 }
+            let core = s * s * grain * relief * flare * on
+            let soft = halo * flare * on
+            let a = sat(core * 1.05 + soft * 1.05)
+            if a <= 0.0 { px[base + y * wide + x] = pack(0.05, 0.0, 0.02, s * 0.5); continue }
+            let m = sat(core * 1.15)
+            px[base + y * wide + x] = pack(0.06 + 0.50 * m * m, 0.36 + 0.56 * m, 1.0, a)
+        }
+    }
+}
+
+/// The module is built from here, so everything the page calls has to be reachable.
+@export("wall_root")
+pub fn root(flag: u32) -> u32 {
+    if flag == 0x424c_4f4f {
+        let w = World {
+            w: 0, h: 0, tw: 0, th: 0, rng: 1, alive: 0, painted: 0, lum: 0,
+            scale: 1.0, time: 0.0, pool: 0.0, lx: 0.0, ly: 0.0, lr: 0.0, fallen: 0.0, pad: 0.0,
+        }
+        let film: [f32; 1] = [0.0]
+        let tmp: [f32; 1] = [0.0]
+        let pool: [f32; 1] = [0.0]
+        let stain: [u8; 1] = [0u8]
+        let tiles: [u8; 1] = [0u8]
+        let px: [u32; 1] = [0u32]
+        let list: [u32; 1] = [0u32]
+        let word: [u8; 1] = [32u8]
+        let drops: Vec<Drop> = []
+        let solids: Vec<Solid> = []
+        let _ = write(mut w, mut film, mut stain, mut tiles, mut drops, word, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+        let _ = measure(word)
+        step(mut w, mut film, mut stain, mut tiles, mut drops, solids, mut pool, 0.0)
+        splat(mut w, mut film, mut stain, mut tiles, mut drops, 0.0, 0.0, 0.0)
+        smear(mut w, mut film, mut stain, mut tiles, mut drops, 0.0, 0.0, 0.0, 0.0, 0.0)
+        drip(mut w, mut drops, 0.0, 0.0, 0.0)
+        wipe(w, mut film, mut stain, mut tiles, mut drops, 0.0, 0.0)
+        stir(mut pool, 0.0, 0.0, 1.0)
+        let _ = paint(mut w, film, stain, mut tiles, drops, pool, mut tmp, mut px, mut list, 0, 0, 0, 0)
+    }
+    flag
+}

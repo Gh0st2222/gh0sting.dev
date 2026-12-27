@@ -1,0 +1,8 @@
+/// Writes index.html. Run it from src: `blood run page.main`.
+Package {
+    name: "page"
+    src: "."
+    entry: "page.main"
+    deps: []
+    caps: [.Fs, .Stdio]
+}

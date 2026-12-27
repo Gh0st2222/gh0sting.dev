@@ -1,0 +1,297 @@
+/// How blood moves: it runs, meanders, joins, lands on things, slides to their edge and falls off.
+namespace wall
+
+pub fn spawn(
+    mut w: World, mut drops: [Drop], x: f32, y: f32, vx: f32, vy: f32, r: f32, wait: f32, mode: f32,
+) {
+    for i in 0..drops.len() {
+        if drops[i].mode == DEAD {
+            let seed = next(mut w) * 900.0
+            drops[i] = Drop { x, y, vx, vy, r, wait, seed, mode, aux: 0.0, life: 0.05 + 0.30 * next(mut w) }
+            return
+        }
+    }
+}
+
+@inline
+fn wet(w: World, film: [f32], x: f32, y: f32) -> f32 {
+    if x < 0.0 || y < 0.0 { return 0.0 }
+    let cx = x.to_u64()
+    let cy = y.to_u64()
+    if cx >= w.w.to_u64() || cy >= w.h.to_u64() { return 0.0 }
+    film[cy * w.w.to_u64() + cx]
+}
+
+/// Moves everything forward by `dt` seconds.
+@export("wall_step")
+pub fn step(
+    mut w: World, mut film: [f32], mut stain: [u8], mut tiles: [u8], mut drops: [Drop],
+    solids: [Solid], mut pool: [f32], dt: f32,
+) {
+    w.time += dt
+    let k = w.scale
+    let alive: u32 = 0
+    for i in 0..drops.len() {
+        let d = drops[i]
+        if d.mode == DEAD { continue }
+        alive += 1
+        if d.wait > 0.0 {
+            d.wait -= dt
+            drops[i] = d
+            continue
+        }
+        touch(w, mut tiles, d.x, d.y, d.r + 5.0, DIRTY)
+        if d.mode == FLY { fly(mut w, mut film, mut stain, mut tiles, solids, mut d, dt) }
+        else if d.mode == SLIDE { slide(mut w, mut film, mut stain, mut tiles, solids, mut d, dt) }
+        else { run(mut w, mut film, mut stain, mut tiles, solids, mut d, dt) }
+        if d.mode != DEAD && d.y + d.r * 0.5 > w.pool {
+            splash(mut w, mut pool, d.x, d.r)
+            d.mode = DEAD
+        }
+        if d.mode != DEAD { touch(w, mut tiles, d.x, d.y, d.r + 5.0, DIRTY) }
+        drops[i] = d
+    }
+    w.alive = alive
+    merge(mut drops, k)
+    waves(mut pool, dt)
+}
+
+fn run(
+    mut w: World, mut film: [f32], mut stain: [u8], mut tiles: [u8], solids: [Solid], mut d: Drop, dt: f32,
+) {
+    let k = w.scale
+    let size = d.r / (5.0 * k)
+    let mood = noise(d.y * 0.021 / k + d.seed)
+    // Heavy drops race, small ones hesitate and stop.
+    let speed = 58.0 * k * size * std.f32.sqrt(size) * (0.10 + 1.5 * mood * mood)
+    let left = speed * dt
+    while left > 0.0 && d.mode == RUN {
+        let go = std.f32.min(left, d.r * 0.45)
+        left -= go
+        let ahead = d.y + d.r * 1.6
+        // Blood follows blood: lean towards a wetter path.
+        let pull = wet(w, film, d.x + d.r, ahead) - wet(w, film, d.x - d.r, ahead)
+        let sway = noise(d.y * 0.012 / k + d.seed * 3.1) - 0.5
+        d.x += go * (sway * 0.34 + std.f32.max(-0.4, std.f32.min(0.4, pull * 0.5)))
+        d.y += go
+        let already = wet(w, film, d.x, d.y + d.r) > 0.3
+        bead(w, mut film, mut stain, mut tiles, d.x, d.y - d.r * 0.3, d.r * 0.62, d.r * 0.15 + 0.35, 1.0)
+        d.r -= go * (if already { 0.0016 } else { 0.0062 })
+        if d.r < 1.5 * k {
+            bead(w, mut film, mut stain, mut tiles, d.x, d.y, d.r * 1.15, d.r * 0.62, 1.0)
+            d.mode = DEAD
+        }
+        for s in 0..solids.len() {
+            let b = solids[s]
+            if d.x > b.x0 - d.r * 0.3 && d.x < b.x1 + d.r * 0.3 {
+                let gap = b.y0 - d.y
+                let near = if d.x - b.x0 < b.x1 - d.x { -1.0 } else { 1.0 }
+                if b.soft > 0.0 && gap > 0.0 {
+                    // Above text it either finds the way around, or it dries up at its own height.
+                    let edge = std.f32.min(d.x - b.x0, b.x1 - d.x)
+                    let reach = (26.0 + 130.0 * hash(d.seed.to_i32() + 9)) * k
+                    if edge < 34.0 * k && gap < 170.0 * k { d.x += near * go * 0.30 }
+                    else if gap < reach { d.r -= go * d.r * 1.9 / reach }
+                }
+                if b.soft > 0.0 && d.y < b.y1 && gap < d.r * 0.6 {
+                    bead(w, mut film, mut stain, mut tiles, d.x, d.y, d.r, d.r * 0.6, 1.0)
+                    d.mode = DEAD
+                }
+                else if b.soft == 0.0 && gap < d.r * 0.4 && d.y < b.y0 + d.r * 2.0 + 4.0 {
+                    d.mode = SLIDE
+                    d.aux = s.to_f32()
+                    d.vx = if hash(d.seed.to_i32()) < 0.72 { near } else { -near }
+                    d.y = b.y0 - d.r * 0.3
+                }
+            }
+        }
+    }
+}
+
+fn slide(
+    mut w: World, mut film: [f32], mut stain: [u8], mut tiles: [u8], solids: [Solid], mut d: Drop, dt: f32,
+) {
+    let s = d.aux.to_u64()
+    if s >= solids.len() { d.mode = RUN; return }
+    let b = solids[s]
+    let size = d.r / (5.0 * w.scale)
+    let go = 46.0 * w.scale * size * dt * (0.25 + 1.2 * noise(d.x * 0.02 + d.seed))
+    d.x += d.vx * go
+    d.y = b.y0 - d.r * 0.3
+    bead(w, mut film, mut stain, mut tiles, d.x, b.y0 + 0.5, d.r * (0.56 + 0.46 * noise(d.x * 0.09 / w.scale + d.seed)), d.r * 0.34, 1.0)
+    d.r -= go * 0.0120
+    if d.r < 1.5 * w.scale {
+        bead(w, mut film, mut stain, mut tiles, d.x, d.y, d.r * 1.2, d.r * 0.7, 1.0)
+        d.mode = DEAD
+        return
+    }
+    if d.x < b.x0 - d.r * 0.5 || d.x > b.x1 + d.r * 0.5 {
+        // Over the edge: hang there for a moment, then run down the side.
+        d.x = if d.vx < 0.0 { b.x0 - d.r * 0.55 } else { b.x1 + d.r * 0.55 }
+        d.y = b.y0 + d.r
+        d.mode = RUN
+        d.wait = 0.15
+    }
+}
+
+fn fly(
+    mut w: World, mut film: [f32], mut stain: [u8], mut tiles: [u8], solids: [Solid], mut d: Drop, dt: f32,
+) {
+    d.vy += 1500.0 * w.scale * dt
+    d.x += d.vx * dt
+    d.y += d.vy * dt
+    d.life -= dt
+    if d.life > 0.0 { return }
+    d.mode = DEAD
+    for s in 0..solids.len() {
+        let b = solids[s]
+        if d.x > b.x0 + 5.0 && d.x < b.x1 - 5.0 && d.y > b.y0 + 5.0 && d.y < b.y1 - 5.0 { return }
+    }
+    // It hits the wall and stretches along the way it was going.
+    let v = std.f32.max(std.f32.hypot(d.vx, d.vy), 1.0)
+    let long = std.f32.min(v / (240.0 * w.scale), 3.4)
+    for q in 0..6 {
+        let t = q.to_f32() / 5.0
+        let r = d.r * (1.0 - 0.72 * t)
+        bead(w, mut film, mut stain, mut tiles, d.x + d.vx / v * long * d.r * t, d.y + d.vy / v * long * d.r * t, r, r * 0.42, 1.0)
+    }
+    if d.r > 4.9 * w.scale {
+        d.mode = RUN
+        d.wait = 0.1 + 1.4 * next(mut w)
+    }
+}
+
+fn merge(mut drops: [Drop], k: f32) {
+    for i in 0..drops.len() {
+        let a = drops[i]
+        if a.mode != RUN && a.mode != SLIDE { continue }
+        if a.wait > 0.0 { continue }
+        for j in (i + 1)..drops.len() {
+            let b = drops[j]
+            if b.mode != a.mode || b.wait > 0.0 { continue }
+            let dx = a.x - b.x
+            let dy = a.y - b.y
+            let reach = (a.r + b.r) * 0.62
+            if dx * dx + dy * dy < reach * reach {
+                let sum = a.r * a.r * a.r + b.r * b.r * b.r
+                a.r = std.f32.min(std.f32.pow(sum, 0.3333), 11.0 * k)
+                a.y = std.f32.max(a.y, b.y)
+                drops[i] = a
+                b.mode = DEAD
+                drops[j] = b
+            }
+        }
+    }
+}
+
+/// Clicks: one blot and a burst of droplets.
+@export("wall_splat")
+pub fn splat(
+    mut w: World, mut film: [f32], mut stain: [u8], mut tiles: [u8], mut drops: [Drop], x: f32, y: f32, power: f32,
+) {
+    let k = w.scale
+    for _i in 0..7 {
+        let a = next(mut w) * 6.2832
+        let r = (6.0 + 12.0 * next(mut w)) * k * power
+        let far = 15.0 * k * next(mut w) * power
+        bead(w, mut film, mut stain, mut tiles, x + std.f32.cos(a) * far, y + std.f32.sin(a) * far, r, r * 0.42, 1.0)
+    }
+    let count = (46.0 * power).to_u64()
+    for _i in 0..count {
+        let a = next(mut w) * 6.2832
+        let v = (120.0 + 620.0 * next(mut w)) * k * power
+        let r = (1.3 + 5.2 * next(mut w) * next(mut w)) * k
+        spawn(mut w, mut drops, x, y, std.f32.cos(a) * v, std.f32.sin(a) * v - 260.0 * k, r, 0.0, FLY)
+    }
+    for _i in 0..3 {
+        spawn(mut w, mut drops, x + (next(mut w) - 0.5) * 16.0 * k, y, 0.0, 0.0, (4.0 + 3.4 * next(mut w)) * k, 0.2 + next(mut w), RUN)
+    }
+}
+
+/// A finger dragged from one point to another.
+@export("wall_smear")
+pub fn smear(
+    mut w: World, mut film: [f32], mut stain: [u8], mut tiles: [u8], mut drops: [Drop],
+    x0: f32, y0: f32, x1: f32, y1: f32, r: f32,
+) {
+    let len = std.f32.hypot(x1 - x0, y1 - y0)
+    let steps = (len / std.f32.max(r * 0.16, 0.5)).to_u64() + 1
+    for i in 0..steps {
+        let t = i.to_f32() / steps.to_f32()
+        let x = x0 + (x1 - x0) * t
+        let y = y0 + (y1 - y0) * t
+        let q = r * (0.82 + 0.3 * noise((x + y) * 0.03))
+        bead(w, mut film, mut stain, mut tiles, x, y, q, q * 0.5, 1.0)
+    }
+    if next(mut w) < len / (70.0 * w.scale) {
+        spawn(mut w, mut drops, x1, y1, 0.0, 0.0, (2.8 + 3.6 * next(mut w)) * w.scale, 0.3 + 1.6 * next(mut w), RUN)
+    }
+}
+
+/// Starts one drip, for example under the name or at the edge of a window.
+@export("wall_drip")
+pub fn drip(mut w: World, mut drops: [Drop], x: f32, y: f32, r: f32) {
+    spawn(mut w, mut drops, x, y, 0.0, 0.0, r * w.scale, 0.0, RUN)
+}
+
+/// Wipes a band of the wall. The film goes, the stain stays. It always does.
+@export("wall_wipe")
+pub fn wipe(
+    w: World, mut film: [f32], mut stain: [u8], mut tiles: [u8], mut drops: [Drop], y0: f32, y1: f32,
+) {
+    let wide = w.w.to_u64()
+    let from = std.f32.max(y0, 0.0).to_u64()
+    let to = std.num.min(std.f32.max(y1, 0.0).to_u64(), w.h.to_u64())
+    for y in from..to {
+        for x in 0..wide {
+            let i = y * wide + x
+            if film[i] > 0.0 { film[i] = 0.0 }
+            if stain[i] > 90 { stain[i] = (stain[i].to_f32() * (0.62 + 0.3 * noise(x.to_f32() * 0.05))).to_u8() }
+        }
+    }
+    for i in 0..drops.len() {
+        if drops[i].y >= y0 && drops[i].y < y1 { drops[i].mode = DEAD }
+    }
+    let y = y0
+    while y < y1 + 64.0 {
+        touch(w, mut tiles, wide.to_f32() * 0.5, y, wide.to_f32() * 0.5, DIRTY)
+        y += 64.0
+    }
+}
+
+// The pool at the bottom is a row of springs: height and speed for every 4 cells.
+
+fn splash(mut w: World, mut pool: [f32], x: f32, r: f32) {
+    w.fallen += r * r * r
+    let n = pool.len() / 2
+    if n == 0 || x < 0.0 { return }
+    let c = (x / 4.0).to_u64()
+    for i in 0..n {
+        let far = std.f32.abs(i.to_f32() - c.to_f32()) * 4.0 / (r * 2.6)
+        if far < 1.0 { pool[n + i] -= (1.0 - far) * r * 20.0 }
+    }
+}
+
+@export("wall_stir")
+pub fn stir(mut pool: [f32], x: f32, force: f32, reach: f32) {
+    let n = pool.len() / 2
+    for i in 0..n {
+        let far = std.f32.abs(i.to_f32() * 4.0 - x) / reach
+        if far < 1.0 { pool[n + i] += (1.0 - far) * (1.0 - far) * force }
+    }
+}
+
+fn waves(mut pool: [f32], dt: f32) {
+    let n = pool.len() / 2
+    if n < 3 { return }
+    let half = dt * 0.5
+    for _q in 0..2 {
+        for i in 0..n {
+            let a = if i == 0 { pool[0] } else { pool[i - 1] }
+            let b = if i + 1 == n { pool[n - 1] } else { pool[i + 1] }
+            let pull = (a + b - 2.0 * pool[i]) * 2600.0 - pool[i] * 7.0
+            pool[n + i] = (pool[n + i] + pull * half) * (1.0 - 1.1 * half)
+        }
+        for i in 0..n { pool[i] += pool[n + i] * half }
+    }
+}
