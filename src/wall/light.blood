@@ -4,6 +4,8 @@ namespace wall
 
 const SIDE: u64 = 70  // one tile and 3 cells around it
 const EDGE: u64 = 3
+const TOPS: u64 = 5300  // behind the heights in `tmp`: where the pool starts, for each column of a tile
+const RIMS: u64 = 5370  // the same for the 28 columns the halo looks at
 
 /// Paints the tiles of `rows` tile rows from `cam` that changed, or all of them from `force0` to
 /// `force1`. Writes the painted tiles' numbers into `list` and returns how many there are.
@@ -14,18 +16,19 @@ pub fn paint(
 ) -> u32 {
     let tw = w.tw.to_u64()
     let count: u64 = 0
-    // The deep pool moves slowly, so each of its tiles only gets a new picture every few frames.
-    let beat = (w.time * 60.0).to_u64()
+    // The surface gets a new picture 24 to 30 times a second, all of it at once, or a wave would show steps
+    // where two tiles meet. The deep pool moves slowly, so its tiles take turns.
+    let tide = turn(w, if w.lum == 0 { 30.0 } else { 24.0 }, 0.0)
     for r in 0..rows.to_u64() {
         let ty = cam.to_u64() + r
         if ty >= w.th.to_u64() { break }
         let force = r >= force0.to_u64() && r < force1.to_u64()
-        let sea = (ty + 1).to_f32() * 64.0 > w.pool - 34.0 * w.scale
+        let sea = (ty + 1).to_f32() * 64.0 > w.pool - (if w.lum == 0 { 34.0 } else { 80.0 }) * w.scale
         let deep = ty.to_f32() * 64.0 > w.pool + 90.0 * w.scale
         for tx in 0..tw {
             let flag = tiles[ty * tw + tx]
             let due = force || flag & DIRTY != 0
-                || (sea && (if deep { (beat + tx * 3 + ty * 5) % 8 == 0 } else { (beat + tx) % (if w.lum == 0 { 2 } else { 3 }) == 0 }))
+                || (sea && (if deep { turn(w, 7.5, ((tx * 3 + ty * 5) % 8).to_f32() / 8.0) } else { tide }))
                 || (w.lum != 0 && (flag & HAS != 0 || sea) && ring(w, tx, ty))
             if !due { continue }
             tiles[ty * tw + tx] = flag & HAS
@@ -35,7 +38,24 @@ pub fn paint(
         }
     }
     w.painted = count.to_u32()
+    w.seen = w.time
     count.to_u32()
+}
+
+/// Did something that happens `often` times a second happen since the last picture? On a slow screen too.
+fn turn(w: World, often: f32, late: f32) -> bool {
+    std.f32.floor(w.time * often + late) != std.f32.floor(w.seen * often + late)
+}
+
+/// Where the pool starts at `x`. It never lies quite still.
+fn surface(w: World, pool: [f32], x: f32) -> f32 {
+    let n = pool.len() / 2
+    if n < 2 { return w.pool }
+    let at = std.f32.max(x, 0.0) / 4.0
+    let c = std.num.min(at.to_u64(), n - 2)
+    let t = sat(at - c.to_f32())
+    let swell = (noise2(x / w.scale * 0.0052 + w.time * 0.10, w.time * 0.16 + 3.0) - 0.5) * 13.0 * w.scale
+    w.pool + swell + pool[c] * (1.0 - t) + pool[c + 1] * t
 }
 
 /// Is the spreading edge of the luminol anywhere near this tile?
@@ -56,9 +76,17 @@ fn square(
     let any = false
     let base = row * TILE * wide + bx
     // Deep inside the pool there's nothing but pool.
-    if by.to_f32() > w.pool + 60.0 * w.scale {
+    if by.to_f32() > w.pool + (if w.lum == 0 { 20.0 } else { 60.0 }) * w.scale {
         depths(w, mut tmp, mut px, tx, ty, base)
         return
+    }
+    // In the dark that's already true right below the lowest wave.
+    if w.lum != 0 {
+        for x in 0..TILE { tmp[TOPS + x] = surface(w, pool, (bx + x).to_f32()) }
+        if by.to_f32() > w.pool + 26.0 * w.scale {
+            depths(w, mut tmp, mut px, tx, ty, base)
+            return
+        }
     }
     // 1. The film on the wall, with a margin so slopes are right at the tile's border.
     for y in 0..SIDE {
@@ -102,13 +130,7 @@ fn square(
     if oy + 70.0 > w.pool - 34.0 * w.scale && n > 1 {
         any = true
         for x in 0..SIDE {
-            let at = std.f32.max(ox + x.to_f32(), 0.0) / 4.0
-            let c = std.num.min(at.to_u64(), n - 2)
-            let t = sat(at - c.to_f32())
-            // It never lies quite still.
-            let wx = (ox + x.to_f32()) / w.scale
-            let swell = (noise2(wx * 0.0052 + w.time * 0.10, w.time * 0.16 + 3.0) - 0.5) * 13.0 * w.scale
-            let top = w.pool + swell + pool[c] * (1.0 - t) + pool[c + 1] * t
+            let top = surface(w, pool, ox + x.to_f32())
             for y in 0..SIDE {
                 let deep = oy + y.to_f32() + 0.5 - top
                 if deep > 0.0 {
@@ -130,8 +152,9 @@ fn square(
         }
         if (ty + 1).to_f32() * 64.0 > w.pool + 20.0 * w.scale { depths(w, mut tmp, mut px, tx, ty, base) }
     } else {
+        for i in 0..28 { tmp[RIMS + i] = surface(w, pool, (bx + i * 4).to_f32() - 22.0) }
         luminol(w, stain, mut tmp, mut px, tx, ty, base)
-        if (ty + 1).to_f32() * 64.0 > w.pool { depths(w, mut tmp, mut px, tx, ty, base) }
+        if (ty + 1).to_f32() * 64.0 > w.pool - 34.0 * w.scale { depths(w, mut tmp, mut px, tx, ty, base) }
     }
 }
 
@@ -160,20 +183,30 @@ fn depths(w: World, mut tmp: [f32], mut px: [u32], tx: u64, ty: u64, base: u64) 
     for y in 0..TILE {
         let wy = (ty * TILE + y).to_f32()
         let deep = (wy - w.pool) * calm
-        if deep < (if w.lum == 0 { 20.0 } else { 0.0 }) { continue }
+        // The same sum as in `square`, or rounding leaves a row that neither of them paints.
+        if w.lum == 0 && wy <= w.pool + 20.0 * w.scale { continue }
+        // In the dark the light follows the waves, and further down it doesn't care about them.
+        let level = ease(20.0, 60.0, deep)
         let skin = ease(20.0, 80.0, deep)
         let down = sat(deep / 420.0)
         let v = (y % 8).to_f32() / 8.0
         for x in 0..TILE {
             let u = (x % 8).to_f32() / 8.0
             if w.lum != 0 {
+                let top = if level >= 1.0 { w.pool } else { tmp[TOPS + x] * (1.0 - level) + w.pool * level }
+                let under = (wy - top) * calm
+                if under <= -1.0 { continue }
                 let m = at + (y / 8 + 1) * 11 + x / 8 + 1
                 let swirl = (tmp[m] * (1.0 - u) + tmp[m + 1] * u) * (1.0 - v) + (tmp[m + 11] * (1.0 - u) + tmp[m + 12] * u) * v
                 let fold = 1.0 - sat(std.f32.abs(swirl - 0.5) * 9.0)
                 let wx = (tx * TILE + x).to_f32()
                 let on = ease(0.0, 90.0 * w.scale, w.lr - std.f32.hypot(wx - w.lx, wy - w.ly))
-                let lit = on * sat(0.62 * (1.0 - ease(0.0, 70.0, deep)) + 0.10 * (1.0 - down) + fold * fold * (0.34 - 0.20 * down))
-                px[base + y * wide + x] = pack(0.012 + 0.22 * lit * lit, 0.018 + 0.62 * lit, 0.045 + 0.95 * lit, 1.0)
+                let skin = 0.30 * (1.0 - ease(0.0, 11.0, under)) + 0.60 * (1.0 - ease(0.0, 85.0, under))
+                let lit = on * sat(skin + 0.13 * (1.0 - down) + fold * fold * (0.38 - 0.20 * down))
+                // The first row of the pool is only half covered, so its edge is smooth.
+                let old = (px[base + y * wide + x] >> 24).to_f32() / 255.0
+                let cover = std.f32.max(sat(wy - top + 1.0), old)
+                px[base + y * wide + x] = pack(0.012 + 0.26 * lit * lit, 0.018 + 0.66 * lit, 0.045 + 0.95 * lit, cover)
                 continue
             }
             let m = at + 130 + (y / 8) * 9 + x / 8
@@ -263,7 +296,7 @@ fn luminol(w: World, stain: [u8], mut tmp: [f32], mut px: [u32], tx: u64, ty: u6
                 if cx >= 0 && cy >= 0 && cx < tw && cy < th {
                     sum += stain[(cy * tw + cx).to_u64()].to_f32()
                     // Only the skin of the pool shines on the wall above it.
-                    let under = (cy.to_f32() - w.pool) / w.scale
+                    let under = (cy.to_f32() - tmp[RIMS + i * 2 + q % 2]) / w.scale
                     if under > 0.0 { sum += 200.0 * (1.0 - sat(under / 40.0)) }
                 }
             }
@@ -301,8 +334,9 @@ fn luminol(w: World, stain: [u8], mut tmp: [f32], mut px: [u32], tx: u64, ty: u6
             let i = (y + EDGE) * SIDE + x + EDGE
             let h = tmp[i]
             // The pool is too deep to glow all through: only its skin does.
-            if wy > w.pool { s = 0.20 + 0.62 * (1.0 - ease(0.0, 46.0 * w.scale, wy - w.pool)) }
-            else if h > 0.0 { s = std.f32.max(s, sat(h * 0.5)) }
+            // From here down it's the pool, and `depths` paints that.
+            if wy >= tmp[TOPS + x] { continue }
+            if h > 0.0 { s = std.f32.max(s, sat(h * 0.5)) }
             if halo <= 0.002 && s <= 0.0 { px[base + y * wide + x] = 0; continue }
             let far = std.f32.hypot(wx - w.lx, wy - w.ly)
             let on = ease(0.0, 90.0 * w.scale, w.lr - far)
@@ -326,7 +360,7 @@ pub fn root(flag: u32) -> u32 {
     if flag == 0x424c_4f4f {
         let w = World {
             w: 0, h: 0, tw: 0, th: 0, rng: 1, alive: 0, painted: 0, lum: 0,
-            scale: 1.0, time: 0.0, pool: 0.0, lx: 0.0, ly: 0.0, lr: 0.0, fallen: 0.0, pad: 0.0,
+            scale: 1.0, time: 0.0, pool: 0.0, lx: 0.0, ly: 0.0, lr: 0.0, fallen: 0.0, seen: 0.0,
         }
         let film: [f32; 1] = [0.0]
         let tmp: [f32; 1] = [0.0]

@@ -31,7 +31,7 @@ pub struct World {
     ly: f32
     lr: f32
     fallen: f32
-    pad: f32
+    seen: f32
 }
 
 @repr(C)
