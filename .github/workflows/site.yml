@@ -42,7 +42,7 @@ jobs:
           echo "$BLOOD_SHA256  $archive" | sha256sum -c
           mkdir "$RUNNER_TEMP/blood"
           tar -xzf "$archive" -C "$RUNNER_TEMP/blood"
-          dirname "$(find "$RUNNER_TEMP/blood" -type f -name blood -path '*/bin/*' | head -1)" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
 
       - name: Build
         working-directory: src
@@ -50,6 +50,19 @@ jobs:
           blood check
           blood build wall.root --target wasm32-unknown-unknown --emit cdylib --opt 3 -o ../wall.wasm
           blood run page.main
+
+      - name: Check the result
+        run: |
+          grep -q '</html>' index.html
+          node -e '
+            const m = new WebAssembly.Module(require("fs").readFileSync("wall.wasm"))
+            const has = WebAssembly.Module.exports(m).map((x) => x.name)
+            const used = new Set(require("fs").readFileSync("wall.js", "utf8").match(/wall_[a-z]+/g))
+            const gone = [...used].filter((x) => !has.includes(x))
+            if (gone.length || WebAssembly.Module.imports(m).length) throw new Error("wall.wasm is missing: " + gone)
+            new WebAssembly.Instance(m)
+          '
+          git diff --stat
 
       - name: Collect the files
         run: |
