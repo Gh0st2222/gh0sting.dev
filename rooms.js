@@ -238,8 +238,12 @@ if ($('.hero')) {
 // How long ago GitHub was asked.
 const ago = $('#ago')
 if (ago) {
-  const m = Math.max(0, (Date.now() - new Date(ago.dateTime)) / 60000), say = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
-  ago.textContent = m < 2 ? 'just now' : m < 60 ? say.format(-Math.round(m), 'minute') : m < 2880 ? say.format(-Math.round(m / 60), 'hour') : say.format(-Math.round(m / 1440), 'day')
+  const tell = () => {
+    const m = Math.max(0, (Date.now() - new Date(ago.dateTime)) / 60000), say = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+    ago.textContent = m < 2 ? 'just now' : m < 60 ? say.format(-Math.round(m), 'minute') : m < 2880 ? say.format(-Math.round(m / 60), 'hour') : say.format(-Math.round(m / 1440), 'day')
+  }
+  tell()
+  setInterval(tell, 60000)
 }
 
 // For people who look closely.

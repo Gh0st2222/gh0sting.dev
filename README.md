@@ -31,7 +31,7 @@ The `.html` and `.wasm` files are built. Change the Blood source instead, or the
 
 ## What updates itself
 
-Every three hours a workflow asks GitHub for new numbers and publishes the site again:
+A workflow asks GitHub for new numbers and publishes the site again. It's planned three times an hour, but GitHub starts such runs late and skips some when it's busy:
 
 - Lines of code and languages, in my public projects and in my merged WinRust pull requests. Copies like WinRust-Hybrid, generated files and empty lines don't count.
 - My WinRust pull requests, with their original titles.

@@ -1,38 +1,38 @@
 {
- "at": "2026-12-27T19:14:06.211Z",
- "lines": 79412,
+ "at": "2026-12-28T06:42:58.833Z",
+ "lines": 84561,
  "languages": [
   {
    "name": "Rust",
-   "lines": 51157
-  },
-  {
-   "name": "Python",
-   "lines": 8365
+   "lines": 53438
   },
   {
    "name": "JavaScript",
-   "lines": 8356
+   "lines": 9025
+  },
+  {
+   "name": "Python",
+   "lines": 8540
   },
   {
    "name": "Svelte",
-   "lines": 5795
+   "lines": 6278
   },
   {
    "name": "Blood",
-   "lines": 2912
+   "lines": 3832
   },
   {
    "name": "TypeScript",
-   "lines": 1647
+   "lines": 1935
   },
   {
    "name": "CSS",
-   "lines": 653
+   "lines": 976
   },
   {
    "name": "PowerShell",
-   "lines": 341
+   "lines": 351
   },
   {
    "name": "HTML",
@@ -47,7 +47,7 @@
    "lines": 43
   }
  ],
- "contributions": 1428,
+ "contributions": 1583,
  "days": [
   {
    "date": "2026-08-16",
@@ -851,37 +851,51 @@
    "date": "2026-12-27",
    "week": 19,
    "day": 0,
-   "count": 117
+   "count": 130
+  },
+  {
+   "date": "2026-12-28",
+   "week": 19,
+   "day": 1,
+   "count": 142
   }
  ],
  "ghost": {
   "version": "0.1.9",
   "megabytes": 12,
   "stars": 2,
-  "downloads": 31,
+  "downloads": 35,
   "count": 10
  },
  "patrol": {
-  "version": "0.3.0",
+  "version": "0.3.3",
   "megabytes": 20,
   "stars": 2,
-  "downloads": 10,
-  "count": 3
+  "downloads": 22,
+  "count": 6
  },
  "winrust": {
   "version": "0.9.0",
   "megabytes": 49,
-  "stars": 17564,
-  "downloads": 356019,
+  "stars": 18264,
+  "downloads": 371992,
   "count": 29
  },
  "pulls": [
   {
+   "number": 3987,
+   "title": "store: approve DeskGrid in the app store index (#3863)",
+   "state": "merged",
+   "date": "2026-12-27",
+   "plus": 209,
+   "minus": 26
+  },
+  {
    "number": 3932,
    "title": "ci: ADR-0001 check warns over 300 lines, fails a PR only for files it takes over 500",
-   "state": "open",
+   "state": "merged",
    "date": "2026-12-27",
-   "plus": 186,
+   "plus": 191,
    "minus": 36
   },
   {
@@ -1231,16 +1245,22 @@
  ],
  "news": [
   {
-   "at": "2026-12-27",
-   "app": "Ghost",
-   "what": "v0.1.9",
-   "link": "https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.9"
+   "at": "2026-12-28",
+   "app": "PullPatrol",
+   "what": "v0.3.3",
+   "link": "https://github.com/Gh0st2222/PullPatrol/releases/tag/v0.3.3"
   },
   {
    "at": "2026-12-27",
    "app": "PullPatrol",
-   "what": "v0.3.0",
-   "link": "https://github.com/Gh0st2222/PullPatrol/releases/tag/v0.3.0"
+   "what": "v0.3.2",
+   "link": "https://github.com/Gh0st2222/PullPatrol/releases/tag/v0.3.2"
+  },
+  {
+   "at": "2026-12-27",
+   "app": "Ghost",
+   "what": "v0.1.9",
+   "link": "https://github.com/Gh0st2222/ghost-harness/releases/tag/v0.1.9"
   },
   {
    "at": "2026-12-26",

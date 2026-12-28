@@ -117,7 +117,7 @@ pub fn now_part(now: Now) -> str {
     <div class="count" data-soft>
     <div>
     <h2><span>${thousands(now.lines)}</span> lines of code</h2>
-    <p>In my public projects, plus what I added to WinRust. This part updates itself every three hours. Last count: <time id="ago" datetime="${now.at}">${day_name(now.at)}</time>.</p>
+    <p>In my public projects, plus what I added to WinRust. This part updates itself. Last count: <time id="ago" datetime="${now.at}">${day_name(now.at)}</time>.</p>
     </div>
     <div>
     ${languages(now)}

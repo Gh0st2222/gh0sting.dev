@@ -1,5 +1,5 @@
 // Asks GitHub for everything on the site that changes by itself, and writes src/now.json.
-// The workflow runs it every three hours. By hand: GH_TOKEN=$(gh auth token) node src/collect.mjs
+// The workflow runs it three times an hour. By hand: GH_TOKEN=$(gh auth token) node src/collect.mjs
 //
 // Without STATS_TOKEN it only sees public projects. With one that may read your private projects, their lines
 // are part of the total. Their names never leave this script.

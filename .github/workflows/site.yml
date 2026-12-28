@@ -1,4 +1,5 @@
-# Builds the site from its Blood source and puts it online. Every three hours it also asks GitHub for new numbers.
+# Builds the site from its Blood source and puts it online. Three times an hour it also asks GitHub for new numbers.
+# GitHub starts scheduled runs late and skips some when it's busy, so there are more of them than the site needs.
 # GitHub pauses the schedule after 60 days without a commit here. It sends an email, and one click turns it on again.
 name: site
 
@@ -7,7 +8,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "9,29,49 * * * *"
 
 permissions:
   contents: read

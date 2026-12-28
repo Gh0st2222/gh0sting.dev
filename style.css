@@ -128,7 +128,7 @@ header .discord { padding: 9px 17px; border-radius: 99px; font-size: 16px; gap: 
 :root[data-lights="off"] .bulb .wire { stroke: #3a444d; }
 .switches { display: flex; gap: 8px; }
 .switches > button, .switches > div { background: var(--card); border: 1.5px solid var(--line); border-radius: 99px; min-height: 42px; }
-.switches > button { padding: 8px 18px; font-weight: 600; }
+.switches > button { padding: 8px 18px; font-weight: 600; white-space: nowrap; }
 .switches > div { display: flex; padding: 3px; }
 .switches div button { border: 0; background: none; border-radius: 99px; padding: 5px 13px; font-weight: 600; }
 .switches [aria-pressed="true"] { background: var(--ink); color: var(--wall); }
@@ -607,6 +607,7 @@ footer .discord:hover { background: #ffd9dc; color: #4a0008; }
 .writing { user-select: none; -webkit-user-select: none; }
 @media (hover: hover) { body { cursor: crosshair; } p, h2, h3, li, dl, figcaption { cursor: auto; } a, button { cursor: pointer; } }
 
+@media (max-width: 1310px) { header nav { gap: 15px; } }
 @media (max-width: 1260px) {
   .bulb { left: 62%; }
   #menu { display: block; }
