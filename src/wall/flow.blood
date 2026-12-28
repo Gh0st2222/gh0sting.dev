@@ -295,9 +295,11 @@ pub fn stir(mut pool: [f32], x: f32, force: f32, reach: f32) { push(mut pool, x,
 fn waves(mut pool: [f32], dt: f32, scale: f32) {
     let n = pool.len() / 2
     if n < 3 { return }
-    let parts = (dt / 0.003).to_u64() + 1
+    let parts = (dt / 0.002).to_u64() + 1
     let bit = dt / parts.to_f32()
     let most = 90.0 * scale
+    // On a finer grid a wave has more cells to cross, so it has to be faster to look the same.
+    let fine = std.f32.max(1.0, std.f32.min(2.0, scale * scale * 2.0))
     for _q in 0..parts {
         // The speed on the left as it was before this step, or waves would lean to one side.
         let before = pool[n]
@@ -305,8 +307,8 @@ fn waves(mut pool: [f32], dt: f32, scale: f32) {
             let l = if i == 0 { 0 } else { i - 1 }
             let r = if i + 1 == n { i } else { i + 1 }
             let v = pool[n + i]
-            let pull = (pool[l] + pool[r] - 2.0 * pool[i]) * 2600.0 - pool[i] * 7.0
-            let drag = (before + pool[n + r] - 2.0 * v) * 90.0 - v * 1.1
+            let pull = (pool[l] + pool[r] - 2.0 * pool[i]) * 2600.0 * fine - pool[i] * 7.0
+            let drag = (before + pool[n + r] - 2.0 * v) * 90.0 * fine - v * 1.1
             pool[n + i] = v + (pull + drag) * bit
             before = v
         }

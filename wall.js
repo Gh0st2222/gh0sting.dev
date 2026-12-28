@@ -29,11 +29,13 @@ const text = (t) => {
   return b.length
 }
 
-// Sizes the wall to the page. Phones and very long pages get fewer pixels.
+// Sizes the wall to the page. Phones get fewer pixels.
+const most = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4 ? 11e6 : 44e6
 function build() {
+  const fresh = !at
   if (at) for (const k in at) e.blood_free(at[k], sizes[k])
   const wide = root.clientWidth, high = document.body.offsetHeight
-  q = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(11e6 / (wide * high)))
+  q = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(most / (wide * high)))
   TW = Math.ceil(wide * q / 64); W = TW * 64
   H = Math.floor(high * q); TH = Math.ceil(H / 64)
   rows = Math.min(Math.ceil(innerHeight * q / 64) + 5, TH)
@@ -48,7 +50,8 @@ function build() {
     if (!at[k]) throw Error('out of memory')
   }
   const m = e.memory.buffer
-  for (const k in sizes) new Uint8Array(m, at[k], sizes[k]).fill(0)
+  // New memory is empty already. Left alone, it only takes up room where there's blood.
+  for (const k in sizes) if (!fresh || sizes[k] < 1e6) new Uint8Array(m, at[k], sizes[k]).fill(0)
   world = new Uint32Array(m, at.world, 16)
   worldF = new Float32Array(m, at.world, 16)
   world.set([W, H, TW, TH, (Math.random() * 4e9) | 1])
@@ -124,9 +127,14 @@ function leak(t) {
   }
 }
 
+let painted = 0, heavy = 0
 function paint(t) {
   const max = TH - rows
   const want = Math.max(0, Math.min(max, Math.floor(scrollY * q / 64) - 2))
+  // Blood is slow, so more than 100 pictures a second are wasted, unless someone is writing.
+  // On a slow computer it takes at most half of the time, and the page stays smooth.
+  if (want === cam && !all && t - painted < (heavy > 24 ? heavy * 2 : pointer.down ? 0 : 9.5)) return
+  painted = t
   let f0 = 0, f1 = 0, moved = false
   if (want !== cam || all) {
     const by = want - cam, row = W * 64 * 4
@@ -160,7 +168,7 @@ function frame(now) {
   if (!ready) return
   const dt = Math.min((now - last) / 1000, 1 / 24)
   last = now; clock += dt
-  const start = performance.now()
+  const begun = performance.now()
   if (hand < total) {
     const to = hand + total * dt / 2.7
     write(hand, to); hand = to
@@ -175,7 +183,8 @@ function frame(now) {
   if (pointer.down && pointer.moved) drag()
   step(dt)
   paint(now)
-  cost += (performance.now() - start - cost) * 0.05
+  cost += (performance.now() - begun - cost) * 0.05
+  if (painted === now) { const more = performance.now() - begun - heavy; heavy += more * (more > 0 ? 0.25 : 0.05) }
   if (now - shown > 400 && $('#s-time')) {
     shown = now
     $('#s-drops').textContent = world[5]

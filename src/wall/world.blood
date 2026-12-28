@@ -172,5 +172,7 @@ pub fn bead(
             }
         }
     }
-    touch(w, mut tiles, x, y, r + 40.0, HAS | DIRTY)
+    // Only in the dark does a stain light up the wall around it.
+    touch(w, mut tiles, x, y, r + 40.0, if w.lum == 0 { HAS } else { HAS | DIRTY })
+    if w.lum == 0 { touch(w, mut tiles, x, y, r + 5.0, DIRTY) }
 }

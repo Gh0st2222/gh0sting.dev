@@ -27,7 +27,7 @@ pub fn paint(
         if ty >= w.th.to_u64() { break }
         let force = r >= force0.to_u64() && r < force1.to_u64()
         let sea = (ty + 1).to_f32() * 64.0 > w.pool - (if w.lum == 0 { 44.0 } else { 80.0 }) * w.scale
-        let deep = ty.to_f32() * 64.0 > w.pool + 90.0 * w.scale
+        let deep = ty.to_f32() * 64.0 > w.pool + 61.0 * w.scale
         for tx in 0..tw {
             let flag = tiles[ty * tw + tx]
             let due = force || flag & DIRTY != 0
@@ -141,7 +141,9 @@ fn shore(w: World, film: [f32], pool: [f32], mut tmp: [f32], bx: u64) {
 fn ring(w: World, tx: u64, ty: u64) -> bool {
     let dx = tx.to_f32() * 64.0 + 32.0 - w.lx
     let dy = ty.to_f32() * 64.0 + 32.0 - w.ly
-    std.f32.abs(std.f32.hypot(dx, dy) - w.lr) < 420.0 * w.scale + 90.0
+    // Since the last picture it has moved on by this much at most. Without it a tile could miss its last turn.
+    let moved = (w.time - w.seen) * (w.w.to_f32() + 2400.0 * w.scale + w.lr)
+    std.f32.abs(std.f32.hypot(dx, dy) - w.lr) < 420.0 * w.scale + 90.0 + moved
 }
 
 fn square(
@@ -266,8 +268,16 @@ fn depths(w: World, mut tmp: [f32], mut px: [u32], tx: u64, ty: u64, base: u64) 
             tmp[at + 220 + j * 9 + i] = (tmp[m + 11] - tmp[m - 11]) * 3.4
         }
     }
+    // Below its skin the pool is so smooth that one pixel in four is enough. `between` fills in the rest.
+    let low = w.pool
+    if near { for x in 0..TILE { low = std.f32.max(low, tmp[TOPS + EDGE + x]) } }
+    low += 30.0 * w.scale
+    let coarse = false
+    let first = TILE
     for y in 0..TILE {
         let wy = (ty * TILE + y).to_f32()
+        if coarse && y % 2 == 1 { continue }
+        if !coarse && y % 2 == 0 && (!near || wy > low) { coarse = true; first = y }
         let deep = (wy - w.pool) * calm
         // The light follows the waves, and further down it doesn't care about them.
         let level = ease(20.0, 60.0, deep)
@@ -287,6 +297,7 @@ fn depths(w: World, mut tmp: [f32], mut px: [u32], tx: u64, ty: u64, base: u64) 
             }
         }
         for x in 0..TILE {
+            if coarse && x % 2 == 1 { continue }
             let m = ROW + x / 8
             let u = (x % 8).to_f32() / 8.0
             let top = if level >= 1.0 { w.pool } else { tmp[TOPS + EDGE + x] * (1.0 - level) + w.pool * level }
@@ -321,7 +332,7 @@ fn depths(w: World, mut tmp: [f32], mut px: [u32], tx: u64, ty: u64, base: u64) 
                 let hy = (tmp[i + SIDE] - tmp[i - SIDE]) * 0.5
                 gx += hx * fade
                 gy += hy * fade
-                if below < 4.0 { cover = sat(tmp[i] / std.f32.max(std.f32.hypot(hx, hy), 0.42)) }
+                if below < 4.0 { cover = rim(tmp, i) }
             }
             let nz = 1.0 / std.f32.sqrt(1.0 + gx * gx + gy * gy)
             let nx = -gx * nz
@@ -339,7 +350,31 @@ fn depths(w: World, mut tmp: [f32], mut px: [u32], tx: u64, ty: u64, base: u64) 
             )
         }
     }
+    if first < TILE { between(mut px, base, wide, first) }
 }
+
+/// Fills the pixels `depths` left out with the mean of their neighbours.
+fn between(mut px: [u32], base: u64, wide: u64, first: u64) {
+    let y = first
+    while y < TILE {
+        let to = base + y * wide
+        for i in 0..(TILE / 2) {
+            let x = to + i * 2 + 1
+            px[x] = if i + 1 < TILE / 2 { mean(px[x - 1], px[x + 1]) } else { px[x - 1] }
+        }
+        y += 2
+    }
+    y = first + 1
+    while y < TILE {
+        let to = base + y * wide
+        for x in to..(to + TILE) { px[x] = if y + 1 < TILE { mean(px[x - wide], px[x + wide]) } else { px[x - wide] } }
+        y += 2
+    }
+}
+
+/// Two colours at once, all four parts in one go.
+@inline
+fn mean(a: u32, b: u32) -> u32 { (a & b) + (((a ^ b) & 0xFEFE_FEFE) >> 1) }
 
 @inline
 fn sq(x: f32) -> f32 { x * x }
@@ -363,6 +398,22 @@ fn pane(x: f32, y: f32, cx: f32, cy: f32, hx: f32, hy: f32, soft: f32) -> f32 {
     std.f32.min(a, 1.0) * b
 }
 
+/// How much of this pixel the liquid covers. Its rim is round, so the square of the height grows evenly
+/// from the edge, and that tells how far away the edge is. Without this it would look like stairs.
+@inline
+fn rim(tmp: [f32], i: u64) -> f32 {
+    let h = tmp[i]
+    let a = tmp[i - 1]
+    let b = tmp[i + 1]
+    let c = tmp[i - SIDE]
+    let d = tmp[i + SIDE]
+    if std.f32.min(std.f32.min(a, b), std.f32.min(c, d)) > 0.0 { return 1.0 }
+    let f = h * h
+    let x = std.f32.max(std.f32.abs(a * a - f), std.f32.abs(b * b - f))
+    let y = std.f32.max(std.f32.abs(c * c - f), std.f32.abs(d * d - f))
+    sat(f / std.f32.max(std.f32.sqrt(x * x + y * y), 0.0001))
+}
+
 @inline
 fn daylight(w: World, tmp: [f32], i: u64) -> u32 {
     let h = tmp[i]
@@ -383,13 +434,16 @@ fn daylight(w: World, tmp: [f32], i: u64) -> u32 {
     // The mirror direction of the eye, looked up in a very small room with one window.
     let rx = 2.0 * nz * nx
     let ry = 2.0 * nz * ny
-    let glass = pane(rx, ry, -0.62, -0.56, 0.085, 0.20, 0.10) + pane(rx, ry, -0.38, -0.56, 0.085, 0.20, 0.10)
+    // Where the surface bends a lot within a pixel, the window blurs. A sharp one would leave single white dots.
+    let bend = std.f32.abs(tmp[i + 1] + tmp[i - 1] + tmp[i + SIDE] + tmp[i - SIDE] - 4.0 * h) * nz
+    let blur = 0.10 + std.f32.min(bend * 0.8, 0.5)
+    let glass = (pane(rx, ry, -0.62, -0.56, 0.085, 0.20, blur) + pane(rx, ry, -0.38, -0.56, 0.085, 0.20, blur)) * (0.40 + 0.06 / blur)
     let floor_glow = sq(std.f32.max(ny * 0.85 + nx * 0.30, 0.0)) * 0.42
     let shade = 0.34 + 0.80 * lit
     let r = (0.36 + 0.40 * thin) * shade + glass * 0.80 + floor_glow * 0.85
     let g = (0.004 + 0.030 * thin) * shade + glass * 0.74 + floor_glow * 0.16
     let b = (0.022 + 0.065 * thin) * shade + glass * 0.72 + floor_glow * 0.20
-    pack(r, g, b, sat(h / std.f32.max(std.f32.sqrt(steep), 0.42)) * (0.93 + 0.07 * sat(h * 0.2)))
+    pack(r, g, b, std.f32.min(rim(tmp, i), sat(h * 2.4)) * (0.93 + 0.07 * sat(h * 0.2)))
 }
 
 /// The dark room. Sums the stain in 8-cell blocks for the halo, then adds the sharp stain on top.
@@ -448,7 +502,10 @@ fn luminol(w: World, stain: [u8], mut tmp: [f32], mut px: [u32], tx: u64, ty: u6
             // The pool is too deep to glow all through: only its skin does.
             // From here down it's the pool, and `depths` paints that.
             if wy >= tmp[TOPS + EDGE + x] { continue }
-            if h > 0.0 { s = std.f32.max(s, sat(h * 0.5)) }
+            if h > 0.0 {
+                let part = rim(tmp, i)
+                s = if part < 1.0 { std.f32.sqrt(part) } else { std.f32.max(s, sat(h * 0.5)) }
+            }
             if halo <= 0.002 && s <= 0.0 { px[base + y * wide + x] = 0; continue }
             let far = std.f32.hypot(wx - w.lx, wy - w.ly)
             let on = ease(0.0, 90.0 * w.scale, w.lr - far)
