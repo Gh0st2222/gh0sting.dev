@@ -1,0 +1,48 @@
+/// The part where people can support my work. The plans are in content.blood.
+namespace page
+
+pub fn pay(link: str) -> str {
+    if link == "" { kofi() } else { link }
+}
+
+/// Who takes the money, and how to stop a plan.
+fn small_print() -> str {
+    let who = if once() == "" { "Ko-fi" } else { "Stripe" }
+    let stop = if manage() == "" { "" } else { " You can <a href=\"${manage()}\">change or stop your plan</a> whenever you want." }
+    "Payments run through ${who}, so I never see your card. This site doesn't either.${stop}"
+}
+
+fn plan_list() -> str {
+    let out = ""
+    let all = plans()
+    for i in 0..all.len() {
+        let to = pay(all[i].link.clone())
+        out.push("<li><a href=\"${to}\"><i class=\"tube\" style=\"--full:${all[i].full}%\" aria-hidden=\"true\"></i><span class=\"price\"><b>${coin()}${all[i].price}</b> a month</span> <strong>${safe(all[i].name)}</strong> <span>${safe(all[i].says)}</span> <em>Give ${coin()}${all[i].price} a month</em></a></li>\n")
+    }
+    out
+}
+
+pub fn support_part() -> str {
+    """
+    <section class="support" id="support">
+    <div class="plea">
+    <h2 data-soft>Got blood to spare? Money works too.</h2>
+    <div data-soft>
+    <p>Ghost and PullPatrol are free, and so is everything on this site. If something I made helped you, or just made you laugh, I'd love your support. It helps me keep building.</p>
+    <p>Every plan gets you the same thing: my honest thanks, and whatever I build next. Pick the one that doesn't hurt.</p>
+    </div>
+    </div>
+    <ul class="plans" data-solid>
+    ${plan_list()}</ul>
+    <div class="once" data-solid>
+    <div>
+    <h3>Just once is great too</h3>
+    <p>It's ${coin()}${least()} at a time. Want to give more? Raise the quantity on the next page.</p>
+    </div>
+    <a class="button" href="${pay(once())}">Support me once</a>
+    </div>
+    <p class="fine" data-soft>${small_print()}</p>
+    </section>
+
+    """
+}

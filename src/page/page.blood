@@ -178,7 +178,7 @@ pub fn whole(now: Now, flow: str, lines: u64, kilobytes: u64) -> str {
     </section>
 
     ${now_part(now)}
-    <section class="play" id="play">
+    ${support_part()}    <section class="play" id="play">
     <div class="tekk">
     <div class="stack" data-solid>
     <canvas id="speakers" width="1000" height="420" role="img" aria-label="Two big speakers and two small ones."></canvas>
@@ -231,7 +231,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
             "wall/world.blood", "wall/script.blood", "wall/light.blood",
             "city/tools.blood", "city/towers.blood", "city/glass.blood",
             "tekk/tekk.blood", "tekk/speaker.blood", "read/read.blood",
-            "page/page.blood", "page/content.blood", "page/frame.blood", "page/projects.blood", "page/winrust.blood", "page/game.blood", "page/now.blood",
+            "page/page.blood", "page/content.blood", "page/frame.blood", "page/projects.blood", "page/winrust.blood", "page/game.blood", "page/now.blood", "page/support.blood",
         ]
         for path in others { lines += count(std.sys.Fs.read_text(path)?) }
         let size: u64 = 0

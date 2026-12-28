@@ -68,6 +68,29 @@ pub fn lamps() -> Vec<Lamp> {
 /// Discord, Settings, Advanced, Developer Mode. Then click your own name and choose Copy User ID.
 pub fn discord_id() -> str { "1179305014427140177" }
 
+/// Stripe's payment links. Each plan has its own below, so the page there opens with the right price.
+/// `once` asks for `least`, times the quantity people choose, `manage` is where they stop a plan.
+/// A link that's still empty leads to Ko-fi.
+pub fn once() -> str { "https://buy.stripe.com/28EaEY3ssc6Z411a0M33W04" }
+pub fn manage() -> str { "https://billing.stripe.com/p/login/aFa3cwfbac6ZfJJ6OA33W00" }
+pub fn kofi() -> str { "https://ko-fi.com/gh0stingdev" }
+
+/// The money the links ask for, and the least they take.
+pub fn coin() -> str { "€" }
+pub fn least() -> u64 { 5 }
+
+/// The monthly plans. `full` is how far the tube is filled, in percent.
+pub struct Plan { price: u64, name: str, says: str, full: u64, link: str }
+
+pub fn plans() -> Vec<Plan> {
+    [
+        Plan { price: 5, name: "A drop", says: "Small, but that's how every pool starts.", full: 14, link: "https://buy.stripe.com/aFa3cwfbac6ZfJJ6OA33W00" },
+        Plan { price: 20, name: "A drip", says: "Steady. The wall approves.", full: 36, link: "https://buy.stripe.com/5kQ9AUe76ef74112yk33W01" },
+        Plan { price: 50, name: "A splatter", says: "Now it's getting messy, in a good way.", full: 64, link: "https://buy.stripe.com/14AeVe6EE5IB7ddfl633W02" },
+        Plan { price: 100, name: "The whole pool", says: "Are you okay? Thank you. But are you okay?", full: 94, link: "https://buy.stripe.com/fZu00k5AA7QJ2WXdcY33W03" },
+    ]
+}
+
 /// What I can do, with something to try for each. PULLS becomes the number of merged pull requests. `link` may be a page or a place on this one.
 pub struct Skill { name: str, proof: str, link: str, go: str }
 

@@ -13,6 +13,7 @@ The source of [gh0sting.dev](https://gh0sting.dev), written in [Blood](https://b
 | `src/page/game.blood` | The phone, the tablet and the jokes in the game |
 | `src/page/now.blood` | Everything that updates itself |
 | `src/collect.mjs` | Gets those numbers from GitHub and writes `src/now.json` |
+| `src/page/support.blood` | The part about supporting me. The plans and the payment links are in `content.blood` |
 | `src/page/frame.blood` | What all pages share: menu, lamp and footer |
 | `src/wall/` | The blood: the handwriting, the drops and the light. Becomes `wall.wasm` |
 | `src/city/` | The rainy city behind the fogged window |

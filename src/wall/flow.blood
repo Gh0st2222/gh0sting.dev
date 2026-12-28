@@ -44,10 +44,12 @@ pub fn step(
         if d.mode == FLY { fly(mut w, mut film, mut stain, mut tiles, solids, mut d, dt) }
         else if d.mode == SLIDE { slide(mut w, mut film, mut stain, mut tiles, solids, mut d, dt) }
         else { run(mut w, mut film, mut stain, mut tiles, solids, mut d, dt) }
-        if d.mode != DEAD && d.y + d.r * 0.5 > w.pool {
+        // It lands on the wave that's there, and runs on below it, or a gap opens when the wave sinks.
+        if d.mode != DEAD && d.aux != SUNK && d.y + d.r * 0.5 > surface(w, pool, d.x) {
             splash(mut w, mut pool, d.x, d.r)
-            d.mode = DEAD
+            if d.mode == RUN { d.aux = SUNK } else { d.mode = DEAD }
         }
+        if d.aux == SUNK && d.y > w.pool + 24.0 * k { d.mode = DEAD }
         if d.mode != DEAD { touch(w, mut tiles, d.x, d.y, d.r + 5.0, DIRTY) }
         drops[i] = d
     }

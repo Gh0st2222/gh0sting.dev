@@ -50,7 +50,10 @@
 
 * { box-sizing: border-box; min-width: 0; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 90px; -webkit-text-size-adjust: 100%; }
+/* Smooth only once you are here. A link from another page goes straight to its place. */
+:root.here { scroll-behavior: smooth; }
+
+html { scroll-padding-top: 90px; -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -133,7 +136,7 @@ header .discord { padding: 9px 17px; border-radius: 99px; font-size: 16px; gap: 
 .switches div button:not([aria-pressed="true"]):hover { color: var(--blood); }
 
 section { padding-inline: var(--gutter); }
-.hero, .me, .view, .skills, .ghost, .patrol, .log, .play, .how, .band, .product > section, .lost { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; }
+.hero, .me, .view, .skills, .ghost, .patrol, .log, .support, .play, .how, .band, .product > section, .lost { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; }
 
 /* Hero */
 .hero { padding-top: 92px; padding-bottom: 120px; }
@@ -273,6 +276,34 @@ main { isolation: isolate; }
 .news a:hover span { text-decoration: underline; }
 .news small { font-size: 16px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .news span { overflow-wrap: anywhere; }
+
+/* Support. Four tubes, each fuller than the one before. */
+.support { padding-block: 130px 0; }
+.plea { display: grid; grid-template-columns: 7fr 5fr; gap: 28px 64px; align-items: end; }
+.plea p + p { margin-top: 18px; }
+.plans { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 56px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; }
+.plans li + li { border-left: 1.5px solid var(--line); }
+.plans a { position: relative; display: flex; flex-direction: column; height: 100%; padding: 26px 24px 26px 78px; line-height: 1.4; text-decoration: none; transition: background-color .2s; }
+.plans a:hover { background: color-mix(in srgb, var(--blood) 13%, var(--card)); color: inherit; }
+.plans a:focus-visible { outline-offset: -5px; border-radius: 14px; }
+.tube { position: absolute; left: 26px; top: 28px; bottom: 28px; width: 28px; border: 2px solid var(--soft); border-top-width: 5px; border-radius: 5px 5px 15px 15px; overflow: hidden; }
+.tube::before { content: ""; position: absolute; inset: auto 0 0; height: var(--full); background: var(--fill, #a3000f); box-shadow: inset 5px 0 0 #ffffff2e, 0 -2px 0 color-mix(in srgb, var(--fill, #a3000f) 70%, #fff); transition: height .6s cubic-bezier(.3, 1.5, .5, 1); }
+.plans a:hover .tube::before { height: min(100%, var(--full) + 6%); }
+:root[data-lights="off"] .tube { --fill: #2f9be8; box-shadow: 0 0 22px -4px #2f9be8; }
+.price { font-size: 16px; color: var(--soft); }
+.price b { display: block; font-size: clamp(2.3rem, 3.6vw, 3.3rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.05; color: var(--blood); font-variant-numeric: tabular-nums; }
+.plans strong { margin-top: 18px; font-size: 1.35rem; letter-spacing: -.015em; line-height: 1.25; }
+.plans strong + span { margin: 4px 0 20px; }
+.plans em { margin-top: auto; font-style: normal; font-weight: 600; text-decoration: underline; text-decoration-color: var(--blood); text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.once { display: flex; align-items: center; justify-content: space-between; gap: 22px 40px; margin-top: 16px; padding: 26px 28px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; }
+.once h3 { font-size: 1.35rem; letter-spacing: -.015em; line-height: 1.25; }
+.once p { margin-top: 4px; }
+.once .button { flex: none; background: var(--blood); color: var(--wall); }
+.once .button:hover { background: var(--ink); }
+.support .fine { margin-top: 34px; }
+.support .fine b { color: var(--ink); }
+header nav .give { color: var(--blood); }
+body:has(.of-winrust) header nav .give { color: inherit; }
 
 /* Play */
 .play { padding-block: 130px 0; }
@@ -562,7 +593,7 @@ footer > * { position: relative; z-index: 3; max-width: calc(var(--wide) + 2 * v
 .ask .reach { margin-top: 28px; }
 footer .discord { background: #fff; color: #4a0008; }
 footer .discord:hover { background: #ffd9dc; color: #4a0008; }
-.map { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 32px 40px; padding-block: 80px 64px; font-size: 17px; }
+.map { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 32px 40px; padding-block: 80px 64px; font-size: 17px; }
 .map b { display: block; margin-bottom: 6px; font-size: 19px; }
 .map a { display: block; padding: 5px 0; text-decoration-color: #fff7; }
 .map a:hover { color: #ffc9cd; text-decoration-color: currentColor; }
@@ -589,7 +620,11 @@ footer .discord:hover { background: #ffd9dc; color: #4a0008; }
 }
 @media (max-width: 900px) {
   body { font-size: 17px; }
-  .intro, .head, .patrol, .how, .me, .tekk, .front, .step, .facts, .list, .count, .year { grid-template-columns: 1fr; }
+  .intro, .head, .patrol, .how, .me, .tekk, .front, .step, .facts, .list, .count, .year, .plea { grid-template-columns: 1fr; }
+  .support { padding-top: 100px; }
+  .plans { grid-template-columns: 1fr 1fr; margin-top: 44px; }
+  .plans li:nth-child(3) { border-left: 0; }
+  .plans li:nth-child(n+3) { border-top: 1.5px solid var(--line); }
   .log { padding-block: 100px 0; }
   .year { margin-top: 60px; }
   .styles { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
@@ -644,6 +679,11 @@ footer .discord:hover { background: #ffd9dc; color: #4a0008; }
   .hooks button { flex: 1; padding-inline: 8px; }
   .shot { aspect-ratio: 1.25; object-fit: cover; object-position: 0 0; }
   .show img:not(.cursor), .pic img { aspect-ratio: 1 / 1.08; object-fit: cover; object-position: var(--x) 0; }
+  .plans { grid-template-columns: 1fr; }
+  .plans li + li { border-left: 0; border-top: 1.5px solid var(--line); }
+  .plans strong { margin-top: 10px; }
+  .plans strong + span { margin-bottom: 12px; }
+  .once { flex-direction: column; align-items: stretch; text-align: center; }
   .cells { grid-template-columns: 1fr; }
   .cells li + li { border-left: 0; border-top: 1.5px solid var(--line); }
   .cells li { padding: 22px; }
@@ -660,7 +700,7 @@ footer .discord:hover { background: #ffd9dc; color: #4a0008; }
   pre { font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  :root.here { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
 

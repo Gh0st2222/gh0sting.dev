@@ -12,6 +12,7 @@ pub const DEAD: f32 = 0.0
 pub const RUN: f32 = 1.0
 pub const SLIDE: f32 = 2.0
 pub const FLY: f32 = 3.0
+pub const SUNK: f32 = -1.0  // in `aux`: this drop is already below the surface of the pool
 
 @repr(C)
 @derive(Copy)

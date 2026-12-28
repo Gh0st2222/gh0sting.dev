@@ -20,7 +20,7 @@ pub fn ghost_page(now: Now) -> str {
     <p>I wanted full control over my models and how they work, so I built the harness from scratch. Say what you want, and Ghost reads your files, writes code, runs commands, opens pages in its own browser and uses the desktop apps you allow.</p>
     <p class="get"><a class="button" data-repo="Gh0st2222/ghost-harness" href="https://github.com/Gh0st2222/ghost-harness/releases/latest">Download Ghost</a>
     <span><span class="release">Version ${now.ghost.version}, ${now.ghost.megabytes} MB</span> for 64-bit Windows</span></p>
-    <p class="more"><a href="https://github.com/Gh0st2222/ghost-harness">Source code</a> <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/GUIDE.md">Guide</a> <a href="#install">How to install it</a></p>
+    <p class="more"><a href="https://github.com/Gh0st2222/ghost-harness">Source code</a> <a href="https://github.com/Gh0st2222/ghost-harness/blob/main/docs/GUIDE.md">Guide</a> <a href="#install">How to install it</a> <a href="/#support">Support my work</a></p>
     </div>
     <div class="big">${hero}</div>
     </section>
@@ -125,7 +125,7 @@ pub fn patrol_page(now: Now) -> str {
     <p>I never had a good way to review pull requests, so I built one. PullPatrol looks after the pull requests and issues of your GitHub repositories. AI reviewers read every change and explain it in plain words, agents fix issues and test the fix, and you decide.</p>
     <p class="get"><a class="button" data-repo="Gh0st2222/PullPatrol" href="https://github.com/Gh0st2222/PullPatrol/releases/latest">Download PullPatrol</a>
     <span><span class="release">Version ${now.patrol.version}, ${now.patrol.megabytes} MB</span> for Windows 10 and 11</span></p>
-    <p class="more"><a href="https://github.com/Gh0st2222/PullPatrol">Source code</a> <a href="#install">How to install it</a></p>
+    <p class="more"><a href="https://github.com/Gh0st2222/PullPatrol">Source code</a> <a href="#install">How to install it</a> <a href="/#support">Support my work</a></p>
     </div>
     <div class="big">${hero}</div>
     </section>

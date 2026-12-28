@@ -219,6 +219,10 @@ const bar = () => root.classList.toggle('moved', scrollY > 30)
 addEventListener('scroll', bar, { passive: true })
 bar()
 
+// From now on links scroll smoothly. Until then the page jumps to where the address says.
+const here = () => setTimeout(() => root.classList.add('here'), 300)
+if (document.readyState === 'complete') here(); else addEventListener('load', here)
+
 // On the front page it shows where you are.
 if ($('.hero')) {
   const places = [...document.querySelectorAll('header nav a')].map((a) => [a, $('#' + (a.dataset.at || a.hash.slice(1)))])
